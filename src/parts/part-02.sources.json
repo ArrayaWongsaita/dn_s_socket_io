@@ -1,0 +1,9 @@
+{
+  "store": {"branch": "main", "path": "lessons/02-raw-websocket/client.ts", "lang": "ts"},
+  "connectRun": {"branch": "main", "path": "lessons/02-raw-websocket/client.ts", "lang": "ts", "output": "runs/02-main.txt", "outputLines": "has:connect ได้,has:handshake ได้"},
+  "server": {"branch": "main", "path": "lessons/02-raw-websocket/server.ts", "lang": "ts"},
+  "page": {"branch": "main", "path": "lessons/02-raw-websocket/page.tsx", "lang": "tsx"},
+  "check": {"branch": "main", "path": "lessons/02-raw-websocket/check.test.ts", "lang": "ts"},
+  "runMain": {"branch": "main", "path": "lessons/02-raw-websocket/check.test.ts", "lang": "ts", "output": "runs/02-main.txt", "outputLines": "has:↓,has:Tests "},
+  "runSolutions": {"branch": "solutions", "path": "lessons/02-raw-websocket/check.test.ts", "lang": "ts", "output": "runs/02-solutions.txt", "outputLines": "has:✓ ข้อ,has:Tests "}
+}

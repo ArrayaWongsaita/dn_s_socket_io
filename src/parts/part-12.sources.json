@@ -1,0 +1,10 @@
+{
+  "server": {"branch": "main", "path": "lessons/12-rooms/server.ts", "lang": "ts"},
+  "store": {"branch": "main", "path": "lessons/12-rooms/client.ts", "lang": "ts"},
+  "mine": {"branch": "main", "path": "lessons/12-rooms/client.ts", "lang": "ts", "output": "runs/12-main.txt", "outputLines": "has:mine ได้,has:มี join/rooms ไหม"},
+  "joinRun": {"branch": "solutions", "path": "lessons/12-rooms/check.test.ts", "lang": "ts", "output": "runs/12-solutions.txt", "outputLines": "has:A ส่ง 'room:join',has:ใครได้ 'room:joined',has:A เข้า 'blue'"},
+  "sayRun": {"branch": "solutions", "path": "lessons/12-rooms/check.test.ts", "lang": "ts", "output": "runs/12-solutions.txt", "outputLines": "has:ใครได้ 'room:said',has:ลองพูดเข้า red,has:B ออกจาก red,has:หลัง B ออก"},
+  "joinClientRun": {"branch": "solutions", "path": "lessons/12-rooms/check.test.ts", "lang": "ts", "output": "runs/12-solutions.txt", "outputLines": "has:join('red') ได้,has:join('blue') ได้,has:join('green') ได้"},
+  "runMain": {"branch": "main", "path": "lessons/12-rooms/check.test.ts", "lang": "ts", "output": "runs/12-main.txt", "outputLines": "has:↓,has:Tests "},
+  "runSolutions": {"branch": "solutions", "path": "lessons/12-rooms/check.test.ts", "lang": "ts", "output": "runs/12-solutions.txt", "outputLines": "has:✓ ข้อ,has:Tests "}
+}

@@ -1,0 +1,15 @@
+{
+  "loadStats": {"branch": "main", "path": "lessons/01-http-polling/client.ts", "lang": "ts", "output": "runs/01-main.txt", "outputLines": "has:loadStats ได้"},
+  "store": {"branch": "main", "path": "lessons/01-http-polling/client.ts", "lang": "ts"},
+  "server": {"branch": "main", "path": "lessons/01-http-polling/server.ts", "lang": "ts"},
+  "serverStats": {"branch": "main", "path": "lessons/01-http-polling/server.ts", "lang": "ts", "output": "runs/01-main.txt", "outputLines": "has:loadStats ได้"},
+  "serverPost": {"branch": "solutions", "path": "lessons/01-http-polling/server.ts", "lang": "ts", "output": "runs/01-solutions.txt", "outputLines": "has:✓ ข้อ 2:"},
+  "page": {"branch": "main", "path": "lessons/01-http-polling/page.tsx", "lang": "tsx"},
+  "check": {"branch": "main", "path": "lessons/01-http-polling/check.test.ts", "lang": "ts"},
+  "checkStats": {"branch": "main", "path": "lessons/01-http-polling/check.test.ts", "lang": "ts", "output": "runs/01-main.txt", "outputLines": "has:loadStats ได้"},
+  "checkLoad": {"branch": "solutions", "path": "lessons/01-http-polling/check.test.ts", "lang": "ts", "output": "runs/01-solutions.txt", "outputLines": "has:✓ ข้อ 1:"},
+  "checkPost": {"branch": "solutions", "path": "lessons/01-http-polling/check.test.ts", "lang": "ts", "output": "runs/01-solutions.txt", "outputLines": "has:✓ ข้อ 2:"},
+  "checkPolling": {"branch": "solutions", "path": "lessons/01-http-polling/check.test.ts", "lang": "ts", "output": "runs/01-solutions.txt", "outputLines": "has:✓ ข้อ 3:"},
+  "runMain": {"branch": "main", "path": "lessons/01-http-polling/check.test.ts", "lang": "ts", "output": "runs/01-main.txt", "outputLines": "has:↓,has:Tests "},
+  "runSolutions": {"branch": "solutions", "path": "lessons/01-http-polling/check.test.ts", "lang": "ts", "output": "runs/01-solutions.txt", "outputLines": "has:✓ ข้อ,has:Tests "}
+}

@@ -1,0 +1,10 @@
+{
+  "store": {"branch": "main", "path": "lessons/06-socket-in-react/client.ts", "lang": "ts"},
+  "page": {"branch": "main", "path": "lessons/06-socket-in-react/page.tsx", "lang": "tsx"},
+  "server": {"branch": "main", "path": "lessons/06-socket-in-react/server.ts", "lang": "ts"},
+  "socketLog": {"branch": "main", "path": "web/lib/use-socket-log.ts", "lang": "ts"},
+  "askOnline": {"branch": "solutions", "path": "lessons/06-socket-in-react/client.ts", "lang": "ts", "output": "runs/06-solutions.txt", "outputLines": "has:askOnline ได้"},
+  "noCleanup": {"branch": "solutions", "path": "lessons/06-socket-in-react/check.test.ts", "lang": "ts", "output": "runs/06-solutions.txt", "outputLines": "has:ไม่มี cleanup:"},
+  "runMain": {"branch": "main", "path": "lessons/06-socket-in-react/check.test.ts", "lang": "ts", "output": "runs/06-main.txt", "outputLines": "has:↓,has:Tests "},
+  "runSolutions": {"branch": "solutions", "path": "lessons/06-socket-in-react/check.test.ts", "lang": "ts", "output": "runs/06-solutions.txt", "outputLines": "has:✓ ข้อ,has:Tests "}
+}

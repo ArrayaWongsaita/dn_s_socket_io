@@ -1,0 +1,19 @@
+{
+  "server": {"branch": "main", "path": "lessons/04-what-is-socketio/server.ts", "lang": "ts"},
+  "gatewayHello": {"branch": "main", "path": "lessons/04-what-is-socketio/server.ts", "lang": "ts", "output": "runs/04-main.txt", "outputLines": "has:ask ได้:"},
+  "store": {"branch": "main", "path": "lessons/04-what-is-socketio/client.ts", "lang": "ts"},
+  "storeRun": {"branch": "main", "path": "lessons/04-what-is-socketio/client.ts", "lang": "ts", "output": "runs/04-solutions.txt", "outputLines": "has:ต่อครั้งแรกด้วย,has:แล้ว upgrade เป็น"},
+  "storeOpen": {"branch": "main", "path": "lessons/04-what-is-socketio/client.ts", "lang": "ts", "output": "runs/04-solutions.txt", "outputLines": "has:ต่อครั้งแรกด้วย:"},
+  "storeUpgrade": {"branch": "main", "path": "lessons/04-what-is-socketio/client.ts", "lang": "ts", "output": "runs/04-solutions.txt", "outputLines": "has:แล้ว upgrade เป็น:"},
+  "ask": {"branch": "main", "path": "lessons/04-what-is-socketio/client.ts", "lang": "ts", "output": "runs/04-main.txt", "outputLines": "has:ask ได้"},
+  "page": {"branch": "main", "path": "lessons/04-what-is-socketio/page.tsx", "lang": "tsx"},
+  "checkSuite": {"branch": "main", "path": "lessons/04-what-is-socketio/check.test.ts", "lang": "ts", "output": "runs/04-solutions.txt", "outputLines": "has:Tests  5 passed"},
+  "checkHello": {"branch": "main", "path": "lessons/04-what-is-socketio/check.test.ts", "lang": "ts", "output": "runs/04-main.txt", "outputLines": "has:ask ได้:"},
+  "checkSkipped": {"branch": "main", "path": "lessons/04-what-is-socketio/check.test.ts", "lang": "ts", "output": "runs/04-main.txt", "outputLines": "has:↓ ข้อ"},
+  "checkPending": {"branch": "main", "path": "lessons/04-what-is-socketio/check.test.ts", "lang": "ts", "output": "runs/04-main.txt", "outputLines": "has:↓ ตัวอย่าง:"},
+  "checkPing": {"branch": "main", "path": "lessons/04-what-is-socketio/check.test.ts", "lang": "ts", "output": "runs/04-solutions.txt", "outputLines": "has:✓ ข้อ 1:"},
+  "checkNamespace": {"branch": "main", "path": "lessons/04-what-is-socketio/check.test.ts", "lang": "ts", "output": "runs/04-solutions.txt", "outputLines": "has:✓ ข้อ 2:"},
+  "checkId": {"branch": "main", "path": "lessons/04-what-is-socketio/check.test.ts", "lang": "ts", "output": "runs/04-solutions.txt", "outputLines": "has:✓ ข้อ 3:"},
+  "runMain": {"branch": "main", "path": "lessons/04-what-is-socketio/check.test.ts", "lang": "ts", "output": "runs/04-main.txt", "outputLines": "has:↓,has:Tests "},
+  "runSolutions": {"branch": "solutions", "path": "lessons/04-what-is-socketio/check.test.ts", "lang": "ts", "output": "runs/04-solutions.txt", "outputLines": "has:✓ ข้อ,has:✓ ตัวอย่าง,has:Tests "}
+}

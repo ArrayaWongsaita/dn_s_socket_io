@@ -1,0 +1,11 @@
+{
+  "server": {"branch": "main", "path": "lessons/13-namespaces/server.ts", "lang": "ts"},
+  "store": {"branch": "main", "path": "lessons/13-namespaces/client.ts", "lang": "ts"},
+  "send": {"branch": "main", "path": "lessons/13-namespaces/client.ts", "lang": "ts", "output": "runs/13-main.txt", "outputLines": "has:send(news) คืนค่า,has:อีกแท็บในช่องข่าวได้"},
+  "afterInit": {"branch": "main", "path": "lessons/13-namespaces/check.test.ts", "lang": "ts", "output": "runs/13-main.txt", "outputLines": "has:NewsGateway ได้ namespace"},
+  "weather": {"branch": "main", "path": "lessons/13-namespaces/check.test.ts", "lang": "ts", "output": "runs/13-main.txt", "outputLines": "has:lesson13-weather (ไม่มี gateway)"},
+  "sameName": {"branch": "solutions", "path": "lessons/13-namespaces/check.test.ts", "lang": "ts", "output": "runs/13-solutions.txt", "outputLines": "has:fanA ส่ง 'headline',has:news ส่ง 'headline'"},
+  "oneLine": {"branch": "solutions", "path": "lessons/13-namespaces/check.test.ts", "lang": "ts", "output": "runs/13-solutions.txt", "outputLines": "has:news.io === sports.io,has:engine.clientsCount,has:เรียกซ้ำ"},
+  "runMain": {"branch": "main", "path": "lessons/13-namespaces/check.test.ts", "lang": "ts", "output": "runs/13-main.txt", "outputLines": "has:↓,has:Tests "},
+  "runSolutions": {"branch": "solutions", "path": "lessons/13-namespaces/check.test.ts", "lang": "ts", "output": "runs/13-solutions.txt", "outputLines": "has:✓ ข้อ,has:Tests "}
+}

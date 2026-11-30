@@ -1,0 +1,12 @@
+{
+  "schema": {"branch": "main", "path": "api/prisma/schema.prisma", "lang": "text"},
+  "server": {"branch": "main", "path": "lessons/16-chat-history/server.ts", "lang": "ts"},
+  "rooms": {"branch": "main", "path": "lessons/16-chat-history/server.ts", "lang": "ts", "output": "runs/16-main.txt", "outputLines": "has:fetchRooms ได้"},
+  "store": {"branch": "main", "path": "lessons/16-chat-history/client.ts", "lang": "ts"},
+  "enterRun": {"branch": "main", "path": "lessons/16-chat-history/client.ts", "lang": "ts", "output": "runs/16-main.txt", "outputLines": "has:ประวัติ id,has:mergeById ได้"},
+  "saveRun": {"branch": "solutions", "path": "lessons/16-chat-history/check.test.ts", "lang": "ts", "output": "runs/16-solutions.txt", "outputLines": "has:Alice ส่ง 'chat:send',has:Bob ได้ chat:message,has:แถวในตาราง,has:แอบใส่ userId"},
+  "historyRun": {"branch": "solutions", "path": "lessons/16-chat-history/check.test.ts", "lang": "ts", "output": "runs/16-solutions.txt", "outputLines": "has:messages?limit=3 ได้,has:ไม่ใส่ limit,has:ห้องที่ไม่มี"},
+  "fetchRun": {"branch": "solutions", "path": "lessons/16-chat-history/check.test.ts", "lang": "ts", "output": "runs/16-solutions.txt", "outputLines": "has:fetchHistory(url,has:ยังอยู่ไหม,has:server ตอบ 500"},
+  "runMain": {"branch": "main", "path": "lessons/16-chat-history/check.test.ts", "lang": "ts", "output": "runs/16-main.txt", "outputLines": "has:↓,has:Tests "},
+  "runSolutions": {"branch": "solutions", "path": "lessons/16-chat-history/check.test.ts", "lang": "ts", "output": "runs/16-solutions.txt", "outputLines": "has:✓ ข้อ,has:Tests "}
+}

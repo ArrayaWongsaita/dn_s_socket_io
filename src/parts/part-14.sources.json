@@ -1,0 +1,12 @@
+{
+  "server": {"branch": "main", "path": "lessons/14-handshake-auth/server.ts", "lang": "ts"},
+  "store": {"branch": "main", "path": "lessons/14-handshake-auth/client.ts", "lang": "ts"},
+  "findUser": {"branch": "main", "path": "lessons/14-handshake-auth/server.ts", "lang": "ts", "output": "runs/14-main.txt", "outputLines": "has:findUser('token-"},
+  "handshakeRun": {"branch": "solutions", "path": "lessons/14-handshake-auth/check.test.ts", "lang": "ts", "output": "runs/14-solutions.txt", "outputLines": "has:server จิ๋วเห็น handshake,has:start ด้วย"},
+  "gateRun": {"branch": "solutions", "path": "lessons/14-handshake-auth/check.test.ts", "lang": "ts", "output": "runs/14-solutions.txt", "outputLines": "has:ต่อด้วย auth { token: 'token-alice',has:Alice ถาม,has:ต่อด้วย auth { token: 'token-mallory',has:ต่อโดยไม่มี auth"},
+  "hangRun": {"branch": "main", "path": "lessons/14-handshake-auth/check.test.ts", "lang": "ts", "output": "runs/14-main.txt", "outputLines": "has:ลืม next() แล้ว"},
+  "whoAmI": {"branch": "main", "path": "lessons/14-handshake-auth/client.ts", "lang": "ts", "output": "runs/14-main.txt", "outputLines": "has:whoAmI ได้"},
+  "stampRun": {"branch": "solutions", "path": "lessons/14-handshake-auth/check.test.ts", "lang": "ts", "output": "runs/14-solutions.txt", "outputLines": "has:Bob ส่ง,has:Bob แอบส่ง"},
+  "runMain": {"branch": "main", "path": "lessons/14-handshake-auth/check.test.ts", "lang": "ts", "output": "runs/14-main.txt", "outputLines": "has:↓,has:Tests "},
+  "runSolutions": {"branch": "solutions", "path": "lessons/14-handshake-auth/check.test.ts", "lang": "ts", "output": "runs/14-solutions.txt", "outputLines": "has:✓ ข้อ,has:Tests "}
+}

@@ -1,0 +1,11 @@
+{
+  "server": {"branch": "main", "path": "lessons/03-raw-ws-limits/server.ts", "lang": "ts"},
+  "store": {"branch": "main", "path": "lessons/03-raw-ws-limits/client.ts", "lang": "ts"},
+  "page": {"branch": "main", "path": "lessons/03-raw-ws-limits/page.tsx", "lang": "tsx"},
+  "check": {"branch": "main", "path": "lessons/03-raw-ws-limits/check.test.ts", "lang": "ts"},
+  "sendJson": {"branch": "main", "path": "lessons/03-raw-ws-limits/server.ts", "lang": "ts", "output": "runs/03-main.txt", "outputLines": "has:ทางสาย (รับ)"},
+  "openRun": {"branch": "main", "path": "lessons/03-raw-ws-limits/check.test.ts", "lang": "ts", "output": "runs/03-main.txt", "outputLines": "has:สถานะ: open"},
+  "reconnectRun": {"branch": "solutions", "path": "lessons/03-raw-ws-limits/check.test.ts", "lang": "ts", "output": "runs/03-solutions.txt", "outputLines": "has:สถานะของ store ตามลำดับ"},
+  "runMain": {"branch": "main", "path": "lessons/03-raw-ws-limits/check.test.ts", "lang": "ts", "output": "runs/03-main.txt", "outputLines": "has:↓,has:Tests "},
+  "runSolutions": {"branch": "solutions", "path": "lessons/03-raw-ws-limits/check.test.ts", "lang": "ts", "output": "runs/03-solutions.txt", "outputLines": "has:✓ ข้อ,has:Tests "}
+}
