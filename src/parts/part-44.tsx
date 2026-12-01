@@ -1,62 +1,61 @@
 import { A, Anatomy, B, C, Cover, Deck, Error, Example, Explain, Objectives, Output, Sources, Steps, Summary, Topic } from '../components';
-import { ChatRoomFlow } from '../visuals/part-44';
+import { JoinRoom } from '../visuals/part-44';
 import { listings, meta, outputs } from './part-44.data';
 
-const topic = 'chat:send: ส่งข้อความเข้าห้อง';
+const topic = 'room:join พร้อม ack';
 
 export default function Part44() {
   return (
     <>
       <style>{`
-        .rs-phone [data-slide="44-008"] .rs-row {
+        .rs-phone [data-slide="43-008"] .rs-row {
           display: flex;
         }
-        .rs-phone [data-slide="44-008"] .rs-ln {
+        .rs-phone [data-slide="43-008"] .rs-ln {
           flex: none;
         }
-        .rs-phone [data-slide="44-008"] .rs-src {
+        .rs-phone [data-slide="43-008"] .rs-src {
           min-width: 0;
           white-space: pre-wrap;
           overflow-wrap: anywhere;
         }
       `}</style>
       <Deck meta={meta} diagrams={{}} listings={listings} outputs={outputs}>
-        <Cover id="44-001" section="Opening" title={<>{meta.title}</>} body={<>คนที่อยู่ห้องเดียวกันเห็นข้อความเดียวกัน</>} />
+        <Cover id="44-001" section="Opening" title={<>{meta.title}</>} body={<>ให้แท็บรู้ว่าเข้าห้องสำเร็จแล้ว</>} />
 
         <Objectives
           id="44-002"
           section="Opening"
           title={<>จบบทนี้คุณจะ…</>}
           items={[
-            <>ใช้ <C>to(room).emit</C> ส่ง event ให้ <B>ทุกแท็บในห้อง</B></>,
-            <>บอกได้ว่าชื่อผู้ส่งกับข้อความมาจากไหน</>,
+            <>ชี้ได้ว่า handler ของ <C>room:join</C> รับชื่อห้องกับ socket จากไหน</>,
+            <>พา socket เข้าห้อง แล้วตอบ <B>ack ว่าเข้าแล้ว</B></>,
           ]}
         />
 
-        <Topic id="44-003" section={topic} title={<>{topic}</>} visual={<ChatRoomFlow />} />
+        <Topic id="44-003" section={topic} title={<>{topic}</>} visual={<JoinRoom />} />
 
         <Explain
           id="44-004"
           section={topic}
           phase="know"
-          title={<>แท็บ A ส่ง แล้วใครได้ข้อความ?</>}
-          body={<>A ส่ง <C>chat:send</C> ไปหา server เพื่อส่ง “hi” เข้าห้อง <C>general</C> ทั้ง A กับ B ได้ <C>chat:message</C> ส่วน C อยู่คนละห้อง</>}
-          visual={<ChatRoomFlow mode="trace" />}
+          title={<>เข้าห้องให้เสร็จก่อนตอบ</>}
+          body={<>แท็บขอเข้า <C>general</C> ผ่าน <C>room:join</C> พอ server เพิ่ม socket เข้าห้องแล้วจึงตอบ <B>ack</B> ว่าเข้าแล้ว</>}
+          visual={<JoinRoom mode="trace" />}
         />
 
         <Anatomy
           id="44-005"
           section={topic}
           phase="parts"
-          title={<>เลือกห้องก่อนส่ง</>}
+          title={<>event นี้เข้า handler ไหน</>}
           pieces={[
-            { text: 'server', n: 1 },
-            { text: '.' },
-            { text: 'to(room)', n: 2 },
+            { text: '@SubscribeMessage(', n: 1 },
+            { text: "'eventName')", n: 2 },
           ]}
           items={[
-            <>เริ่มจาก server เพื่อส่งถึงทุกคนในห้อง รวมคนส่งถ้าอยู่ด้วย</>,
-            <>ใส่ชื่อห้องที่ต้องการส่งถึงใน <C>room</C></>,
+            <>วาง decorator เหนือ handler ที่จะรับ event</>,
+            <>ใส่ชื่อ event ที่ client ส่งมา เช่น <C>room:join</C></>,
           ]}
         />
 
@@ -64,17 +63,15 @@ export default function Part44() {
           id="44-006"
           section={topic}
           phase="parts"
-          title={<>ส่ง event ให้คนในห้องที่เลือก</>}
+          title={<>handler รับอะไรบ้าง</>}
           pieces={[
-            { text: 'server.to(room).emit(' },
-            { text: 'event', n: 1 },
+            { text: '@MessageBody() room', n: 1 },
             { text: ', ' },
-            { text: 'payload', n: 2 },
-            { text: ')' },
+            { text: '@ConnectedSocket() client', n: 2 },
           ]}
           items={[
-            <>ชื่อ event ที่แท็บฟัง ในบทนี้คือ <C>chat:message</C></>,
-            <>ข้อมูลที่ส่งไปกับ event ในบทนี้คือข้อความแชท</>,
+            <>ชื่อห้องที่ส่งมากับ event เข้า <C>room</C></>,
+            <>socket ของคนที่ส่ง event เข้า <C>client</C></>,
           ]}
         />
 
@@ -82,18 +79,17 @@ export default function Part44() {
           id="44-007"
           section={topic}
           phase="parts"
-          title={<>ข้อความแชทบอกว่าใครพูดอะไร</>}
+          title={<>ทำงานใน handler แล้วตอบ ack</>}
           pieces={[
             { text: '{ ' },
-            { text: 'from', n: 1 },
-            { text: ', ' },
-            { text: 'text', n: 2 },
-            { text: ' }' },
+            { text: '<งานของ handler>', n: 1 },
+            { text: '; ' },
+            { text: 'return <คำตอบ>', n: 2 },
+            { text: '; }' },
           ]}
-          body={<>บทแชทใช้คู่ข้อมูลนี้เพื่อแสดงข้อความ</>}
           items={[
-            <>ชื่อผู้ส่งที่ server เก็บไว้ เช่น <C>a</C></>,
-            <>ข้อความที่ผู้ส่งพิมพ์ เช่น <C>hi</C></>,
+            <>ข้างใน handler ใช้ชื่อห้องกับ socket เพื่อเข้าห้อง (บท 36)</>,
+            <>ค่าที่ <C>return</C> กลับไปคือ ack ที่ client รอ (บท 27)</>,
           ]}
         />
 
@@ -101,21 +97,22 @@ export default function Part44() {
           id="44-008"
           section={topic}
           phase="example"
-          title={<>who ตอบชื่อที่เก็บไว้</>}
-          body={<>ตอนเชื่อมต่อ server เก็บชื่อ <C>a</C> ไว้ พอแท็บส่ง <C>who</C> ก็ได้ชื่อนั้นกลับมา</>}
+          title={<>room:list ตอบรายการห้อง</>}
+          body={<>handler ตอบด้วยรายชื่อห้องของผู้ส่ง ไม่นับห้องชื่อ socket id พอเพิ่งต่อจึงได้ <C>[]</C></>}
           snippet="example"
-          lines={[[17, 19]]}
-          highlight={[[18, 18]]}
+          lines={[[22, 25]]}
+          highlight={[[24, 24]]}
         />
 
         <Error
           id="44-009"
           section={topic}
           phase="watchout"
-          title={<>ระวังแท็บใส่ชื่อคนอื่น</>}
-          cause={<>client ใส่ <C>from</C> เป็นชื่อใครก็ได้</>}
-          fix={<>ใช้ชื่อที่เก็บใน <C>client.data.name</C></>}
-          visual={<ChatRoomFlow mode="watchout" />}
+          title={<>ตอบว่าเข้าแล้วเร็วไป</>}
+          symptom={<>แท็บอาจส่งข้อความแชททันทีที่ได้ ack</>}
+          cause={<>server ตอบก่อนที่ socket จะเข้าห้องเสร็จ</>}
+          fix={<>ให้ socket เข้าห้องเสร็จก่อนตอบ ack</>}
+          visual={<JoinRoom mode="earlyAck" />}
         />
 
         <Steps
@@ -123,10 +120,10 @@ export default function Part44() {
           section="Closing"
           title={<>ลงมือทำบท 44</>}
           items={[
-            <>เปิด <C>lessons/44-chat-send/server.ts</C></>,
-            <>ข้อ 1 บรรทัด 38 ลบ <C>todo(1)</C> ใต้ 👉 แล้วเขียนคำตอบ</>,
+            <>เปิด <C>lessons/44-room-join/server.ts</C></>,
+            <>ข้อ 1 บรรทัด 32 ลบ <C>todo(1)</C> ใต้ 👉 แล้วเขียนคำตอบ</>,
             <>รัน <C>pnpm chapter 44</C></>,
-            <>การเข้าห้องกับการเก็บชื่อให้มาแล้ว</>,
+            <>ตัวรับ event กับโค้ดฝั่ง client ให้มาแล้ว</>,
           ]}
         />
 
@@ -142,20 +139,20 @@ export default function Part44() {
           id="44-012"
           section="Closing"
           title={<>ทำเสร็จ ข้อ 1 ผ่าน</>}
-          body={<>บน solutions แท็บ A กับ B ได้ข้อความ ส่วน C ได้รายการว่าง</>}
+          body={<>บน solutions ผ่านทั้งตัวอย่างและข้อ 1</>}
           snippet="runSolutions"
         />
 
         <Summary
           id="44-013"
           section="Closing"
-          title={<>ส่งถึงห้องแล้ว ต่อไปเก็บข้อความ</>}
+          title={<>จากเข้าห้องไปส่งข้อความ</>}
           items={[
-            <><C>to(room).emit</C> ส่งถึงทุกแท็บในห้องที่เลือก</>,
-            <>ข้อความมีชื่อจาก server กับข้อความที่พิมพ์</>,
-            <>บท 45 บันทึกข้อความลงฐานข้อมูล</>,
+            <><C>room:join</C> ส่งชื่อห้องที่แท็บอยากเข้า</>,
+            <>server เพิ่ม socket เข้าห้อง แล้วตอบ ack</>,
+            <>บท 45 ใช้ <C>chat:send</C> ส่งข้อความเข้าห้อง</>,
           ]}
-          visual={<ChatRoomFlow mode="trace" />}
+          visual={<JoinRoom />}
         />
 
         <Sources
@@ -163,8 +160,9 @@ export default function Part44() {
           section="Closing"
           title={<>แหล่งอ้างอิง</>}
           items={[
+            <A href="https://docs.nestjs.com/websockets/gateways">NestJS · Gateways</A>,
             <A href="https://socket.io/docs/v4/rooms/">Socket.IO · Rooms</A>,
-            <A href="https://socket.io/docs/v4/server-api/#socketdata">Socket.IO · socket.data</A>,
+            <A href="https://socket.io/docs/v4/emitting-events/#acknowledgements">Socket.IO · Acknowledgements</A>,
           ]}
         />
       </Deck>

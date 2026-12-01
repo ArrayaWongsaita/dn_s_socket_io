@@ -1,122 +1,65 @@
-import { roleColour, SketchArrow, SketchRect } from '../components';
+import { roleColour, SketchArrow, SketchLine, SketchRect } from '../components';
 
-const INK = '#2b2b2b';
-const MUTED = '#646464';
+const tabs = [
+  { name: 'A', x: 29, receives: true },
+  { name: 'B', x: 166, receives: true },
+  { name: 'C', x: 329, receives: false },
+];
 
-type Tone = 'success' | 'danger' | 'accent' | 'muted';
-
-function Label(props: { x: number; y: number; children: string; size?: number; fill?: string; anchor?: 'start' | 'middle' | 'end'; weight?: number }) {
-  const { x, y, children, size = 18, fill = INK, anchor = 'middle', weight } = props;
-  return (
-    <text x={x} y={y} fontSize={size} fill={fill} textAnchor={anchor} dominantBaseline="middle" fontWeight={weight}>
-      {children}
-    </text>
-  );
-}
-
-const colour = (tone: Tone) => (tone === 'muted' ? MUTED : roleColour(tone));
-
-export type LedgerMode = 'overview' | 'save' | 'lost' | 'early';
-
-type Note = [text: string, tone: Tone];
-
-const SCENES: Record<LedgerMode, { serverNote?: Note; tableNote?: Note; create?: 'accent' | 'danger' | 'muted' }> = {
-  overview: { create: 'muted' },
-  save: { serverNote: ['บันทึกก่อนส่ง', 'success'], tableNote: ['1 แถว', 'success'], create: 'accent' },
-  lost: { serverNote: ['ไม่เก็บ', 'danger'], tableNote: ['ว่าง', 'danger'] },
-  early: { serverNote: ['create ไม่ await', 'danger'], tableNote: ['ยังไม่มีแถว', 'danger'], create: 'danger' },
-};
-
-const LABELS: Record<LedgerMode, string> = {
-  overview: 'แท็บ dao ส่งข้อความขึ้น server แล้ว server เขียนลงตาราง Message และส่งเข้าห้อง',
-  save: 'dao ส่งข้อความขึ้น server server เขียนหนึ่งแถวลงตาราง Message ก่อน แล้วส่งเข้าห้อง ทั้ง dao และ bob ได้รับ',
-  lost: 'ข้อความไปถึงห้องแต่ไม่ได้ลงตาราง Message ตารางจึงว่าง',
-  early: 'server ส่งเข้าห้องทั้งที่ create ยังไม่เสร็จ ตารางจึงยังไม่มีแถว',
-};
-
-// ข้อความหนึ่งอัน: แท็บ dao ส่งขึ้น server แล้ว server ทำสองทาง — เขียนแถวลงตาราง Message (ขวาบน) และส่ง chat:message เข้าห้อง (ล่าง)
-//   save = เขียนเสร็จก่อนแล้วจึงส่ง, lost = ยังไม่เขียนลงตารางเลย, early = ส่งก่อนที่ create จะเสร็จ
-export function MessageLedger({ mode = 'overview' }: { mode?: LedgerMode }) {
+export function ChatRoomFlow({ mode = 'overview' }: { mode?: 'overview' | 'trace' | 'watchout' }) {
   const server = roleColour('primary');
   const browser = roleColour('secondary');
   const message = roleColour('accent');
-  const success = roleColour('success');
+  const delivered = roleColour('success');
   const danger = roleColour('danger');
-  const scene = SCENES[mode];
-  const flow = mode === 'overview' ? MUTED : message;
-  const tableTone: Tone = scene.tableNote?.[1] ?? 'success';
-  const tableStroke = colour(tableTone);
-  const tabs = [
-    { name: 'dao', x: 30 },
-    { name: 'bob', x: 190 },
-  ];
-  const delivered = mode !== 'overview';
+  const neutral = roleColour('neutral');
+  const traced = mode !== 'overview';
+  const watchout = mode === 'watchout';
+  const incoming = watchout ? danger : traced ? message : neutral;
+  const outgoing = traced ? message : neutral;
+  const requestLabel = watchout ? 'from: b' : traced ? 'general · hi' : '{ room, text }';
+
   return (
-    <svg viewBox="0 0 460 330" className="rs-figure" role="img" aria-label={LABELS[mode]} fontSize={18} fill={INK} textAnchor="middle" dominantBaseline="middle">
-      <SketchRect seedKey="p45/server" x={70} y={18} w={170} h={70} rounded stroke={server} strokeWidth={2} />
-      <Label x={155} y={scene.serverNote ? 39 : 53} weight={600}>server</Label>
-      {scene.serverNote ? (
-        <Label x={155} y={69} size={16} fill={colour(scene.serverNote[1])} weight={600}>{scene.serverNote[0]}</Label>
-      ) : null}
+    <svg
+      viewBox="0 0 460 330"
+      className="rs-figure"
+      role="img"
+      aria-label={watchout ? 'แท็บ A ใส่ชื่อ b แต่ server ส่งข้อความด้วยชื่อ a ที่เก็บไว้' : 'แท็บ A ส่งข้อความผ่าน server ไปถึงแท็บ A และ B ในห้อง general'}
+      textAnchor="middle"
+      dominantBaseline="central"
+      fontSize={17}
+    >
+      <SketchRect seedKey="p44/server" x={172} y={16} w={140} h={59} rounded stroke={server} strokeWidth={2} fill={server} />
+      <text x={242} y={45} fontSize={20} fontWeight={600}>server</text>
 
-      <SketchRect
-        seedKey="p45/table"
-        x={312}
-        y={18}
-        w={134}
-        h={70}
-        rounded
-        stroke={tableStroke}
-        strokeWidth={2}
-        fill={tableTone === 'success' && mode === 'save' ? success : mode === 'overview' ? undefined : danger}
-      />
-      <Label x={379} y={39} size={16} weight={600}>ตาราง Message</Label>
-      {scene.tableNote ? (
-        <Label x={379} y={69} size={16} fill={colour(scene.tableNote[1])} weight={600}>{scene.tableNote[0]}</Label>
-      ) : null}
+      <SketchLine seedKey="p44/request-up" x1={50} y1={244} x2={50} y2={168} stroke={incoming} strokeWidth={2} />
+      <SketchLine seedKey="p44/request-up-top" x1={50} y1={97} x2={50} y2={45} stroke={incoming} strokeWidth={2} />
+      <SketchArrow seedKey="p44/request-right" x1={50} y1={45} x2={168} y2={45} stroke={incoming} strokeWidth={2} />
+      <SketchRect seedKey="p44/request" x={23} y={100} w={131} h={65} rounded stroke={incoming} strokeWidth={2} fill={incoming} />
+      <text x={88} y={118} fontWeight={600}>chat:send</text>
+      <text x={88} y={145} fill={watchout ? danger : undefined}>{requestLabel}</text>
 
-      {scene.create ? (
-        <>
-          <SketchArrow
-            seedKey="p45/create"
-            x1={244}
-            y1={40}
-            x2={308}
-            y2={40}
-            stroke={colour(scene.create)}
-            strokeWidth={2.4}
-            dashed={scene.create === 'danger'}
-          />
-          <Label x={276} y={24} size={16} fill={colour(scene.create)}>create</Label>
-        </>
-      ) : null}
+      <SketchArrow seedKey="p44/emit" x1={242} y1={78} x2={242} y2={99} stroke={outgoing} strokeWidth={2} />
+      <SketchRect seedKey="p44/message" x={169} y={103} w={146} h={62} rounded stroke={outgoing} strokeWidth={traced ? 2.7 : 1.8} fill={traced ? message : undefined} />
+      <text x={242} y={119} fontWeight={600}>chat:message</text>
+      <text x={242} y={146}>{traced ? 'a: hi' : '{ from, text }'}</text>
 
-      <SketchRect seedKey="p45/room" x={14} y={196} w={336} h={92} rounded dashed stroke={server} strokeWidth={2} />
-      <Label x={24} y={308} size={16} anchor="start" fill={server} weight={600}>ห้อง general</Label>
+      <SketchLine seedKey="p44/delivery-down" x1={242} y1={168} x2={242} y2={197} stroke={outgoing} strokeWidth={2} />
+      <SketchLine seedKey="p44/delivery-fan" x1={108} y1={197} x2={242} y2={197} stroke={outgoing} strokeWidth={2} />
+      <SketchArrow seedKey="p44/delivery-A" x1={108} y1={197} x2={108} y2={242} stroke={outgoing} strokeWidth={2} />
+      <SketchArrow seedKey="p44/delivery-B" x1={242} y1={197} x2={242} y2={242} stroke={outgoing} strokeWidth={2} />
 
-      {tabs.map((tab, index) => (
-        <g key={tab.name}>
-          <SketchRect
-            seedKey={`p45/tab/${tab.name}`}
-            x={tab.x}
-            y={210}
-            w={140}
-            h={68}
-            rounded
-            stroke={browser}
-            strokeWidth={delivered && index === 0 ? 2.6 : 1.8}
-            fill={delivered && index === 0 ? browser : undefined}
-          />
-          <Label x={tab.x + 70} y={delivered ? 228 : 244} weight={600}>{tab.name}</Label>
-          {delivered ? (
-            <Label x={tab.x + 70} y={258} size={16} fill={message} weight={600}>สวัสดี</Label>
-          ) : null}
+      <SketchRect seedKey="p44/general" x={14} y={217} w={283} h={99} rounded dashed stroke={traced ? delivered : server} strokeWidth={2} />
+      <SketchRect seedKey="p44/other" x={316} y={217} w={130} h={99} rounded dashed stroke={neutral} strokeWidth={2} />
+      <text x={156} y={298} fontWeight={600}>ห้อง general</text>
+      <text x={381} y={298} fontWeight={600}>ห้อง other</text>
+
+      {tabs.map(({ name, x, receives }) => (
+        <g key={name}>
+          <SketchRect seedKey={`p44/tab-${name}`} x={x} y={246} w={104} h={35} rounded stroke={browser} strokeWidth={2} fill={traced && receives ? browser : undefined} />
+          <text x={x + 52} y={263} fontWeight={600}>{`แท็บ ${name}`}</text>
         </g>
       ))}
-
-      <SketchArrow seedKey="p45/up" x1={80} y1={206} x2={140} y2={92} stroke={flow} strokeWidth={mode === 'overview' ? 1.8 : 2.2} />
-      <SketchArrow seedKey="p45/down/a" x1={176} y1={92} x2={130} y2={204} stroke={flow} strokeWidth={mode === 'overview' ? 1.8 : 2.2} />
-      <SketchArrow seedKey="p45/down/b" x1={216} y1={92} x2={260} y2={204} stroke={flow} strokeWidth={mode === 'overview' ? 1.8 : 2.2} />
     </svg>
   );
 }

@@ -4,10 +4,10 @@ import { playgroundListings, playgroundOutputs } from './part-41.playground';
 export const meta: PartMeta = {
   "course": "socketio-50",
   "part": 41,
-  "slug": "server-use",
-  "title": "ด่านตรวจตอนต่อ: server.use",
+  "slug": "auth-option",
+  "title": "ส่งชื่อไปกับ handshake",
   "language": "th",
-  "slideCount": 14
+  "slideCount": 13
 };
 
 // Code the slides show, with its real output: name -> listing, name -> output.

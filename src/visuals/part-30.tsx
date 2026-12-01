@@ -13,10 +13,10 @@ function Label(props: { x: number; y: number; children: string; size?: number; f
 }
 
 /**
- * ใบตรวจ: ข้อมูลที่มาถึง `{ name: 5 }` ถูกตรวจกับคลาส NameDto ซึ่งมีกฎอยู่บน property name
- *   ไม่ส่ง props  = ภาพเต็ม: object → คลาส (property + กฎ) → ผลตรวจ ✗ name ไม่ผ่าน (สไลด์แบ่งหัวข้อ)
+ * ใบตรวจ: ข้อมูลที่มาถึง `{ name: 5 }` ถูกตรวจกับ schema NameSchema ซึ่งมีกฎของ property name
+ *   ไม่ส่ง props  = ภาพเต็ม: object → schema (property + กฎ) → ผลตรวจ ✗ name ไม่ผ่าน (สไลด์แบ่งหัวข้อ)
  *   focus="rule"  = ตามค่า 5 ไปถึงกฎ: ช่องกฎกับผลตรวจถูกเน้น (สไลด์ know)
- *   mode="type"   = ผิด: ไม่มี decorator เหลือแต่ type ที่หายตอนรัน กฎว่าง ข้อมูลผิดจึงผ่าน
+ *   mode="type"   = ผิด: ไม่มี schema เหลือแต่ type ที่หายตอนรัน กฎว่าง ข้อมูลผิดจึงผ่าน
  */
 export function Checklist(props: { focus?: 'rule'; mode?: 'type' }) {
   const tracing = props.focus === 'rule';
@@ -31,8 +31,8 @@ export function Checklist(props: { focus?: 'rule'; mode?: 'type' }) {
       role="img"
       aria-label={
         typed
-          ? 'ข้อมูล { name: 5 } ตรวจกับคลาสที่ไม่มีกฎ จึงผ่านทั้งที่ผิด'
-          : 'ข้อมูล { name: 5 } ถูกตรวจกับคลาส NameDto ที่มีกฎอยู่บน property name แล้วได้ผลว่าผิดกฎ'
+          ? 'ข้อมูล { name: 5 } ไม่ได้ตรวจกับ schema ใดเลย จึงผ่านทั้งที่ผิด'
+          : 'ข้อมูล { name: 5 } ถูกตรวจกับ NameSchema ที่มีกฎของ property name แล้วได้ผลว่าผิดกฎ'
       }
     >
       <Label x={12} y={86} anchor="start" weight={tracing ? 600 : undefined}>ข้อมูลที่มาถึง</Label>
@@ -53,7 +53,7 @@ export function Checklist(props: { focus?: 'rule'; mode?: 'type' }) {
       <Label x={173} y={124} fill={accent}>ตรวจ</Label>
 
       <SketchRect seedKey="p30/card/class" x={200} y={58} w={248} h={150} rounded stroke={server} strokeWidth={1.8} />
-      <Label x={212} y={84} anchor="start" fill={server} weight={600}>class NameDto</Label>
+      <Label x={212} y={84} anchor="start" fill={server} weight={600}>NameSchema</Label>
       <SketchLine seedKey="p30/card/rule-top" x1={212} y1={100} x2={436} y2={100} stroke={MUTED} strokeWidth={1.4} dashed />
 
       <Label x={212} y={120} anchor="start" fill={MUTED}>property</Label>
@@ -74,7 +74,7 @@ export function Checklist(props: { focus?: 'rule'; mode?: 'type' }) {
         dashed={typed}
       />
       <Label x={363} y={160} fill={typed ? danger : INK} weight={tracing || typed ? 600 : undefined}>
-        {typed ? 'ไม่มีกฎ' : 'ต้องเป็นข้อความ'}
+        {typed ? 'ไม่มี schema' : 'z.string()'}
       </Label>
 
       <SketchArrow

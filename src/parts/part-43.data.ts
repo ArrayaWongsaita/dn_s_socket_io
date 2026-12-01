@@ -4,10 +4,10 @@ import { playgroundListings, playgroundOutputs } from './part-43.playground';
 export const meta: PartMeta = {
   "course": "socketio-50",
   "part": 43,
-  "slug": "room-join",
-  "title": "เข้าห้องแชทพร้อม ack",
+  "slug": "socket-data",
+  "title": "socket.data และ connect_error",
   "language": "th",
-  "slideCount": 14
+  "slideCount": 15
 };
 
 export const listings: Record<string, Listing> = { ...playgroundListings };

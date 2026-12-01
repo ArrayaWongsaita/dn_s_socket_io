@@ -1,8 +1,8 @@
-import { A, Anatomy, B, C, Cover, Deck, Error, Example, Explain, Objectives, Output, Sources, Steps, Summary, Topic } from '../components';
-import { ConnectionOutcome } from '../visuals/part-42';
+import { A, Anatomy, C, Cover, Deck, Error, Example, Explain, Objectives, Output, Sources, Steps, Summary, Topic } from '../components';
+import { GateQueue } from '../visuals/part-42';
 import { listings, meta, outputs } from './part-42.data';
 
-const TOPIC = 'ผลการต่อสาย';
+const T1 = 'server.use: ด่านตรวจตอนต่อ';
 
 export default function Part42() {
   return (
@@ -10,8 +10,8 @@ export default function Part42() {
       <Cover
         id="42-001"
         section="Opening"
-        title={<>socket.data และ connect_error</>}
-        body={<>เมื่อต่อเข้า server ได้ จะจำชื่อไว้ที่ไหน ถ้าต่อไม่ได้ จะอ่านข้อความจากไหน</>}
+        title={<>ด่านตรวจตอนต่อ: <C>server.use</C></>}
+        body={<>ด่านที่ตัดสินก่อนสายจะต่อเสร็จ — ผ่าน หรือไม่ให้ผ่าน</>}
       />
 
       <Objectives
@@ -19,135 +19,129 @@ export default function Part42() {
         section="Opening"
         title={<>จบบทนี้คุณจะ…</>}
         items={[
-          <>บอกได้ว่า server เก็บและอ่านข้อมูลแต่ละสายด้วย <C>socket.data</C> อย่างไร</>,
-          <>ฟัง <C>connect_error</C> แล้วอ่านข้อความเมื่อต่อไม่สำเร็จ</>,
+          <>วางด่านให้ namespace ด้วย <C>server.use</C></>,
+          <>ตัดสินด้วย <C>next()</C> หรือ <C>next(new Error(...))</C></>,
+          <>บอกได้ว่าสายที่ไม่ผ่านได้ <C>connect_error</C> ไม่ใช่ <C>connect</C></>,
         ]}
       />
 
-      <Topic id="42-003" section={TOPIC} title={<>{TOPIC}</>} visual={<ConnectionOutcome />} />
+      <Topic id="42-003" section={T1} title={<>{T1}</>} body={<>ทุกสายที่ต่อเข้ามาต้องผ่านด่านนี้ก่อน</>} visual={<GateQueue />} />
 
       <Explain
         id="42-004"
-        section={TOPIC}
+        section={T1}
         phase="know"
-        title={<>token ผิด แล้ว browser รู้ได้อย่างไร</>}
-        body={<>บทก่อน middleware ตรวจ token พอปฏิเสธสายนี้ browser จะได้ event <C>connect_error</C> พร้อมข้อความ <B>ไม่มีสิทธิ์</B></>}
-        visual={<ConnectionOutcome highlight="rejection" />}
+        title={<>ทุกสายผ่านด่านก่อนถึง gateway</>}
+        body={<><C>server.use</C> วางฟังก์ชันด่าน (middleware) ไว้หน้าประตู รันทุกครั้งที่มีสายใหม่ สายจะผ่านได้เมื่อด่านเรียก <C>next()</C></>}
+        visual={<GateQueue mode="pass" />}
       />
 
       <Explain
         id="42-005"
-        section={TOPIC}
+        section={T1}
         phase="know"
-        title={<>ต่อผ่านแล้ว server จำชื่อของสายนี้ได้</>}
-        body={<>middleware เก็บชื่อ dao ใน <C>socket.data</C> ของสายนี้ พอ browser ถาม <C>whoami</C> server ก็อ่านชื่อเดิมมาตอบ</>}
-        visual={<ConnectionOutcome highlight="data" />}
+        title={<>ไม่ผ่านด่าน ไม่ได้เข้า gateway</>}
+        body={<>ด่านเรียก <C>next(new Error(...))</C> แทน — สายนั้นได้ event <C>connect_error</C> พร้อมข้อความ ไม่ได้ <C>connect</C></>}
+        visual={<GateQueue mode="reject" />}
       />
 
       <Anatomy
         id="42-006"
-        section={TOPIC}
+        section={T1}
         phase="parts"
-        title={<>เขียนข้อมูลลง socket.data ฝั่ง server</>}
+        title={<>ด่านเขียนด้วย server.use</>}
         pieces={[
-          { text: 'socket.data', n: 1 },
-          { text: '.' },
-          { text: 'key', n: 2 },
-          { text: ' = ' },
-          { text: 'value', n: 3 },
+          { text: 'server.use', n: 1 },
+          { text: '(' },
+          { text: '(socket, next)', n: 2 },
+          { text: ' => ' },
+          { text: '…', n: 3 },
+          { text: ')' },
         ]}
         items={[
-          <>object ของ socket สายนี้ แต่ละสายมีของตัวเอง</>,
-          <>ชื่อช่องที่ตั้งเอง ใช้ชื่อเดิมตอนอ่าน</>,
-          <>ค่าที่อยากเก็บ เช่น ชื่อเล่น</>,
+          <>ลงทะเบียนด่านให้ namespace นี้</>,
+          <><C>socket</C> = สายที่กำลังต่อ · <C>next</C> = ตัวที่ด่านเรียกเพื่อตัดสิน</>,
+          <>… คือที่เขียนว่าด่านตรวจอะไรก่อนตอบ</>,
         ]}
       />
 
       <Anatomy
         id="42-007"
-        section={TOPIC}
+        section={T1}
         phase="parts"
-        title={<>ฟัง connect_error ฝั่ง browser</>}
+        title={<>ไม่ให้ผ่าน: ส่ง Error กลับไป</>}
         pieces={[
-          { text: 'socket.on(' },
-          { text: "'connect_error'", n: 1 },
-          { text: ', ' },
-          { text: '(error) => …', n: 2 },
-          { text: ')' },
+          { text: 'next', n: 1 },
+          { text: '(' },
+          { text: 'new Error', n: 2 },
+          { text: '(' },
+          { text: "'ข้อความ'", n: 3 },
+          { text: '))' },
         ]}
         items={[
-          <>ชื่อ event ที่เกิดเมื่อต่อไม่สำเร็จ</>,
-          <>ฟังก์ชันที่รับ <C>error</C> อ่านข้อความได้จาก <C>error.message</C></>,
+          <><C>next()</C> เปล่า ๆ = ปล่อยผ่าน สายได้ <C>connect</C></>,
+          <><C>new Error(...)</C> = ไม่ให้ผ่าน สายได้ <C>connect_error</C></>,
+          <>ข้อความใน Error ไปถึง client</>,
         ]}
       />
 
       <Example
         id="42-008"
-        section={TOPIC}
+        section={T1}
         phase="example"
-        title={<>whoami ตอบชื่อที่ middleware เก็บไว้</>}
-        body={<>ชื่อ dao มาจาก <C>handshake.auth.name</C> ตอนตอบ <C>whoami</C> ตัวแปร <C>client</C> คือ socket สายเดิมฝั่ง server</>}
-        snippet="whoami"
-        lines={[[16, 17], [21, 23]]}
-        highlight={[[16, 16], [23, 23]]}
-      />
-
-      <Example
-        id="42-009"
-        section={TOPIC}
-        phase="example"
-        title={<>ตัวอย่างเมื่อส่ง token ผิด</>}
-        body={<>ตัวอย่างลองต่อด้วย token ผิด แล้วคืนข้อความที่ได้รับใน <C>error.message</C></>}
-        snippet="rejected"
-        lines={[[29, 32]]}
-        highlight={[[31, 31]]}
+        title={<>ตัวอย่างที่ให้มา: ด่านที่ผ่านเสมอ</>}
+        body={<>ด่านนี้อยู่ใน <C>afterInit</C> ของ gateway — พิมพ์ว่า id ของสายมีค่า แล้วเรียก <C>next()</C> ให้ผ่าน</>}
+        snippet="example"
+        lines={[[15, 20]]}
+        highlight={[[19, 19]]}
       />
 
       <Error
-        id="42-010"
-        section={TOPIC}
+        id="42-009"
+        section={T1}
         phase="watchout"
-        title={<>ขึ้น connect_error แล้วคิดว่า token ผิดเสมอ</>}
-        cause={<>ถ้า server ปิดอยู่ browser ก็ต่อไม่สำเร็จ และได้ข้อความคนละแบบ</>}
-        fix={<>แสดง <C>error.message</C> ที่ได้รับจริง</>}
-        visual={<ConnectionOutcome mode="offline" />}
+        title={<>ลืมเรียก next(): สายค้างรอ</>}
+        symptom={<>ไม่ได้ <C>connect</C> และไม่ได้ <C>connect_error</C></>}
+        cause={<>ทางออกของด่านไม่มี <C>next()</C></>}
+        fix={<>ทุกทางออกต้องลงท้ายด้วย <C>next(...)</C></>}
+        visual={<GateQueue mode="stuck" />}
       />
 
       <Steps
-        id="42-011"
+        id="42-010"
         section="Closing"
         title={<>ลงมือทำบท 42</>}
         items={[
-          <>เปิด <C>lessons/42-socket-data/client.ts</C></>,
-          <>ทำข้อ 1 ใต้ 👉 แทน <C>todo(1)</C></>,
+          <>เปิด <C>lessons/42-server-use/server.ts</C></>,
+          <>ใต้ 👉 ลบ <C>todo(1)</C> แล้วเขียนด่าน</>,
+          <>client ส่ง token มากับ <C>auth</C> ให้มาแล้ว</>,
           <>รัน <C>pnpm chapter 42</C></>,
-          <>middleware ใน <C>server.ts</C> ให้มาแล้ว</>,
         ]}
       />
 
-      <Output id="42-012" section="Closing" title={<>ก่อนทำ ข้อ 1 ยังไม่ทำ</>} body={<>ผลรันจริงบน branch main</>} snippet="runMain" />
-      <Output id="42-013" section="Closing" title={<>ทำเสร็จ ข้อ 1 ผ่าน</>} body={<>ผลรันจริงบน branch solutions</>} snippet="runSolutions" />
+      <Output id="42-011" section="Closing" title={<>ก่อนทำ: ข้อ 1 ยังไม่ทำ</>} body={<>ผลรันจริงบน branch main</>} snippet="runMain" />
+
+      <Output id="42-012" section="Closing" title={<>ทำเสร็จ: ผ่านทุกข้อ</>} body={<>ผลรันจริงบน branch solutions</>} snippet="runSolutions" />
 
       <Summary
-        id="42-014"
+        id="42-013"
         section="Closing"
         title={<>สรุป และบทถัดไป</>}
         items={[
-          <><C>socket.data</C> เก็บข้อมูลแยกตามสายฝั่ง server</>,
-          <>ต่อไม่สำเร็จ ฟัง <C>connect_error</C> แล้วอ่าน <C>error.message</C></>,
-          <>บท 43 ต่อผ่านแล้วขอเข้าห้องแชทและรอ ack</>,
+          <><C>server.use</C> วางด่านก่อนสายจะต่อเสร็จ</>,
+          <><C>next()</C> ให้ผ่าน · <C>next(new Error(...))</C> ไม่ให้ผ่าน</>,
+          <>บท 43: <C>socket.data</C> และ <C>connect_error</C></>,
         ]}
-        visual={<ConnectionOutcome />}
+        visual={<GateQueue />}
       />
 
       <Sources
-        id="42-015"
+        id="42-014"
         section="Closing"
         title={<>แหล่งอ้างอิง</>}
         items={[
-          <A href="https://socket.io/docs/v4/server-socket-instance/#socketdata">Socket.IO · socket.data ฝั่ง server</A>,
-          <A href="https://socket.io/docs/v4/middlewares/#handling-middleware-error">Socket.IO · การปฏิเสธจาก middleware</A>,
-          <A href="https://socket.io/docs/v4/client-socket-instance/#connect_error">Socket.IO · event connect_error</A>,
+          <A href="https://socket.io/docs/v4/middlewares/">Socket.IO: Middlewares</A>,
+          <A href="https://docs.nestjs.com/websockets/gateways">NestJS: Gateways</A>,
         ]}
       />
     </Deck>

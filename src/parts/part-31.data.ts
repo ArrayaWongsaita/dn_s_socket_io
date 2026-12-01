@@ -5,9 +5,9 @@ export const meta: PartMeta = {
   "course": "socketio-50",
   "part": 31,
   "slug": "validation-pipe",
-  "title": "ValidationPipe: ด่านตรวจของ gateway",
+  "title": "StandardSchemaValidationPipe: ด่านตรวจของ gateway",
   "language": "th",
-  "slideCount": 13
+  "slideCount": 14
 };
 
 // Code the slides show, with its real output: name -> listing, name -> output.

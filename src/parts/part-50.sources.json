@@ -1,23 +1,23 @@
 {
-  "joinExample": {
+  "example": {
     "branch": "main",
-    "path": "lessons/50-chat-rejoin/client.ts",
+    "path": "lessons/50-chat-disconnecting/server.ts",
     "lang": "ts",
     "output": "runs/50-main.txt",
-    "outputLines": "has:join ได้:"
+    "outputLines": "has:handleDisconnect ได้:"
   },
   "runMain": {
     "branch": "main",
-    "path": "lessons/50-chat-rejoin/check.test.ts",
+    "path": "lessons/50-chat-disconnecting/check.test.ts",
     "lang": "ts",
     "output": "runs/50-main.txt",
-    "outputLines": "has:↓ ข้อ 1,has:Tests "
+    "outputLines": "has:   ↓ ข้อ 1,has:Tests "
   },
   "runSolutions": {
     "branch": "solutions",
-    "path": "lessons/50-chat-rejoin/check.test.ts",
+    "path": "lessons/50-chat-disconnecting/check.test.ts",
     "lang": "ts",
     "output": "runs/50-solutions.txt",
-    "outputLines": "has:หลัง reconnect ได้ chat:message:,has:✓ ข้อ 1,has:Tests "
+    "outputLines": "has:   ✓ ข้อ 1,has:Tests "
   }
 }

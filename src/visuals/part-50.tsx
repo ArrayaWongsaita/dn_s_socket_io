@@ -1,73 +1,40 @@
 import { roleColour, SketchArrow, SketchRect } from '../components';
 
-const browser = roleColour('secondary');
 const server = roleColour('primary');
+const accent = roleColour('accent');
 const success = roleColour('success');
 const danger = roleColour('danger');
-const neutral = roleColour('neutral');
 
-const stages = [
-  { key: 'before', title: 'ก่อนสายหลุด', x: 73, id: '1' },
-  { key: 'connected', title: 'ต่อใหม่', x: 230, id: '2' },
-  { key: 'rejoined', title: 'กลับเข้าห้อง', x: 387, id: '2' },
-] as const;
-
-type Mode = 'overview' | 'connected' | 'rejoined' | 'once';
-
-export function RoomRejoin({ mode = 'overview' }: { mode?: Mode }) {
-  const missed = mode === 'once';
-  const returnColour = missed ? danger : mode === 'rejoined' ? success : neutral;
-  const label = missed
-    ? 'หลังต่อใหม่ socket ได้ id 2 และยังอยู่นอกห้อง general เพราะตัวฟัง once ทำงานไปแล้ว'
-    : 'ก่อนหลุด id 1 อยู่ในห้อง general หลังต่อใหม่ id 2 อยู่นอกห้อง แล้วกลับเข้าห้อง general';
+export function RoomDeparture({ highlight }: { highlight?: 'before' | 'after' }) {
+  const before = highlight === 'before';
+  const after = highlight === 'after';
+  const beforeColour = before ? success : server;
+  const afterColour = after ? danger : server;
 
   return (
     <svg
-      viewBox="0 0 460 278"
+      viewBox="0 0 420 202"
       className="rs-figure"
       role="img"
-      aria-label={label}
-      textAnchor="middle"
-      dominantBaseline="middle"
-      fontSize={18}
-      fontWeight={600}
-      fill="#2b2b2b"
+      aria-label="ตอน disconnecting b อยู่ในห้อง client.id และ general ตอน disconnect b ออกจากทั้งสองห้องแล้ว"
     >
-      <SketchRect seedKey="p50/browser" x={107} y={18} w={246} h={42} rounded stroke={browser} fill={browser} />
-      <text x={230} y={39}>หน้าเว็บจำห้อง general</text>
+      <g textAnchor="middle" dominantBaseline="middle" fontSize={18} fontWeight={600}>
+        <text x={109} y={32} fill={beforeColour}>disconnecting</text>
+        <text x={332} y={32} fill={afterColour}>disconnect</text>
 
-      {stages.map(({ key, title, x, id }) => {
-        const last = key === 'rejoined';
-        const outside = key === 'connected' || (last && missed);
-        const active = key === mode || (last && missed);
-        const focusColour = outside ? danger : success;
-        const idY = outside ? 118 : 212;
+        <SketchRect seedKey="p49/before" x={14} y={58} w={190} h={112} rounded stroke={beforeColour} strokeWidth={before ? 3 : 2} fill={before ? success : undefined} />
+        <SketchRect seedKey="p49/after" x={258} y={58} w={148} h={112} rounded stroke={afterColour} strokeWidth={after ? 3 : 2} fill={after ? danger : undefined} />
+        <SketchArrow seedKey="p49/cleanup" x1={213} y1={114} x2={249} y2={114} stroke={accent} strokeWidth={2.5} />
 
-        return (
-          <g key={key}>
-            <text x={x} y={87} fill={active ? focusColour : undefined}>
-              {last && missed ? 'ยังอยู่นอกห้อง' : title}
-            </text>
-            <SketchRect seedKey={`p50/${key}/room`} x={x - 59} y={163} w={118} h={92} rounded stroke={server} fill={last && active && !missed ? success : undefined} />
-            <text x={x} y={185} fill={server} fontSize={16}>ห้อง general</text>
-            <SketchRect
-              seedKey={`p50/${key}/socket`}
-              x={x - 35}
-              y={idY}
-              w={70}
-              h={32}
-              rounded
-              stroke={active ? focusColour : browser}
-              strokeWidth={active ? 3 : 1.8}
-              fill={active ? focusColour : browser}
-            />
-            <text x={x} y={idY + 16} fontSize={16}>id {id}</text>
-          </g>
-        );
-      })}
+        <text x={109} y={86} fill="#2b2b2b">client.rooms</text>
+        <text x={332} y={86} fill="#2b2b2b">client.rooms</text>
 
-      <SketchArrow seedKey="p50/reconnect" x1={139} y1={208} x2={164} y2={208} stroke={mode === 'connected' ? success : neutral} strokeWidth={2} />
-      <SketchArrow seedKey="p50/return" x1={296} y1={208} x2={321} y2={208} stroke={returnColour} strokeWidth={2} dashed={missed} />
+        <SketchRect seedKey="p49/private-room" x={25} y={109} w={84} h={42} rounded stroke={server} />
+        <text x={67} y={130} fill={server} fontSize={16}>client.id</text>
+        <SketchRect seedKey="p49/general" x={118} y={109} w={74} h={42} rounded stroke={success} />
+        <text x={155} y={130} fill={success} fontSize={16}>general</text>
+        <text x={332} y={130} fill={afterColour}>0 ห้อง</text>
+      </g>
     </svg>
   );
 }

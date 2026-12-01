@@ -1,75 +1,88 @@
-import { roleColour, SketchArrow, SketchLine, SketchRect } from '../components';
+import { roleColour, SketchArrow, SketchRect } from '../components';
 
-const browser = roleColour('secondary');
-const server = roleColour('primary');
-const data = roleColour('accent');
-const danger = roleColour('danger');
-const success = roleColour('success');
-const ink = '#2b2b2b';
+const INK = '#2b2b2b';
 
-function Label({ x, y, children, colour = ink }: { x: number; y: number; children: string; colour?: string }) {
+function Label(props: { x: number; y: number; children: string; size?: number; fill?: string; weight?: number }) {
+  const { x, y, children, size = 16, fill = INK, weight } = props;
   return (
-    <text x={x} y={y} fill={colour} fontSize={17} fontWeight={600} textAnchor="middle" dominantBaseline="middle">
+    <text x={x} y={y} fontSize={size} fill={fill} textAnchor="middle" dominantBaseline="middle" fontWeight={weight}>
       {children}
     </text>
   );
 }
 
-export function ConnectionOutcome({ highlight, mode }: {
-  highlight?: 'rejection' | 'data';
-  mode?: 'offline';
-}) {
-  const offline = mode === 'offline';
-  const focusData = highlight === 'data';
-  const focusError = highlight === 'rejection' || offline;
+/**
+ * ด่านก่อนถึง gateway: แท็บส่ง token มากับสาย → ด่าน server.use ตัดสิน → ผ่านได้ไป gateway (ได้ event connect)
+ * หรือไม่ผ่านแล้วกลับไปที่แท็บเป็น connect_error
+ *   ไม่ส่ง mode      = ภาพเต็ม ใช้บนสไลด์แบ่งหัวข้อและสรุป
+ *   mode="pass"     = ตามสายที่ผ่านด่าน เข้า gateway แล้วได้ connect
+ *   mode="reject"   = สายที่ไม่ผ่าน กลับไปเป็น connect_error ไม่ถึง gateway
+ *   mode="stuck"    = ระวัง: ด่านไม่เรียก next() เลย สายค้างรอ ไม่มีอะไรออกมา
+ */
+export function GateQueue(props: { mode?: 'overview' | 'pass' | 'reject' | 'stuck' }) {
+  const { mode = 'overview' } = props;
+  const browser = roleColour('secondary');
+  const server = roleColour('primary');
+  const accent = roleColour('accent');
+  const success = roleColour('success');
+  const danger = roleColour('danger');
+  const neutral = roleColour('neutral');
+  const pass = mode === 'pass';
+  const reject = mode === 'reject';
+  const stuck = mode === 'stuck';
 
   return (
-    <svg
-      viewBox={offline ? '0 0 460 168' : '0 0 460 278'}
-      className="rs-figure"
-      role="img"
-      aria-label={offline
-        ? 'เมื่อ server ปิดอยู่ browser ต่อไม่ถึงและได้ connect_error'
-        : 'ต่อผ่านแล้ว server เก็บชื่อ dao ใน socket.data เมื่อถูกปฏิเสธ browser ได้ connect_error พร้อมข้อความ ไม่มีสิทธิ์'}
-    >
-      <Label x={85} y={30} colour={browser}>browser</Label>
-      <Label x={366} y={30} colour={server}>server</Label>
+    <svg viewBox="0 0 460 330" className="rs-figure" role="img" aria-label="แท็บส่ง token มาที่ด่าน server.use แล้วผ่านไป gateway หรือกลับไปที่แท็บเป็น connect_error">
+      <SketchRect seedKey="p41/tab" x={18} y={104} w={88} h={132} rounded stroke={browser} strokeWidth={1.8} />
+      <Label x={62} y={170} size={18} fill={browser} weight={600}>แท็บ</Label>
 
-      {!offline && (
-        <g opacity={highlight === 'rejection' ? 0.5 : 1}>
-          <SketchRect seedKey="p42/accepted" x={16} y={59} w={138} h={91} rounded stroke={browser} />
-          <Label x={85} y={90} colour={success}>ต่อผ่าน</Label>
-          <Label x={85} y={119}>dao</Label>
-          <SketchRect seedKey="p42/data" x={290} y={59} w={152} h={91} rounded stroke={focusData ? data : server} strokeWidth={focusData ? 3 : 1.6} fill={data} />
-          <Label x={366} y={90}>socket.data</Label>
-          <Label x={366} y={119}>name: dao</Label>
+      {/* สายที่ต่อเข้ามา พร้อม token ที่ client ส่งมา */}
+      <SketchArrow seedKey="p41/in" x1={110} y1={170} x2={158} y2={170} stroke={accent} strokeWidth={pass || stuck || reject ? 2.8 : 2} />
+      <Label x={134} y={138} fill={accent} weight={pass || stuck || reject ? 600 : undefined}>token</Label>
 
-          <Label x={222} y={69}>whoami</Label>
-          <SketchArrow seedKey="p42/whoami" x1={160} y1={89} x2={284} y2={89} stroke={data} />
-          <SketchArrow seedKey="p42/ack" x1={284} y1={115} x2={160} y2={115} stroke={data} strokeWidth={focusData ? 3 : 1.6} />
-          <Label x={222} y={138}>ack: dao</Label>
-        </g>
-      )}
+      {/* ด่าน */}
+      <SketchRect
+        seedKey="p41/gate"
+        x={162}
+        y={80}
+        w={112}
+        h={180}
+        rounded
+        stroke={stuck ? danger : server}
+        strokeWidth={stuck ? 3 : 2}
+        fill={stuck ? danger : undefined}
+      />
+      <Label x={218} y={152} size={17} weight={600}>ด่าน</Label>
+      <Label x={218} y={180}>server.use</Label>
 
-      <g transform={offline ? 'translate(0 -111)' : undefined} opacity={focusData ? 0.5 : 1}>
-        <SketchRect seedKey="p42/error" x={16} y={182} w={138} h={70} rounded stroke={focusError ? danger : browser} strokeWidth={focusError ? 3 : 1.6} fill={focusError ? danger : undefined} />
-        <Label x={85} y={217}>connect_error</Label>
-        <SketchRect seedKey="p42/rejected" x={290} y={182} w={152} h={70} rounded stroke={server} dashed={offline} />
-        <Label x={366} y={217}>{offline ? 'ปิดอยู่' : 'ปฏิเสธ token'}</Label>
-
-        {offline ? (
-          <>
-            <Label x={222} y={195}>ต่อไม่ถึง</Label>
-            <SketchLine seedKey="p42/unreachable" x1={160} y1={217} x2={263} y2={217} stroke={danger} dashed />
-            <Label x={274} y={217} colour={danger}>×</Label>
-          </>
+      {/* ผ่าน: เข้า gateway แล้วได้ connect */}
+      <g opacity={reject ? 0.3 : 1}>
+        {stuck ? (
+          <SketchArrow seedKey="p41/stub" x1={278} y1={170} x2={306} y2={170} stroke={danger} strokeWidth={2.6} dashed />
         ) : (
-          <>
-            <Label x={222} y={195}>ไม่มีสิทธิ์</Label>
-            <SketchArrow seedKey="p42/rejection" x1={284} y1={217} x2={160} y2={217} stroke={danger} strokeWidth={focusError ? 3 : 1.6} />
-          </>
+          <SketchArrow seedKey="p41/pass" x1={278} y1={170} x2={348} y2={170} stroke={success} strokeWidth={pass ? 3 : 2} />
         )}
       </g>
+      {stuck ? (
+        <Label x={313} y={138} fill={danger} weight={600}>ค้างรอ</Label>
+      ) : (
+        <Label x={313} y={138} fill={reject ? neutral : success} weight={pass ? 600 : undefined}>connect</Label>
+      )}
+
+      {/* gateway */}
+      <g opacity={reject || stuck ? 0.3 : 1}>
+        <SketchRect seedKey="p41/gateway" x={352} y={96} w={90} h={148} rounded stroke={server} strokeWidth={1.8} fill={pass ? success : undefined} />
+        <Label x={397} y={158} weight={600}>gateway</Label>
+        <Label x={397} y={186} fill={neutral}>/lesson42</Label>
+      </g>
+
+      {/* ไม่ผ่าน: กลับไปที่แท็บเป็น connect_error */}
+      {stuck ? null : (
+        <g opacity={pass ? 0.3 : 1}>
+          <SketchArrow seedKey="p41/back" x1={158} y1={206} x2={110} y2={206} stroke={danger} strokeWidth={reject ? 3 : 1.8} dashed={!reject} />
+          <Label x={72} y={262} fill={danger} weight={reject ? 600 : undefined}>connect_error</Label>
+        </g>
+      )}
     </svg>
   );
 }

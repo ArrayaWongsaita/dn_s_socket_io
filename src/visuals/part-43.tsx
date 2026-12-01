@@ -1,72 +1,75 @@
 import { roleColour, SketchArrow, SketchLine, SketchRect } from '../components';
 
-type Mode = 'overview' | 'trace' | 'earlyAck';
+const browser = roleColour('secondary');
+const server = roleColour('primary');
+const data = roleColour('accent');
+const danger = roleColour('danger');
+const success = roleColour('success');
+const ink = '#2b2b2b';
 
-export function JoinRoom({ mode = 'overview' }: { mode?: Mode }) {
-  const browser = roleColour('secondary');
-  const server = roleColour('primary');
-  const message = roleColour('accent');
-  const success = roleColour('success');
-  const danger = roleColour('danger');
-  const earlyAck = mode === 'earlyAck';
-  const trace = mode === 'trace';
-  const roomTop = earlyAck ? 230 : 140;
-  const ackY = earlyAck ? 148 : 268;
-  const ackColour = earlyAck ? danger : success;
-  const label = earlyAck
-    ? 'แท็บขอเข้าห้อง general แล้วได้ ack ก่อนเวลา แท็บส่งข้อความก่อนที่ server จะเพิ่ม socket เข้าห้อง'
-    : 'แท็บขอเข้าห้อง general แล้ว server เพิ่ม socket ของแท็บเข้าห้องก่อนตอบ ack';
+function Label({ x, y, children, colour = ink }: { x: number; y: number; children: string; colour?: string }) {
+  return (
+    <text x={x} y={y} fill={colour} fontSize={17} fontWeight={600} textAnchor="middle" dominantBaseline="middle">
+      {children}
+    </text>
+  );
+}
+
+export function ConnectionOutcome({ highlight, mode }: {
+  highlight?: 'rejection' | 'data';
+  mode?: 'offline';
+}) {
+  const offline = mode === 'offline';
+  const focusData = highlight === 'data';
+  const focusError = highlight === 'rejection' || offline;
 
   return (
     <svg
+      viewBox={offline ? '0 0 460 168' : '0 0 460 278'}
       className="rs-figure"
-      viewBox="0 0 460 330"
       role="img"
-      aria-label={label}
-      textAnchor="middle"
-      dominantBaseline="middle"
-      fontSize={18}
-      fontWeight={600}
-      fill="#2b2b2b"
+      aria-label={offline
+        ? 'เมื่อ server ปิดอยู่ browser ต่อไม่ถึงและได้ connect_error'
+        : 'ต่อผ่านแล้ว server เก็บชื่อ dao ใน socket.data เมื่อถูกปฏิเสธ browser ได้ connect_error พร้อมข้อความ ไม่มีสิทธิ์'}
     >
-      <SketchRect seedKey="p43/tab" x={26} y={20} w={108} h={40} rounded stroke={browser} fill={browser} />
-      <text x={80} y={40}>แท็บ dao</text>
-      <SketchRect seedKey="p43/server" x={326} y={20} w={108} h={40} rounded stroke={server} fill={server} />
-      <text x={380} y={40}>server</text>
+      <Label x={85} y={30} colour={browser}>browser</Label>
+      <Label x={366} y={30} colour={server}>server</Label>
 
-      <SketchLine seedKey="p43/tab-lane" x1={80} y1={64} x2={80} y2={301} stroke={browser} dashed />
-      <SketchLine seedKey="p43/server-lane" x1={380} y1={64} x2={380} y2={roomTop - 4} stroke={server} dashed />
-      {!earlyAck && (
-        <SketchLine seedKey="p43/server-lane-end" x1={380} y1={roomTop + 79} x2={380} y2={301} stroke={server} dashed />
+      {!offline && (
+        <g opacity={highlight === 'rejection' ? 0.5 : 1}>
+          <SketchRect seedKey="p42/accepted" x={16} y={59} w={138} h={91} rounded stroke={browser} />
+          <Label x={85} y={90} colour={success}>ต่อผ่าน</Label>
+          <Label x={85} y={119}>dao</Label>
+          <SketchRect seedKey="p42/data" x={290} y={59} w={152} h={91} rounded stroke={focusData ? data : server} strokeWidth={focusData ? 3 : 1.6} fill={data} />
+          <Label x={366} y={90}>socket.data</Label>
+          <Label x={366} y={119}>name: dao</Label>
+
+          <Label x={222} y={69}>whoami</Label>
+          <SketchArrow seedKey="p42/whoami" x1={160} y1={89} x2={284} y2={89} stroke={data} />
+          <SketchArrow seedKey="p42/ack" x1={284} y1={115} x2={160} y2={115} stroke={data} strokeWidth={focusData ? 3 : 1.6} />
+          <Label x={222} y={138}>ack: dao</Label>
+        </g>
       )}
 
-      <SketchArrow seedKey="p43/request" x1={84} y1={104} x2={376} y2={104} stroke={message} strokeWidth={2.2} />
-      <text x={230} y={83} fill={message}>room:join · general</text>
+      <g transform={offline ? 'translate(0 -111)' : undefined} opacity={focusData ? 0.5 : 1}>
+        <SketchRect seedKey="p42/error" x={16} y={182} w={138} h={70} rounded stroke={focusError ? danger : browser} strokeWidth={focusError ? 3 : 1.6} fill={focusError ? danger : undefined} />
+        <Label x={85} y={217}>connect_error</Label>
+        <SketchRect seedKey="p42/rejected" x={290} y={182} w={152} h={70} rounded stroke={server} dashed={offline} />
+        <Label x={366} y={217}>{offline ? 'ปิดอยู่' : 'ปฏิเสธ token'}</Label>
 
-      <SketchRect
-        seedKey="p43/room"
-        x={316}
-        y={roomTop}
-        w={128}
-        h={75}
-        rounded
-        stroke={trace ? success : server}
-        strokeWidth={trace ? 3 : 1.8}
-        fill={trace ? success : undefined}
-      />
-      <text x={380} y={roomTop + 18} fontSize={16}>ห้อง general</text>
-      <SketchRect seedKey="p43/socket" x={326} y={roomTop + 33} w={108} h={33} rounded stroke={browser} />
-      <text x={380} y={roomTop + 49} fontSize={16}>socket dao</text>
-
-      <SketchArrow seedKey="p43/ack" x1={376} y1={ackY} x2={84} y2={ackY} stroke={ackColour} strokeWidth={trace || earlyAck ? 3 : 2.2} />
-      <text x={230} y={ackY - 20} fill={ackColour}>{earlyAck ? 'ack ก่อนเวลา' : 'ack เข้าแล้ว'}</text>
-
-      {earlyAck && (
-        <>
-          <SketchArrow seedKey="p43/chat" x1={84} y1={202} x2={376} y2={202} stroke={danger} strokeWidth={2.2} dashed />
-          <text x={230} y={182} fill={danger}>ส่งข้อความ</text>
-        </>
-      )}
+        {offline ? (
+          <>
+            <Label x={222} y={195}>ต่อไม่ถึง</Label>
+            <SketchLine seedKey="p42/unreachable" x1={160} y1={217} x2={263} y2={217} stroke={danger} dashed />
+            <Label x={274} y={217} colour={danger}>×</Label>
+          </>
+        ) : (
+          <>
+            <Label x={222} y={195}>ไม่มีสิทธิ์</Label>
+            <SketchArrow seedKey="p42/rejection" x1={284} y1={217} x2={160} y2={217} stroke={danger} strokeWidth={focusError ? 3 : 1.6} />
+          </>
+        )}
+      </g>
     </svg>
   );
 }

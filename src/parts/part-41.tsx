@@ -1,8 +1,8 @@
-import { A, Anatomy, C, Cover, Deck, Error, Example, Explain, Objectives, Output, Sources, Steps, Summary, Topic } from '../components';
-import { GateQueue } from '../visuals/part-41';
+import { A, Anatomy, C, Code, Cover, Deck, Error, Example, Explain, Objectives, Output, Sources, Steps, Summary, Topic } from '../components';
+import { AuthWhen, HandshakeAuth } from '../visuals/part-41';
 import { listings, meta, outputs } from './part-41.data';
 
-const T1 = 'server.use: ด่านตรวจตอนต่อ';
+const TOPIC = 'auth: ส่งชื่อไปกับ handshake';
 
 export default function Part41() {
   return (
@@ -10,8 +10,8 @@ export default function Part41() {
       <Cover
         id="41-001"
         section="Opening"
-        title={<>ด่านตรวจตอนต่อ: <C>server.use</C></>}
-        body={<>ด่านที่ตัดสินก่อนสายจะต่อเสร็จ — ผ่าน หรือไม่ให้ผ่าน</>}
+        title={<>ส่งชื่อไปกับ handshake</>}
+        body={<>บอก server ว่าเราเป็นใคร ตั้งแต่ก่อน event แรก</>}
       />
 
       <Objectives
@@ -19,129 +19,113 @@ export default function Part41() {
         section="Opening"
         title={<>จบบทนี้คุณจะ…</>}
         items={[
-          <>วางด่านให้ namespace ด้วย <C>server.use</C></>,
-          <>ตัดสินด้วย <C>next()</C> หรือ <C>next(new Error(...))</C></>,
-          <>บอกได้ว่าสายที่ไม่ผ่านได้ <C>connect_error</C> ไม่ใช่ <C>connect</C></>,
+          <>บอกได้ว่า <C>auth</C> ไปกับ handshake ตอนต่อครั้งเดียว</>,
+          <>ใส่ <C>auth</C> เป็น option ตัวที่สองของ <C>io()</C></>,
+          <>รู้ว่าชื่อเปลี่ยนแล้วต้องต่อใหม่</>,
         ]}
       />
 
-      <Topic id="41-003" section={T1} title={<>{T1}</>} body={<>ทุกสายที่ต่อเข้ามาต้องผ่านด่านนี้ก่อน</>} visual={<GateQueue />} />
+      <Topic id="41-003" section={TOPIC} title={<>{TOPIC}</>} body={<>แนบชื่อไปกับตอนต่อ ครั้งเดียว</>} visual={<HandshakeAuth />} />
 
       <Explain
         id="41-004"
-        section={T1}
+        section={TOPIC}
         phase="know"
-        title={<>ทุกสายผ่านด่านก่อนถึง gateway</>}
-        body={<><C>server.use</C> วางฟังก์ชันด่าน (middleware) ไว้หน้าประตู รันทุกครั้งที่มีสายใหม่ สายจะผ่านได้เมื่อด่านเรียก <C>next()</C></>}
-        visual={<GateQueue mode="pass" />}
+        title={<>handshake พา auth ไปด้วย</>}
+        body={<>บท 09 เห็น handshake ที่ขอเปิด session · บทนี้แนบข้อมูลของเราไปกับ handshake ตอนต่อ server เก็บไว้คู่กับ socket</>}
+        visual={<HandshakeAuth mode="trace" />}
       />
 
-      <Explain
+      <Anatomy
         id="41-005"
-        section={T1}
-        phase="know"
-        title={<>ไม่ผ่านด่าน ไม่ได้เข้า gateway</>}
-        body={<>ด่านเรียก <C>next(new Error(...))</C> แทน — สายนั้นได้ event <C>connect_error</C> พร้อมข้อความ ไม่ได้ <C>connect</C></>}
-        visual={<GateQueue mode="reject" />}
+        section={TOPIC}
+        phase="parts"
+        title={<>io: แนบ auth ไปกับ handshake</>}
+        pieces={[
+          { text: 'io(' },
+          { text: 'url', n: 1 },
+          { text: ', { ' },
+          { text: 'auth', n: 2 },
+          { text: ': ' },
+          { text: '{ name }', n: 3 },
+          { text: ' })' },
+        ]}
+        items={[
+          <>ที่อยู่ server รวมชื่อ namespace</>,
+          <>ชื่อ option ที่แนบข้อมูลไปกับ handshake</>,
+          <>ข้อมูลที่จะส่ง server อ่านที่ <C>handshake.auth</C></>,
+        ]}
       />
 
-      <Anatomy
+      <Code
         id="41-006"
-        section={T1}
+        section={TOPIC}
         phase="parts"
-        title={<>ด่านเขียนด้วย server.use</>}
-        pieces={[
-          { text: 'server.use', n: 1 },
-          { text: '(' },
-          { text: '(socket, next)', n: 2 },
-          { text: ' => ' },
-          { text: '…', n: 3 },
-          { text: ')' },
-        ]}
-        items={[
-          <>ลงทะเบียนด่านให้ namespace นี้</>,
-          <><C>socket</C> = สายที่กำลังต่อ · <C>next</C> = ตัวที่ด่านเรียกเพื่อตัดสิน</>,
-          <>… คือที่เขียนว่าด่านตรวจอะไรก่อนตอบ</>,
-        ]}
-      />
-
-      <Anatomy
-        id="41-007"
-        section={T1}
-        phase="parts"
-        title={<>ไม่ให้ผ่าน: ส่ง Error กลับไป</>}
-        pieces={[
-          { text: 'next', n: 1 },
-          { text: '(' },
-          { text: 'new Error', n: 2 },
-          { text: '(' },
-          { text: "'ข้อความ'", n: 3 },
-          { text: '))' },
-        ]}
-        items={[
-          <><C>next()</C> เปล่า ๆ = ปล่อยผ่าน สายได้ <C>connect</C></>,
-          <><C>new Error(...)</C> = ไม่ให้ผ่าน สายได้ <C>connect_error</C></>,
-          <>ข้อความใน Error ไปถึง client</>,
-        ]}
+        title={<>อีกฝั่ง: server อ่านที่ handshake.auth</>}
+        body={<>server อ่านค่าที่แนบมาที่ <C>handleConnection</C> — ชื่อถูกเก็บคู่กับ socket บรรทัดนี้ให้มาแล้ว</>}
+        snippet="server"
+        lines={[[12, 21]]}
+        highlight={[[15, 15]]}
       />
 
       <Example
-        id="41-008"
-        section={T1}
+        id="41-007"
+        section={TOPIC}
         phase="example"
-        title={<>ตัวอย่างที่ให้มา: ด่านที่ผ่านเสมอ</>}
-        body={<>ด่านนี้อยู่ใน <C>afterInit</C> ของ gateway — พิมพ์ว่า id ของสายมีค่า แล้วเรียก <C>next()</C> ให้ผ่าน</>}
+        title={<>ตัวอย่างที่ให้มา: openExample</>}
+        body={<>แนบ <C>name: 'x'</C> ไปกับ handshake — ผลรันจริง: whoami ตอบ x</>}
         snippet="example"
-        lines={[[15, 20]]}
-        highlight={[[19, 19]]}
+        lines={[[18, 22]]}
+        highlight={[[22, 22]]}
       />
 
       <Error
-        id="41-009"
-        section={T1}
+        id="41-008"
+        section={TOPIC}
         phase="watchout"
-        title={<>ลืมเรียก next(): สายค้างรอ</>}
-        symptom={<>ไม่ได้ <C>connect</C> และไม่ได้ <C>connect_error</C></>}
-        cause={<>ทางออกของด่านไม่มี <C>next()</C></>}
-        fix={<>ทุกทางออกต้องลงท้ายด้วย <C>next(...)</C></>}
-        visual={<GateQueue mode="stuck" />}
+        title={<>แก้ auth หลังต่อ ไม่มีผล</>}
+        symptom={<>whoami ยังตอบชื่อเก่า</>}
+        cause={<>auth ไปกับ handshake ครั้งเดียวตอนต่อ</>}
+        fix={<>ต่อใหม่: <C>disconnect()</C> แล้วต่อ auth ใหม่</>}
+        visual={<AuthWhen />}
       />
 
       <Steps
-        id="41-010"
+        id="41-009"
         section="Closing"
         title={<>ลงมือทำบท 41</>}
         items={[
-          <>เปิด <C>lessons/41-server-use/server.ts</C></>,
-          <>ใต้ 👉 ลบ <C>todo(1)</C> แล้วเขียนด่าน</>,
-          <>client ส่ง token มากับ <C>auth</C> ให้มาแล้ว</>,
+          <>เปิด <C>lessons/41-auth-option/client.ts</C></>,
+          <>ใต้ 👉 ลบ <C>todo(1)</C> กับ <C>set</C> ที่ให้มา แล้วเขียนการต่อที่แนบ name</>,
           <>รัน <C>pnpm chapter 41</C></>,
         ]}
       />
 
-      <Output id="41-011" section="Closing" title={<>ก่อนทำ: ข้อ 1 ยังไม่ทำ</>} body={<>ผลรันจริงบน branch main</>} snippet="runMain" />
+      <Output id="41-010" section="Closing" title={<>ข้อ 1 ยังไม่ทำ</>} body={<>ผลรันจริงบน branch main</>} snippet="runMain" />
 
-      <Output id="41-012" section="Closing" title={<>ทำเสร็จ: ผ่านทุกข้อ</>} body={<>ผลรันจริงบน branch solutions</>} snippet="runSolutions" />
+      <Output id="41-011" section="Closing" title={<>ตัวอย่างและข้อ 1 ผ่านแล้ว</>} body={<>ผลรันจริงบน branch solutions</>} snippet="runSolutions" />
 
       <Summary
-        id="41-013"
+        id="41-012"
         section="Closing"
-        title={<>สรุป และบทถัดไป</>}
+        title={<>สรุปและบทถัดไป</>}
         items={[
-          <><C>server.use</C> วางด่านก่อนสายจะต่อเสร็จ</>,
-          <><C>next()</C> ให้ผ่าน · <C>next(new Error(...))</C> ไม่ให้ผ่าน</>,
-          <>บท 42: <C>socket.data</C> และ <C>connect_error</C></>,
+          <><C>auth</C> ไปกับ handshake ตอนต่อครั้งเดียว</>,
+          <>แก้ชื่อแล้วต้องต่อใหม่</>,
+          <>server อ่านที่ <C>handshake.auth</C></>,
+          <>บท 42: <C>server.use</C> — ด่านตรวจตอนต่อ</>,
         ]}
-        visual={<GateQueue />}
+        visual={<HandshakeAuth />}
       />
 
       <Sources
-        id="41-014"
+        id="41-013"
         section="Closing"
         title={<>แหล่งอ้างอิง</>}
         items={[
-          <A href="https://socket.io/docs/v4/middlewares/">Socket.IO: Middlewares</A>,
-          <A href="https://docs.nestjs.com/websockets/gateways">NestJS: Gateways</A>,
+          <A href="https://socket.io/docs/v4/client-options/#auth">Socket.IO: Client options (auth)</A>,
+          <A href="https://socket.io/docs/v4/middlewares/#sending-credentials">Socket.IO: Middlewares (sending credentials)</A>,
+          <A href="https://socket.io/docs/v4/server-socket-instance/#sockethandshake">Socket.IO: The Socket instance (handshake)</A>,
         ]}
       />
     </Deck>

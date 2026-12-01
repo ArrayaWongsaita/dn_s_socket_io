@@ -49,8 +49,8 @@ export default function Part33() {
         title={<>ฝั่ง server ให้มาแล้ว: ตอบหรือโยน</>}
         body={<>handler ของบท 32: <C>b</C> เป็น 0 โยน <C>WsException</C> — ปกติ return คำตอบ</>}
         snippet="server"
-        lines={[[20, 24]]}
-        highlight={[[22, 22]]}
+        lines={[[15, 19]]}
+        highlight={[[17, 17]]}
       />
 
       <Anatomy

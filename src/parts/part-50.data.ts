@@ -4,8 +4,8 @@ import { playgroundListings, playgroundOutputs } from './part-50.playground';
 export const meta: PartMeta = {
   "course": "socketio-50",
   "part": 50,
-  "slug": "chat-rejoin",
-  "title": "กลับมาเข้าห้องเดิมหลัง reconnect",
+  "slug": "chat-disconnecting",
+  "title": "รู้ห้องก่อนสายหลุด",
   "language": "th",
   "slideCount": 13
 };

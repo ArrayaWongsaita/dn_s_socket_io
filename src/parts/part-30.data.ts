@@ -5,9 +5,9 @@ export const meta: PartMeta = {
   "course": "socketio-50",
   "part": 30,
   "slug": "dto",
-  "title": "DTO: กฎของข้อมูลเขียนเป็นคลาส",
+  "title": "DTO: กฎของข้อมูลเขียนด้วย zod schema",
   "language": "th",
-  "slideCount": 12
+  "slideCount": 15
 };
 
 // Code the slides show, with its real output: name -> listing, name -> output.

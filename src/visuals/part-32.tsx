@@ -13,7 +13,7 @@ function Label(props: { x: number; y: number; children: string; size?: number; f
 }
 
 /**
- * ด่านสองชั้น: คำขอจากแท็บไหลลงด่านแรก (ValidationPipe) ผ่านไปด่านสอง (กฎของเราใน handler) แล้วจึงถึงสิ่งที่แท็บได้
+ * ด่านสองชั้น: คำขอจากแท็บไหลลงด่านแรก (StandardSchemaValidationPipe) ผ่านไปด่านสอง (กฎของเราใน handler) แล้วจึงถึงสิ่งที่แท็บได้
  *   ไม่ส่ง mode    = ภาพเต็ม: { a: 1, b: 0 } ผ่าน pipe ได้ แต่กฎของเราจับไว้ แท็บได้ exception พร้อมข้อความ
  *   mode="blind"  = เน้นด่านแรก: 0 ก็เป็นตัวเลข pipe จึงปล่อยผ่าน ผลยังไม่เกิด (จาง)
  *   mode="throw"  = เน้นด่านสอง: โยน WsException แท็บได้ exception ไม่ใช่ ack
@@ -40,7 +40,7 @@ export function Gates(props: { mode?: 'blind' | 'throw' | 'error' | 'ok' }) {
       viewBox="0 0 460 330"
       className="rs-figure"
       role="img"
-      aria-label={`แท็บส่ง math:div ${data} ผ่านด่าน ValidationPipe แล้วด่านกฎของเราใน handler`}
+      aria-label={`แท็บส่ง math:div ${data} ผ่านด่าน StandardSchemaValidationPipe แล้วด่านกฎของเราใน handler`}
     >
       <Label x={102} y={20} fill={browser} weight={600}>แท็บส่ง math:div</Label>
       <Label x={102} y={52} size={17} fill={accent} weight={600}>{data}</Label>
@@ -57,8 +57,9 @@ export function Gates(props: { mode?: 'blind' | 'throw' | 'error' | 'ok' }) {
         strokeWidth={blind ? 3.2 : 1.8}
         fill={blind ? accent : undefined}
       />
-      <Label x={102} y={126} size={17} weight={600} fill={blind ? accent : INK}>ValidationPipe</Label>
-      <Label x={102} y={158} fill={blind ? accent : MUTED}>กฎจาก decorator</Label>
+      <Label x={102} y={118} size={15} weight={600} fill={blind ? accent : INK}>StandardSchema</Label>
+      <Label x={102} y={138} size={15} weight={600} fill={blind ? accent : INK}>ValidationPipe</Label>
+      <Label x={102} y={166} fill={blind ? accent : MUTED}>กฎจาก schema</Label>
 
       <SketchArrow seedKey="p32/gates/pass" x1={190} y1={144} x2={256} y2={144} stroke={blind ? accent : INK} strokeWidth={blind ? 3 : 2} />
       {blind ? <Label x={223} y={118} weight={600}>ผ่าน</Label> : null}

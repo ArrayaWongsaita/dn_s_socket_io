@@ -4,14 +4,12 @@ import { playgroundListings, playgroundOutputs } from './part-40.playground';
 export const meta: PartMeta = {
   "course": "socketio-50",
   "part": 40,
-  "slug": "auth-option",
-  "title": "ส่งชื่อไปกับ handshake",
+  "slug": "multi-namespace",
+  "title": "ต่อหลายช่องในสายเดียว",
   "language": "th",
   "slideCount": 13
 };
 
 // Code the slides show, with its real output: name -> listing, name -> output.
-export const listings: Record<string, Listing> = {
-  ...playgroundListings,
-};
+export const listings: Record<string, Listing> = { ...playgroundListings };
 export const outputs: Record<string, Block> = { ...playgroundOutputs };

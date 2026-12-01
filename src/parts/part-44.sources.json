@@ -1,23 +1,23 @@
 {
   "example": {
     "branch": "main",
-    "path": "lessons/44-chat-send/server.ts",
+    "path": "lessons/44-room-join/server.ts",
     "lang": "ts",
     "output": "runs/44-main.txt",
-    "outputLines": "has:who ได้:"
+    "outputLines": "has:room:list ตอนแรก:"
   },
   "runMain": {
     "branch": "main",
-    "path": "lessons/44-chat-send/check.test.ts",
+    "path": "lessons/44-room-join/check.test.ts",
     "lang": "ts",
     "output": "runs/44-main.txt",
-    "outputLines": "has:↓,has:Tests "
+    "outputLines": "has:↓ ข้อ 1,has:Tests "
   },
   "runSolutions": {
     "branch": "solutions",
-    "path": "lessons/44-chat-send/check.test.ts",
+    "path": "lessons/44-room-join/check.test.ts",
     "lang": "ts",
     "output": "runs/44-solutions.txt",
-    "outputLines": "has:A ได้ chat:message:,has:B ได้ chat:message:,has:C ได้ chat:message:,has:✓ ข้อ 1:,has:Tests "
+    "outputLines": "has:✓ ข้อ 1,has:Tests "
   }
 }

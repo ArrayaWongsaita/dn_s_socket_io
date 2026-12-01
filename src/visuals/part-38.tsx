@@ -1,71 +1,93 @@
-import { roleColour, SketchArrow, SketchLine, SketchRect } from '../components';
+import { roleColour, SketchArrow, SketchRect } from '../components';
 
-const channels = [
-  { name: 'news', gateway: 'NewsGateway', x: 40 },
-  { name: 'sports', gateway: 'SportsGateway', x: 246 },
-] as const;
+const INK = '#2b2b2b';
+const MUTED = '#646464';
 
-const ink = '#2b2b2b';
-const server = roleColour('primary');
-const browser = roleColour('secondary');
-const event = roleColour('accent');
-const danger = roleColour('danger');
-const success = roleColour('success');
-
-function Label({ x, y, children, fill = ink }: { x: number; y: number; children: string; fill?: string }) {
+function Label(props: { x: number; y: number; children: string; size?: number; fill?: string; anchor?: 'start' | 'middle' | 'end'; weight?: number }) {
+  const { x, y, children, size = 18, fill = INK, anchor = 'middle', weight } = props;
   return (
-    <text x={x} y={y} fill={fill} fontSize={18} fontWeight={600} textAnchor="middle" dominantBaseline="middle">
+    <text x={x} y={y} fontSize={size} fill={fill} textAnchor={anchor} dominantBaseline="middle" fontWeight={weight}>
       {children}
     </text>
   );
 }
 
-export function NamespaceDoors({ mode = 'overview' }: { mode?: 'overview' | 'trace' | 'watchout' }) {
-  const description = mode === 'trace'
-    ? 'แท็บ news ส่ง who เข้าช่อง news และได้รับคำตอบ news กลับมา'
-    : 'server เดียวมีช่อง news และ sports แต่ละช่องมี handler ของ who แยกกัน';
+const TAB_W = 130;
+const TABS = [
+  { key: 'a', name: 'แท็บ A', id: 'a1', x: 12 },
+  { key: 'b', name: 'แท็บ B', id: 'b7', x: 165 },
+  { key: 'c', name: 'แท็บ C', id: 'c3', x: 318 },
+];
+
+/**
+ * ส่งหาคนเดียว: server ด้านบน สามแท็บด้านล่าง แต่ละแท็บมี id ของตัวเอง
+ *   mode="overview" = ภาพเต็ม: แท็บ A, B, C พร้อม id ยังไม่มีข้อความวิ่ง (สไลด์แบ่งหัวข้อ)
+ *   mode="trace"    = to('b7') วิ่งหาแท็บ B ตัวเดียว: A กับ C ไม่ได้รับ
+ *   mode="stale"    = ระวัง: B ต่อใหม่ได้ id ใหม่ k2 แต่ยังส่งไป b7 ซึ่งไม่มีแล้ว ไม่ถึงใคร
+ */
+export function Direct({ mode = 'overview' }: { mode?: 'overview' | 'trace' | 'stale' }) {
+  const server = roleColour('primary');
+  const tab = roleColour('secondary');
+  const message = roleColour('accent');
+  const danger = roleColour('danger');
+  const trace = mode === 'trace';
+  const stale = mode === 'stale';
+  const aria = stale
+    ? 'แท็บ B ต่อใหม่ได้ id k2 แต่ server ยังส่งไป b7 ที่ไม่มีแล้ว ข้อความไม่ถึงใคร'
+    : trace
+      ? 'server ส่ง dm หา id b7: แท็บ B ได้รับตัวเดียว แท็บ A กับ C ไม่ได้รับ'
+      : 'server กับสามแท็บ A B C แต่ละแท็บมี id ของตัวเอง';
 
   return (
-    <svg viewBox="0 0 460 330" className="rs-figure" role="img" aria-label={description}>
-      <SketchRect seedKey="p38/server" x={16} y={18} w={428} h={191} rounded stroke={server} strokeWidth={2} />
-      <Label x={230} y={42} fill={server}>server</Label>
+    <svg viewBox="0 0 460 330" className="rs-figure" role="img" aria-label={aria}>
+      <SketchRect seedKey="p38/server" x={160} y={12} w={140} h={54} rounded stroke={server} strokeWidth={2} />
+      <Label x={230} y={39} size={20} weight={600}>server</Label>
 
-      {channels.map(({ name, gateway, x }) => {
-        const center = x + 87;
-        const trace = mode === 'trace' && name === 'news';
-        const active = trace || mode === 'watchout';
+      {trace || stale ? (
+        <>
+          <SketchArrow
+            seedKey="p38/dm"
+            x1={230}
+            y1={68}
+            x2={230}
+            y2={stale ? 140 : 160}
+            stroke={stale ? danger : message}
+            strokeWidth={3}
+          />
+          <Label x={242} y={104} size={16} anchor="start" fill={stale ? danger : message} weight={600}>
+            {stale ? "to('b7') ไม่มีใคร" : "to('b7')"}
+          </Label>
+        </>
+      ) : null}
+
+      {TABS.map((t) => {
+        const target = t.key === 'b';
+        const lit = trace && target;
+        const dim = trace && !target;
+        const idText = stale && target ? 'id ใหม่: k2' : `id: ${t.id}`;
+        const line = lit ? 'ได้ hi' : dim ? 'ไม่ได้รับ' : stale && target ? 'ไม่ได้รับ' : '';
         return (
-          <g key={name}>
-            <SketchRect seedKey={`p38/door/${name}`} x={x} y={66} w={174} h={128} rounded stroke={trace ? success : server} strokeWidth={trace ? 2.8 : 1.8} fill={trace ? success : undefined} />
-            <Label x={center} y={89}>{`ช่อง ${name}`}</Label>
-            <Label x={center} y={119}>{gateway}</Label>
-            <SketchRect seedKey={`p38/handler/${name}`} x={center - 42} y={142} w={84} h={34} rounded stroke={active ? event : server} strokeWidth={active ? 2.6 : 1.6} fill={active ? event : undefined} />
-            <Label x={center} y={159}>who</Label>
-
-            {trace ? (
-              <>
-                <SketchArrow seedKey="p38/trace/send" x1={center - 15} y1={260} x2={center - 15} y2={195} stroke={event} strokeWidth={2.8} />
-                <Label x={center - 45} y={235}>who</Label>
-                <SketchArrow seedKey="p38/trace/reply" x1={center + 15} y1={195} x2={center + 15} y2={260} stroke={success} strokeWidth={2.8} />
-                <Label x={center + 51} y={235}>news</Label>
-              </>
-            ) : (
-              <SketchArrow seedKey={`p38/link/${name}`} x1={center} y1={260} x2={center} y2={195} stroke={browser} strokeWidth={1.8} />
-            )}
-
-            <SketchRect seedKey={`p38/tab/${name}`} x={center - 69} y={265} w={138} h={45} rounded stroke={browser} strokeWidth={trace ? 2.6 : 1.8} fill={trace ? browser : undefined} />
-            <Label x={center} y={288}>{`แท็บ ${name}`}</Label>
+          <g key={t.key} opacity={dim ? 0.55 : 1}>
+            <SketchRect
+              seedKey={`p38/tab/${t.key}`}
+              x={t.x}
+              y={170}
+              w={TAB_W}
+              h={110}
+              rounded
+              stroke={lit ? message : stale && target ? danger : tab}
+              strokeWidth={lit || (stale && target) ? 3 : 1.8}
+              fill={lit ? message : undefined}
+              dashed={stale && target}
+            />
+            <Label x={t.x + TAB_W / 2} y={198} size={19} weight={600}>{t.name}</Label>
+            <Label x={t.x + TAB_W / 2} y={232} size={17} fill={stale && target ? danger : MUTED} weight={stale && target ? 600 : undefined}>{idText}</Label>
+            {line ? (
+              <Label x={t.x + TAB_W / 2} y={262} size={16} fill={lit ? INK : danger} weight={600}>{line}</Label>
+            ) : null}
           </g>
         );
       })}
-
-      {mode === 'watchout' ? (
-        <g>
-          <SketchLine seedKey="p38/cross/route" x1={214} y1={159} x2={246} y2={159} stroke={danger} strokeWidth={1.5} dashed />
-          <SketchLine seedKey="p38/cross/down" x1={222} y1={151} x2={238} y2={167} stroke={danger} strokeWidth={3} />
-          <SketchLine seedKey="p38/cross/up" x1={222} y1={167} x2={238} y2={151} stroke={danger} strokeWidth={3} />
-        </g>
-      ) : null}
     </svg>
   );
 }

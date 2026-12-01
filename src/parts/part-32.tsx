@@ -2,7 +2,7 @@ import { A, Anatomy, B, C, Cover, Deck, Error, Example, Explain, Objectives, Out
 import { Gates } from '../visuals/part-32';
 import { listings, meta, outputs } from './part-32.data';
 
-const T1 = 'WsException: กฎที่ decorator ตรวจไม่ได้';
+const T1 = 'WsException: กฎที่ schema กลางตรวจไม่ได้';
 
 export default function Part32() {
   return (
@@ -11,7 +11,7 @@ export default function Part32() {
         id="32-001"
         section="Opening"
         title={<>{T1}</>}
-        body={<>การหารด้วยศูนย์ที่ ValidationPipe มองไม่เห็น</>}
+        body={<>การหารด้วยศูนย์ที่ schema ของ add กับ div ใช้ร่วมกัน ตรวจให้ไม่ได้</>}
       />
 
       <Objectives
@@ -19,8 +19,8 @@ export default function Part32() {
         section="Opening"
         title={<>จบบทนี้คุณจะ…</>}
         items={[
-          <><C>ValidationPipe</C> ตรวจแค่ชนิด ไม่ใช่กฎของงาน</>,
-          <>ใช้ <C>throw new WsException</C> ใน handler เมื่อผิดกฎ</>,
+          <>schema ตรวจรูปร่างของข้อมูล ไม่ใช่กฎของงานแต่ละอย่าง</>,
+          <>ใช้ <C>throw new WsException</C> เมื่อผิดกฎ</>,
           <>รู้ว่า client ได้ event <C>exception</C> แทน ack (บท 33)</>,
         ]}
       />
@@ -29,7 +29,7 @@ export default function Part32() {
         id="32-003"
         section={T1}
         title={<>{T1}</>}
-        body={<>ข้อมูลผ่าน DTO ได้ แต่ผิดกฎของงาน — handler ต้องบอกเอง</>}
+        body={<>ข้อมูลผ่าน schema ได้ แต่ผิดกฎของงาน — handler ต้องบอกเอง</>}
         visual={<Gates />}
       />
 
@@ -39,7 +39,7 @@ export default function Part32() {
         phase="know"
         title={<>0 ก็เป็นตัวเลข จึงผ่านด่านแรกไปได้</>}
         body={<>
-          <C>ValidationPipe</C> เห็นแค่ชนิด: <C>b</C> เป็นเลข 0 จึงปล่อยผ่านมาถึง handler — แต่หารด้วย 0 ไม่ได้
+          schema กลางบอกแค่ว่า <C>b</C> เป็นตัวเลข: 0 จึงผ่านมาถึง handler (<C>add</C> ก็ใช้ <C>b = 0</C> ได้) — แต่ <C>div</C> หารด้วย 0 ไม่ได้
         </>}
         visual={<Gates mode="blind" />}
       />
@@ -82,8 +82,8 @@ export default function Part32() {
         title={<>ตัวอย่าง: หาร 6 ด้วย 3 ได้ 2</>}
         body={<>ใน <C>server.ts</C>: handler คืน <C>a / b</C> แล้ว Nest ส่งค่านั้นกลับเป็น ack</>}
         snippet="example"
-        lines={[[30, 30], [36, 36]]}
-        highlight={[[36, 36]]}
+        lines={[[25, 26], [31, 31]]}
+        highlight={[[31, 31]]}
       />
 
       <Error
@@ -104,7 +104,7 @@ export default function Part32() {
         items={[
           <>เปิด <C>lessons/32-ws-exception/server.ts</C></>,
           <>ใต้ 👉 ใน <C>div()</C> ลบ <C>todo(1)</C> แล้วเขียนข้อ 1</>,
-          <><C>AddDto</C> กับ <C>add()</C> ให้มาแล้ว</>,
+          <><C>AddSchema</C> กับ <C>add()</C> ให้มาแล้ว</>,
           <>รัน <C>pnpm chapter 32</C></>,
         ]}
       />
@@ -118,7 +118,7 @@ export default function Part32() {
         section="Closing"
         title={<>สรุป และบทถัดไป</>}
         items={[
-          <>pipe ตรวจชนิดให้ ไม่ได้ตรวจกฎของงาน</>,
+          <>schema ตรวจรูปร่างให้ ไม่ได้ตรวจกฎของงานแต่ละอย่าง</>,
           <>handler ตรวจเองแล้ว <C>throw</C> <C>WsException</C></>,
           <>client ได้ <C>exception</C> · บท 33 รอทั้ง ack และ exception</>,
         ]}

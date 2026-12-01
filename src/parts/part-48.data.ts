@@ -4,8 +4,8 @@ import { playgroundListings, playgroundOutputs } from './part-48.playground';
 export const meta: PartMeta = {
   "course": "socketio-50",
   "part": 48,
-  "slug": "chat-members",
-  "title": "ใครอยู่ในห้อง",
+  "slug": "chat-history-page",
+  "title": "ประวัติรวมกับข้อความสด",
   "language": "th",
   "slideCount": 13
 };

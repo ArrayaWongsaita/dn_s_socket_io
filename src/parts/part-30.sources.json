@@ -1,5 +1,23 @@
 {
-  "example": {"branch": "main", "path": "lessons/30-dto/server.ts", "lang": "ts", "output": "runs/30-main.txt", "outputLines": "has:NameDto ตรวจ 5 ได้:"},
-  "runMain": {"branch": "main", "path": "lessons/30-dto/check.test.ts", "lang": "ts", "output": "runs/30-main.txt", "outputLines": "has:✓,has:↓,has:Tests "},
-  "runSolutions": {"branch": "solutions", "path": "lessons/30-dto/check.test.ts", "lang": "ts", "output": "runs/30-solutions.txt", "outputLines": "has:✓,has:Tests "}
+  "example": {
+    "branch": "main",
+    "path": "lessons/30-dto/server.ts",
+    "lang": "ts",
+    "output": "runs/30-main.txt",
+    "outputLines": "has:NameSchema ตรวจ 5 ได้:,has:ข้อความ:"
+  },
+  "runMain": {
+    "branch": "main",
+    "path": "lessons/30-dto/check.test.ts",
+    "lang": "ts",
+    "output": "runs/30-main.txt",
+    "outputLines": "has:✓,has:↓,has:Tests "
+  },
+  "runSolutions": {
+    "branch": "solutions",
+    "path": "lessons/30-dto/check.test.ts",
+    "lang": "ts",
+    "output": "runs/30-solutions.txt",
+    "outputLines": "has:✓,has:Tests "
+  }
 }

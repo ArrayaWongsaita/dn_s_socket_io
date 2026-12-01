@@ -1,109 +1,109 @@
-import { A, Anatomy, B, C, Cover, Deck, Error, Example, Explain, Objectives, Output, Sources, Steps, Summary, Topic } from '../components';
-import { RoomDeparture } from '../visuals/part-49';
+import { A, Anatomy, C, Cover, Deck, Error, Example, Explain, Objectives, Output, Sources, Steps, Summary, Topic } from '../components';
+import { RoomMembers } from '../visuals/part-49';
 import { listings, meta, outputs } from './part-49.data';
 
-const TOPIC = 'disconnecting';
+const TOPIC = 'fetchSockets: ใครอยู่ในห้อง';
 
 export default function Part49() {
   return (
     <>
       <style>{`
-        .rs-phone [data-slide="49-007"] .rs-row {
-          display: grid;
-          grid-template-columns: 3.2em minmax(0, 1fr);
+        .rs-phone [data-slide="48-007"] .rs-row {
+          display: flex;
         }
-        .rs-phone [data-slide="49-007"] .rs-src {
+        .rs-phone [data-slide="48-007"] .rs-ln {
+          flex: none;
+        }
+        .rs-phone [data-slide="48-007"] .rs-src {
+          min-width: 0;
           white-space: pre-wrap;
           overflow-wrap: anywhere;
         }
-        .rs-phone [data-slide="49-007"] .rs-hl {
-          background: #fff2a8;
-        }
       `}</style>
       <Deck meta={meta} diagrams={{}} listings={listings} outputs={outputs}>
-        <Cover id="49-001" section="Opening" title={<>{meta.title}</>} body={<>สายของ b หลุด แล้ว server จะรู้ได้ยังไงว่า b เคยอยู่ห้องไหน?</>} />
+        <Cover
+          id="49-001"
+          section="Opening"
+          title={<>{meta.title}</>}
+          body={<>รู้ว่าห้องแชทมีใครอยู่ด้วย <C>fetchSockets()</C></>}
+        />
 
         <Objectives
           id="49-002"
           section="Opening"
           title={<>จบบทนี้คุณจะ…</>}
           items={[
-            <>บอกได้ว่าห้องของ socket หายไปตอนไหน</>,
-            <>เลือก event ที่ยังอ่านห้องจาก socket ได้</>,
+            <>บอกได้ว่า <C>fetchSockets()</C> คืนอะไร และ <C>server.in(room)</C> ทำอะไร</>,
+            <>อ่านชื่อของแต่ละคนจาก <C>socket.data.name</C></>,
           ]}
         />
 
         <Topic
           id="49-003"
           section={TOPIC}
-          title={<>ดูห้องก่อนออก</>}
-          body={<>ห้องของ socket ว่างลงระหว่างสอง event นี้</>}
-          visual={<RoomDeparture />}
+          title={<>{TOPIC}</>}
+          body={<>ถาม server ว่าห้องนี้มี socket ของใครอยู่บ้าง</>}
+          visual={<RoomMembers />}
         />
 
         <Explain
           id="49-004"
           section={TOPIC}
           phase="know"
-          title={<>b ยังอยู่ในห้อง</>}
-          body={<>ตอน <C>disconnecting</C> server ยังเห็นห้อง <C>general</C> ของ b พอถึง <C>disconnect</C> Socket.IO พา b ออกจากทุกห้องแล้ว</>}
-          visual={<RoomDeparture highlight="before" />}
+          title={<>server รู้ว่าห้องไหนมีใคร</>}
+          body={<>socket ที่เข้าห้องถูกจดไว้ในห้องนั้น server จึงตอบได้ทันทีว่าห้อง <C>general</C> มี dao กับ bob</>}
+          visual={<RoomMembers highlight="room" />}
         />
 
         <Anatomy
           id="49-005"
           section={TOPIC}
           phase="parts"
-          title={<>ฟังตอนที่ยังเห็นห้อง</>}
+          title={<>ถามห้องด้วย fetchSockets</>}
           pieces={[
-            { text: 'client.on(' },
-            { text: "'disconnecting'", n: 1 },
-            { text: ', ' },
-            { text: '() => { /* … */ }', n: 2 },
-            { text: ')' },
+            { text: 'await', n: 1 },
+            { text: ' ' },
+            { text: 'this.server', n: 2 },
+            { text: '.in(room)', n: 3 },
+            { text: '.fetchSockets()', n: 4 },
           ]}
           items={[
-            <>event ที่ socket ฝั่ง server ได้ก่อนออกจากห้อง</>,
-            <>ฟังก์ชันที่รันทันทีเมื่อเกิด event นี้</>,
+            <>รอจนได้รายการ socket กลับมา</>,
+            <>server ที่ถือรายชื่อทุก socket</>,
+            <>เลือกห้องที่ต้องการ เช่น <C>general</C></>,
+            <>ขอ socket ทุกตัวในห้องนั้น</>,
           ]}
         />
 
-        <Anatomy
+        <Explain
           id="49-006"
           section={TOPIC}
           phase="parts"
-          title={<>อ่านชื่อห้องของ socket</>}
-          pieces={[
-            { text: 'client', n: 1 },
-            { text: '.' },
-            { text: 'rooms', n: 2 },
-          ]}
-          items={[
-            <>socket หนึ่งตัวที่ server มองเห็น</>,
-            <><C>Set</C> ของชื่อห้องที่ socket อยู่ รวมถึงห้องชื่อเดียวกับ <C>client.id</C></>,
-          ]}
+          title={<>socket แต่ละตัวมี data ติดตัว</>}
+          body={<>ทุกตัวในรายการมี <C>data</C> ที่เก็บไว้ตั้งแต่ต่อ ชื่อของคนนั้นอยู่ที่ <C>data.name</C></>}
+          visual={<RoomMembers mode="data" highlight="socket" />}
         />
 
         <Example
           id="49-007"
           section={TOPIC}
           phase="example"
-          title={<>ตอน <C>disconnect</C> เหลือ 0 ห้อง</>}
-          body={<>b เข้าห้อง <C>general</C> แล้วตัดสาย จากนั้น <C>handleDisconnect</C> พิมพ์จำนวนห้องที่เหลือ</>}
+          title={<>ตัวอย่างที่ให้มา: room:count</>}
+          body={<>นับทุก socket ที่ต่ออยู่ ไม่แยกห้อง มีสองแท็บต่ออยู่ จึงได้ 2</>}
           snippet="example"
-          lines={[[27, 29]]}
-          highlight={[[28, 28]]}
+          lines={[[21, 25]]}
+          highlight={[[24, 24]]}
         />
 
         <Error
           id="49-008"
           section={TOPIC}
           phase="watchout"
-          title={<>รอถึง <C>disconnect</C> แล้วค่อยอ่านห้อง</>}
-          symptom={<><C>client.rooms</C> ว่าง</>}
-          cause={<>Socket.IO พา socket ออกจากทุกห้องแล้ว</>}
-          fix={<>ถ้าต้องใช้ชื่อห้อง ให้อ่านตอน <C>disconnecting</C></>}
-          visual={<RoomDeparture highlight="after" />}
+          title={<>ลืม await ตอน fetchSockets</>}
+          symptom={<><C>room:count</C> ตอบ <C>undefined</C> แทนจำนวน</>}
+          cause={<><C>fetchSockets()</C> คืน Promise ไม่ใช่รายการ</>}
+          fix={<>ใส่ <C>await</C> ก่อนอ่านหรือส่งกลับ</>}
+          visual={<RoomMembers mode="wrong" />}
         />
 
         <Steps
@@ -111,26 +111,39 @@ export default function Part49() {
           section="Closing"
           title={<>ลงมือทำบท 49</>}
           items={[
-            <>เปิด <C>lessons/49-chat-disconnecting/server.ts</C></>,
-            <>ทำข้อ 1 ตรง 👉 บรรทัด 20 แล้วแทน <C>todo(1)</C> ด้วยคำตอบ</>,
+            <>เปิด <C>lessons/49-chat-members/server.ts</C></>,
+            <>ข้อ 1 ใต้ 👉 ใน <C>members</C> ลบ <C>todo(1)</C> แล้วเขียน</>,
             <>รัน <C>pnpm chapter 49</C></>,
+            <><C>room:join</C> กับชื่อผู้ใช้ให้มาแล้ว</>,
           ]}
         />
 
-        <Output id="49-010" section="Closing" title={<>ก่อนทำ ข้อ 1 ยังไม่ทำ</>} body={<>ผลรันจริงบน branch main</>} snippet="runMain" />
+        <Output
+          id="49-010"
+          section="Closing"
+          title={<>ก่อนทำ: ข้อ 1 ยังไม่ทำ</>}
+          body={<>ผลรันจริงบน branch main</>}
+          snippet="runMain"
+        />
 
-        <Output id="49-011" section="Closing" title={<>ทำเสร็จ ข้อ 1 ผ่าน</>} body={<>ผลรันจริงบน branch solutions</>} snippet="runSolutions" />
+        <Output
+          id="49-011"
+          section="Closing"
+          title={<>ทำเสร็จ: ข้อ 1 ผ่าน</>}
+          body={<>ผลรันจริงบน branch solutions</>}
+          snippet="runSolutions"
+        />
 
         <Summary
           id="49-012"
           section="Closing"
           title={<>สรุป และบทถัดไป</>}
           items={[
-            <>อ่าน <C>client.rooms</C> ตอน <C>disconnecting</C> เพื่อรู้ว่า socket อยู่ห้องไหน</>,
-            <><C>disconnect</C> มาหลัง socket ออกจากทุกห้อง</>,
-            <>บท 50 จะกลับเข้าห้องเดิมหลังต่อใหม่</>,
+            <><C>server.in(room).fetchSockets()</C> คืน socket ของห้องนั้น</>,
+            <><C>await</C> ให้ได้รายการก่อน แล้วอ่าน <C>data.name</C></>,
+            <>บท 50: รู้ห้องก่อนสายหลุด</>,
           ]}
-          visual={<RoomDeparture />}
+          visual={<RoomMembers highlight="room" />}
         />
 
         <Sources
@@ -138,7 +151,9 @@ export default function Part49() {
           section="Closing"
           title={<>แหล่งอ้างอิง</>}
           items={[
-            <A href="https://socket.io/docs/v4/rooms/#disconnection">Socket.IO · Rooms — Disconnection</A>,
+            <A href="https://socket.io/docs/v4/server-api/#serverfetchsockets">Socket.IO · server.fetchSockets()</A>,
+            <A href="https://socket.io/docs/v4/server-api/#serverinroom">Socket.IO · server.in(room)</A>,
+            <A href="https://socket.io/docs/v4/server-api/#socketdata">Socket.IO · socket.data</A>,
           ]}
         />
       </Deck>

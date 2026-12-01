@@ -1,6 +1,23 @@
 {
-  "example": {"branch": "main", "path": "lessons/40-auth-option/client.ts", "lang": "ts", "output": "runs/40-main.txt", "outputLines": "has:whoami ได้:"},
-  "server": {"branch": "main", "path": "lessons/40-auth-option/server.ts", "lang": "ts"},
-  "runMain": {"branch": "main", "path": "lessons/40-auth-option/check.test.ts", "lang": "ts", "output": "runs/40-main.txt", "outputLines": "has:   ✓,has:   ↓,has:Tests "},
-  "runSolutions": {"branch": "solutions", "path": "lessons/40-auth-option/check.test.ts", "lang": "ts", "output": "runs/40-solutions.txt", "outputLines": "has:   ✓,has:Tests "}
+  "example": {
+    "branch": "main",
+    "path": "lessons/40-multi-namespace/client.ts",
+    "lang": "ts",
+    "output": "runs/40-main.txt",
+    "outputLines": "has:who ที่ news ได้:"
+  },
+  "runMain": {
+    "branch": "main",
+    "path": "lessons/40-multi-namespace/check.test.ts",
+    "lang": "ts",
+    "output": "runs/40-main.txt",
+    "outputLines": "has:↓ ข้อ 1,has:Tests "
+  },
+  "runSolutions": {
+    "branch": "solutions",
+    "path": "lessons/40-multi-namespace/check.test.ts",
+    "lang": "ts",
+    "output": "runs/40-solutions.txt",
+    "outputLines": "has:✓ ข้อ 1,has:Tests "
+  }
 }

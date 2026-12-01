@@ -1,171 +1,155 @@
 import { A, Anatomy, B, C, Cover, Deck, Error, Example, Explain, Objectives, Output, Sources, Steps, Summary, Topic } from '../components';
-import { JoinRoom } from '../visuals/part-43';
+import { ConnectionOutcome } from '../visuals/part-43';
 import { listings, meta, outputs } from './part-43.data';
 
-const topic = 'room:join พร้อม ack';
+const TOPIC = 'ผลการต่อสาย';
 
 export default function Part43() {
   return (
-    <>
-      <style>{`
-        .rs-phone [data-slide="43-008"] .rs-row {
-          display: flex;
-        }
-        .rs-phone [data-slide="43-008"] .rs-ln {
-          flex: none;
-        }
-        .rs-phone [data-slide="43-008"] .rs-src {
-          min-width: 0;
-          white-space: pre-wrap;
-          overflow-wrap: anywhere;
-        }
-      `}</style>
-      <Deck meta={meta} diagrams={{}} listings={listings} outputs={outputs}>
-        <Cover id="43-001" section="Opening" title={<>{meta.title}</>} body={<>ให้แท็บรู้ว่าเข้าห้องสำเร็จแล้ว</>} />
+    <Deck meta={meta} diagrams={{}} listings={listings} outputs={outputs}>
+      <Cover
+        id="43-001"
+        section="Opening"
+        title={<>socket.data และ connect_error</>}
+        body={<>เมื่อต่อเข้า server ได้ จะจำชื่อไว้ที่ไหน ถ้าต่อไม่ได้ จะอ่านข้อความจากไหน</>}
+      />
 
-        <Objectives
-          id="43-002"
-          section="Opening"
-          title={<>จบบทนี้คุณจะ…</>}
-          items={[
-            <>ชี้ได้ว่า handler ของ <C>room:join</C> รับชื่อห้องกับ socket จากไหน</>,
-            <>พา socket เข้าห้อง แล้วตอบ <B>ack ว่าเข้าแล้ว</B></>,
-          ]}
-        />
+      <Objectives
+        id="43-002"
+        section="Opening"
+        title={<>จบบทนี้คุณจะ…</>}
+        items={[
+          <>บอกได้ว่า server เก็บและอ่านข้อมูลแต่ละสายด้วย <C>socket.data</C> อย่างไร</>,
+          <>ฟัง <C>connect_error</C> แล้วอ่านข้อความเมื่อต่อไม่สำเร็จ</>,
+        ]}
+      />
 
-        <Topic id="43-003" section={topic} title={<>{topic}</>} visual={<JoinRoom />} />
+      <Topic id="43-003" section={TOPIC} title={<>{TOPIC}</>} visual={<ConnectionOutcome />} />
 
-        <Explain
-          id="43-004"
-          section={topic}
-          phase="know"
-          title={<>เข้าห้องให้เสร็จก่อนตอบ</>}
-          body={<>แท็บขอเข้า <C>general</C> ผ่าน <C>room:join</C> พอ server เพิ่ม socket เข้าห้องแล้วจึงตอบ <B>ack</B> ว่าเข้าแล้ว</>}
-          visual={<JoinRoom mode="trace" />}
-        />
+      <Explain
+        id="43-004"
+        section={TOPIC}
+        phase="know"
+        title={<>token ผิด แล้ว browser รู้ได้อย่างไร</>}
+        body={<>บทก่อน middleware ตรวจ token พอปฏิเสธสายนี้ browser จะได้ event <C>connect_error</C> พร้อมข้อความ <B>ไม่มีสิทธิ์</B></>}
+        visual={<ConnectionOutcome highlight="rejection" />}
+      />
 
-        <Anatomy
-          id="43-005"
-          section={topic}
-          phase="parts"
-          title={<>event นี้เข้า handler ไหน</>}
-          pieces={[
-            { text: '@SubscribeMessage(', n: 1 },
-            { text: "'eventName')", n: 2 },
-          ]}
-          items={[
-            <>วาง decorator เหนือ handler ที่จะรับ event</>,
-            <>ใส่ชื่อ event ที่ client ส่งมา เช่น <C>room:join</C></>,
-          ]}
-        />
+      <Explain
+        id="43-005"
+        section={TOPIC}
+        phase="know"
+        title={<>ต่อผ่านแล้ว server จำชื่อของสายนี้ได้</>}
+        body={<>middleware เก็บชื่อ dao ใน <C>socket.data</C> ของสายนี้ พอ browser ถาม <C>whoami</C> server ก็อ่านชื่อเดิมมาตอบ</>}
+        visual={<ConnectionOutcome highlight="data" />}
+      />
 
-        <Anatomy
-          id="43-006"
-          section={topic}
-          phase="parts"
-          title={<>handler รับอะไรบ้าง</>}
-          pieces={[
-            { text: '@MessageBody() room', n: 1 },
-            { text: ', ' },
-            { text: '@ConnectedSocket() client', n: 2 },
-          ]}
-          items={[
-            <>ชื่อห้องที่ส่งมากับ event เข้า <C>room</C></>,
-            <>socket ของคนที่ส่ง event เข้า <C>client</C></>,
-          ]}
-        />
+      <Anatomy
+        id="43-006"
+        section={TOPIC}
+        phase="parts"
+        title={<>เขียนข้อมูลลง socket.data ฝั่ง server</>}
+        pieces={[
+          { text: 'socket.data', n: 1 },
+          { text: '.' },
+          { text: 'key', n: 2 },
+          { text: ' = ' },
+          { text: 'value', n: 3 },
+        ]}
+        items={[
+          <>object ของ socket สายนี้ แต่ละสายมีของตัวเอง</>,
+          <>ชื่อช่องที่ตั้งเอง ใช้ชื่อเดิมตอนอ่าน</>,
+          <>ค่าที่อยากเก็บ เช่น ชื่อเล่น</>,
+        ]}
+      />
 
-        <Anatomy
-          id="43-007"
-          section={topic}
-          phase="parts"
-          title={<>ทำงานใน handler แล้วตอบ ack</>}
-          pieces={[
-            { text: '{ ' },
-            { text: '<งานของ handler>', n: 1 },
-            { text: '; ' },
-            { text: 'return <คำตอบ>', n: 2 },
-            { text: '; }' },
-          ]}
-          items={[
-            <>ข้างใน handler ใช้ชื่อห้องกับ socket เพื่อเข้าห้อง (บท 36)</>,
-            <>ค่าที่ <C>return</C> กลับไปคือ ack ที่ client รอ (บท 27)</>,
-          ]}
-        />
+      <Anatomy
+        id="43-007"
+        section={TOPIC}
+        phase="parts"
+        title={<>ฟัง connect_error ฝั่ง browser</>}
+        pieces={[
+          { text: 'socket.on(' },
+          { text: "'connect_error'", n: 1 },
+          { text: ', ' },
+          { text: '(error) => …', n: 2 },
+          { text: ')' },
+        ]}
+        items={[
+          <>ชื่อ event ที่เกิดเมื่อต่อไม่สำเร็จ</>,
+          <>ฟังก์ชันที่รับ <C>error</C> อ่านข้อความได้จาก <C>error.message</C></>,
+        ]}
+      />
 
-        <Example
-          id="43-008"
-          section={topic}
-          phase="example"
-          title={<>room:list ตอบรายการห้อง</>}
-          body={<>handler ตอบด้วยรายชื่อห้องของผู้ส่ง ไม่นับห้องชื่อ socket id พอเพิ่งต่อจึงได้ <C>[]</C></>}
-          snippet="example"
-          lines={[[22, 25]]}
-          highlight={[[24, 24]]}
-        />
+      <Example
+        id="43-008"
+        section={TOPIC}
+        phase="example"
+        title={<>whoami ตอบชื่อที่ middleware เก็บไว้</>}
+        body={<>ชื่อ dao มาจาก <C>handshake.auth.name</C> ตอนตอบ <C>whoami</C> ตัวแปร <C>client</C> คือ socket สายเดิมฝั่ง server</>}
+        snippet="whoami"
+        lines={[[16, 17], [21, 23]]}
+        highlight={[[16, 16], [23, 23]]}
+      />
 
-        <Error
-          id="43-009"
-          section={topic}
-          phase="watchout"
-          title={<>ตอบว่าเข้าแล้วเร็วไป</>}
-          symptom={<>แท็บอาจส่งข้อความแชททันทีที่ได้ ack</>}
-          cause={<>server ตอบก่อนที่ socket จะเข้าห้องเสร็จ</>}
-          fix={<>ให้ socket เข้าห้องเสร็จก่อนตอบ ack</>}
-          visual={<JoinRoom mode="earlyAck" />}
-        />
+      <Example
+        id="43-009"
+        section={TOPIC}
+        phase="example"
+        title={<>ตัวอย่างเมื่อส่ง token ผิด</>}
+        body={<>ตัวอย่างลองต่อด้วย token ผิด แล้วคืนข้อความที่ได้รับใน <C>error.message</C></>}
+        snippet="rejected"
+        lines={[[29, 32]]}
+        highlight={[[31, 31]]}
+      />
 
-        <Steps
-          id="43-010"
-          section="Closing"
-          title={<>ลงมือทำบท 43</>}
-          items={[
-            <>เปิด <C>lessons/43-room-join/server.ts</C></>,
-            <>ข้อ 1 บรรทัด 32 ลบ <C>todo(1)</C> ใต้ 👉 แล้วเขียนคำตอบ</>,
-            <>รัน <C>pnpm chapter 43</C></>,
-            <>ตัวรับ event กับโค้ดฝั่ง client ให้มาแล้ว</>,
-          ]}
-        />
+      <Error
+        id="43-010"
+        section={TOPIC}
+        phase="watchout"
+        title={<>ขึ้น connect_error แล้วคิดว่า token ผิดเสมอ</>}
+        cause={<>ถ้า server ปิดอยู่ browser ก็ต่อไม่สำเร็จ และได้ข้อความคนละแบบ</>}
+        fix={<>แสดง <C>error.message</C> ที่ได้รับจริง</>}
+        visual={<ConnectionOutcome mode="offline" />}
+      />
 
-        <Output
-          id="43-011"
-          section="Closing"
-          title={<>ก่อนทำ ข้อ 1 ยังไม่ทำ</>}
-          body={<>บน main ตัวอย่างผ่าน ส่วนข้อ 1 ถูกข้าม</>}
-          snippet="runMain"
-        />
+      <Steps
+        id="43-011"
+        section="Closing"
+        title={<>ลงมือทำบท 43</>}
+        items={[
+          <>เปิด <C>lessons/43-socket-data/client.ts</C></>,
+          <>ทำข้อ 1 ใต้ 👉 แทน <C>todo(1)</C></>,
+          <>รัน <C>pnpm chapter 43</C></>,
+          <>middleware ใน <C>server.ts</C> ให้มาแล้ว</>,
+        ]}
+      />
 
-        <Output
-          id="43-012"
-          section="Closing"
-          title={<>ทำเสร็จ ข้อ 1 ผ่าน</>}
-          body={<>บน solutions ผ่านทั้งตัวอย่างและข้อ 1</>}
-          snippet="runSolutions"
-        />
+      <Output id="43-012" section="Closing" title={<>ก่อนทำ ข้อ 1 ยังไม่ทำ</>} body={<>ผลรันจริงบน branch main</>} snippet="runMain" />
+      <Output id="43-013" section="Closing" title={<>ทำเสร็จ ข้อ 1 ผ่าน</>} body={<>ผลรันจริงบน branch solutions</>} snippet="runSolutions" />
 
-        <Summary
-          id="43-013"
-          section="Closing"
-          title={<>จากเข้าห้องไปส่งข้อความ</>}
-          items={[
-            <><C>room:join</C> ส่งชื่อห้องที่แท็บอยากเข้า</>,
-            <>server เพิ่ม socket เข้าห้อง แล้วตอบ ack</>,
-            <>บท 44 ใช้ <C>chat:send</C> ส่งข้อความเข้าห้อง</>,
-          ]}
-          visual={<JoinRoom />}
-        />
+      <Summary
+        id="43-014"
+        section="Closing"
+        title={<>สรุป และบทถัดไป</>}
+        items={[
+          <><C>socket.data</C> เก็บข้อมูลแยกตามสายฝั่ง server</>,
+          <>ต่อไม่สำเร็จ ฟัง <C>connect_error</C> แล้วอ่าน <C>error.message</C></>,
+          <>บท 44 ต่อผ่านแล้วขอเข้าห้องแชทและรอ ack</>,
+        ]}
+        visual={<ConnectionOutcome />}
+      />
 
-        <Sources
-          id="43-014"
-          section="Closing"
-          title={<>แหล่งอ้างอิง</>}
-          items={[
-            <A href="https://docs.nestjs.com/websockets/gateways">NestJS · Gateways</A>,
-            <A href="https://socket.io/docs/v4/rooms/">Socket.IO · Rooms</A>,
-            <A href="https://socket.io/docs/v4/emitting-events/#acknowledgements">Socket.IO · Acknowledgements</A>,
-          ]}
-        />
-      </Deck>
-    </>
+      <Sources
+        id="43-015"
+        section="Closing"
+        title={<>แหล่งอ้างอิง</>}
+        items={[
+          <A href="https://socket.io/docs/v4/server-socket-instance/#socketdata">Socket.IO · socket.data ฝั่ง server</A>,
+          <A href="https://socket.io/docs/v4/middlewares/#handling-middleware-error">Socket.IO · การปฏิเสธจาก middleware</A>,
+          <A href="https://socket.io/docs/v4/client-socket-instance/#connect_error">Socket.IO · event connect_error</A>,
+        ]}
+      />
+    </Deck>
   );
 }

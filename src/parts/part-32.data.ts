@@ -5,7 +5,7 @@ export const meta: PartMeta = {
   "course": "socketio-50",
   "part": 32,
   "slug": "ws-exception",
-  "title": "WsException: กฎที่ decorator ตรวจไม่ได้",
+  "title": "WsException: กฎที่ schema กลางตรวจไม่ได้",
   "language": "th",
   "slideCount": 13
 };

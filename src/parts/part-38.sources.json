@@ -1,23 +1,5 @@
 {
-  "example": {
-    "branch": "main",
-    "path": "lessons/38-namespace-option/server.ts",
-    "lang": "ts",
-    "output": "runs/38-main.txt",
-    "outputLines": "has:who ที่ /lesson38 ได้:"
-  },
-  "runMain": {
-    "branch": "main",
-    "path": "lessons/38-namespace-option/check.test.ts",
-    "lang": "ts",
-    "output": "runs/38-main.txt",
-    "outputLines": "has:   ✓,has:   ↓,has:Tests "
-  },
-  "runSolutions": {
-    "branch": "solutions",
-    "path": "lessons/38-namespace-option/check.test.ts",
-    "lang": "ts",
-    "output": "runs/38-solutions.txt",
-    "outputLines": "has:   ✓,has:Tests "
-  }
+  "example": {"branch": "main", "path": "lessons/38-emit-to-socket/server.ts", "lang": "ts", "output": "runs/38-main.txt", "outputLines": "has:hello ได้:"},
+  "runMain": {"branch": "main", "path": "lessons/38-emit-to-socket/check.test.ts", "lang": "ts", "output": "runs/38-main.txt", "outputLines": "has:↓ ข้อ 1,has:Tests "},
+  "runSolutions": {"branch": "solutions", "path": "lessons/38-emit-to-socket/check.test.ts", "lang": "ts", "output": "runs/38-solutions.txt", "outputLines": "has:✓ ข้อ 1,has:Tests "}
 }

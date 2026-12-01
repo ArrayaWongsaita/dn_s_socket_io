@@ -1,140 +1,173 @@
-import { A, Anatomy, B, C, Cover, Deck, Error, Example, Explain, Focus, Objectives, Output, Sources, Steps, Summary, Topic } from '../components';
-import { MessageLedger } from '../visuals/part-45';
+import { A, Anatomy, B, C, Cover, Deck, Error, Example, Explain, Objectives, Output, Sources, Steps, Summary, Topic } from '../components';
+import { ChatRoomFlow } from '../visuals/part-45';
 import { listings, meta, outputs } from './part-45.data';
 
-const TOPIC = 'prisma.message.create';
+const topic = 'chat:send: ส่งข้อความเข้าห้อง';
 
 export default function Part45() {
   return (
-    <Deck meta={meta} diagrams={{}} listings={listings} outputs={outputs}>
-      <Cover
-        id="45-001"
-        section="Opening"
-        title={<>{meta.title}</>}
-        body={<>ข้อความที่ส่งแล้วอยู่แค่ในห้อง รีเฟรชก็หาย บทนี้จดลงตารางก่อนส่ง</>}
-      />
+    <>
+      <style>{`
+        .rs-phone [data-slide="44-008"] .rs-row {
+          display: flex;
+        }
+        .rs-phone [data-slide="44-008"] .rs-ln {
+          flex: none;
+        }
+        .rs-phone [data-slide="44-008"] .rs-src {
+          min-width: 0;
+          white-space: pre-wrap;
+          overflow-wrap: anywhere;
+        }
+      `}</style>
+      <Deck meta={meta} diagrams={{}} listings={listings} outputs={outputs}>
+        <Cover id="45-001" section="Opening" title={<>{meta.title}</>} body={<>คนที่อยู่ห้องเดียวกันเห็นข้อความเดียวกัน</>} />
 
-      <Objectives
-        id="45-002"
-        section="Opening"
-        title={<>จบบทนี้คุณจะ…</>}
-        items={[
-          <>บอกได้ว่า <C>create</C> เก็บหนึ่งแถวลงตาราง <C>Message</C></>,
-          <>เรียก <C>create</C> ด้วย <C>await</C> ก่อนส่ง <C>chat:message</C> เข้าห้อง</>,
-        ]}
-      />
+        <Objectives
+          id="45-002"
+          section="Opening"
+          title={<>จบบทนี้คุณจะ…</>}
+          items={[
+            <>ใช้ <C>to(room).emit</C> ส่ง event ให้ <B>ทุกแท็บในห้อง</B></>,
+            <>บอกได้ว่าชื่อผู้ส่งกับข้อความมาจากไหน</>,
+          ]}
+        />
 
-      <Focus
-        id="45-003"
-        section="Opening"
-        title={<>ตอนนี้ข้อความอยู่แค่ในห้อง</>}
-        body={<>ส่งแล้วทุกคนเห็น แต่พอรีเฟรชก็หายหมด ไม่มีใครเก็บไว้</>}
-        visual={<MessageLedger mode="lost" />}
-      />
+        <Topic id="45-003" section={topic} title={<>{topic}</>} visual={<ChatRoomFlow />} />
 
-      <Topic id="45-004" section={TOPIC} title={<>{TOPIC}</>} body={<>เก็บข้อความลงตารางก่อน แล้วจึงส่งให้ทั้งห้อง</>} visual={<MessageLedger />} />
+        <Explain
+          id="45-004"
+          section={topic}
+          phase="know"
+          title={<>แท็บ A ส่ง แล้วใครได้ข้อความ?</>}
+          body={<>A ส่ง <C>chat:send</C> ไปหา server เพื่อส่ง “hi” เข้าห้อง <C>general</C> ทั้ง A กับ B ได้ <C>chat:message</C> ส่วน C อยู่คนละห้อง</>}
+          visual={<ChatRoomFlow mode="trace" />}
+        />
 
-      <Explain
-        id="45-005"
-        section={TOPIC}
-        phase="know"
-        title={<>ข้อความหนึ่งอัน ไปสองที่</>}
-        body={<>dao ส่ง <C>chat:send</C> ถึง server แล้ว server เขียนแถวลงตาราง <C>Message</C> ก่อนส่ง <C>chat:message</C> ให้ทุกคนในห้อง</>}
-        visual={<MessageLedger mode="save" />}
-      />
+        <Anatomy
+          id="45-005"
+          section={topic}
+          phase="parts"
+          title={<>เลือกห้องก่อนส่ง</>}
+          pieces={[
+            { text: 'server', n: 1 },
+            { text: '.' },
+            { text: 'to(room)', n: 2 },
+          ]}
+          items={[
+            <>เริ่มจาก server เพื่อส่งถึงทุกคนในห้อง รวมคนส่งถ้าอยู่ด้วย</>,
+            <>ใส่ชื่อห้องที่ต้องการส่งถึงใน <C>room</C></>,
+          ]}
+        />
 
-      <Anatomy
-        id="45-006"
-        section={TOPIC}
-        phase="parts"
-        title={<>create: เพิ่มแถวลงตาราง</>}
-        pieces={[
-          { text: 'await', n: 1 },
-          { text: ' ' },
-          { text: 'prisma.message.create', n: 2 },
-          { text: '({ ' },
-          { text: 'data', n: 3 },
-          { text: ': { … } })' },
-        ]}
-        items={[
-          <>รอให้เขียนเสร็จก่อน แล้วไปบรรทัดต่อไป</>,
-          <>ตาราง <C>Message</C>: เพิ่มแถวใหม่หนึ่งแถว</>,
-          <>ค่าของแถว: ข้อความ ผู้ส่ง ห้อง</>,
-        ]}
-      />
+        <Anatomy
+          id="45-006"
+          section={topic}
+          phase="parts"
+          title={<>ส่ง event ให้คนในห้องที่เลือก</>}
+          pieces={[
+            { text: 'server.to(room).emit(' },
+            { text: 'event', n: 1 },
+            { text: ', ' },
+            { text: 'payload', n: 2 },
+            { text: ')' },
+          ]}
+          items={[
+            <>ชื่อ event ที่แท็บฟัง ในบทนี้คือ <C>chat:message</C></>,
+            <>ข้อมูลที่ส่งไปกับ event ในบทนี้คือข้อความแชท</>,
+          ]}
+        />
 
-      <Example
-        id="45-007"
-        section={TOPIC}
-        phase="example"
-        title={<>ตัวอย่างที่ให้มา: chat:count</>}
-        body={<>นับแถวของห้องในตาราง <C>Message</C> พอลองนับห้องที่ยังว่าง จึงได้ 0</>}
-        snippet="example"
-        lines={[[26, 29]]}
-        highlight={[[28, 28]]}
-      />
+        <Anatomy
+          id="45-007"
+          section={topic}
+          phase="parts"
+          title={<>ข้อความแชทบอกว่าใครพูดอะไร</>}
+          pieces={[
+            { text: '{ ' },
+            { text: 'from', n: 1 },
+            { text: ', ' },
+            { text: 'text', n: 2 },
+            { text: ' }' },
+          ]}
+          body={<>บทแชทใช้คู่ข้อมูลนี้เพื่อแสดงข้อความ</>}
+          items={[
+            <>ชื่อผู้ส่งที่ server เก็บไว้ เช่น <C>a</C></>,
+            <>ข้อความที่ผู้ส่งพิมพ์ เช่น <C>hi</C></>,
+          ]}
+        />
 
-      <Error
-        id="45-008"
-        section={TOPIC}
-        phase="watchout"
-        title={<>ลืม await ตอน create</>}
-        symptom={<><C>chat:count</C> ที่ถามต่อมาอาจได้ 0</>}
-        cause={<><C>create</C> ยังไม่เสร็จ แต่ <C>emit</C> ไปแล้ว</>}
-        fix={<>รอด้วย <C>await</C> ให้เสร็จก่อน <C>emit</C></>}
-        visual={<MessageLedger mode="early" />}
-      />
+        <Example
+          id="45-008"
+          section={topic}
+          phase="example"
+          title={<>who ตอบชื่อที่เก็บไว้</>}
+          body={<>ตอนเชื่อมต่อ server เก็บชื่อ <C>a</C> ไว้ พอแท็บส่ง <C>who</C> ก็ได้ชื่อนั้นกลับมา</>}
+          snippet="example"
+          lines={[[17, 19]]}
+          highlight={[[18, 18]]}
+        />
 
-      <Steps
-        id="45-009"
-        section="Closing"
-        title={<>ลงมือทำบท 45</>}
-        items={[
-          <>เปิด <C>lessons/45-chat-save/server.ts</C></>,
-          <>ข้อ 1 ใต้ 👉 ใน <C>onSend</C> ลบ <C>todo(1)</C> แล้วเขียน</>,
-          <>รัน <C>pnpm chapter 45</C></>,
-          <><C>PrismaService</C> กับตารางให้มาแล้ว</>,
-        ]}
-      />
+        <Error
+          id="45-009"
+          section={topic}
+          phase="watchout"
+          title={<>ระวังแท็บใส่ชื่อคนอื่น</>}
+          cause={<>client ใส่ <C>from</C> เป็นชื่อใครก็ได้</>}
+          fix={<>ใช้ชื่อที่เก็บใน <C>client.data.name</C></>}
+          visual={<ChatRoomFlow mode="watchout" />}
+        />
 
-      <Output
-        id="45-010"
-        section="Closing"
-        title={<>ก่อนทำ: ข้อ 1 ยังไม่ทำ</>}
-        body={<>ผลรันจริงบน branch main ตัวอย่างผ่าน ข้อ 1 ถูกข้าม</>}
-        snippet="runMain"
-      />
+        <Steps
+          id="45-010"
+          section="Closing"
+          title={<>ลงมือทำบท 45</>}
+          items={[
+            <>เปิด <C>lessons/45-chat-send/server.ts</C></>,
+            <>ข้อ 1 บรรทัด 38 ลบ <C>todo(1)</C> ใต้ 👉 แล้วเขียนคำตอบ</>,
+            <>รัน <C>pnpm chapter 45</C></>,
+            <>การเข้าห้องกับการเก็บชื่อให้มาแล้ว</>,
+          ]}
+        />
 
-      <Output
-        id="45-011"
-        section="Closing"
-        title={<>ทำเสร็จ: ข้อ 1 ผ่าน</>}
-        body={<>ผลรันจริงบน branch solutions</>}
-        snippet="runSolutions"
-      />
+        <Output
+          id="45-011"
+          section="Closing"
+          title={<>ก่อนทำ ข้อ 1 ยังไม่ทำ</>}
+          body={<>บน main ตัวอย่างผ่าน ส่วนข้อ 1 ถูกข้าม</>}
+          snippet="runMain"
+        />
 
-      <Summary
-        id="45-012"
-        section="Closing"
-        title={<>สรุป และบทถัดไป</>}
-        items={[
-          <><C>prisma.message.create</C> เพิ่มหนึ่งแถวลงตาราง <C>Message</C></>,
-          <><B>await</B> ให้เขียนเสร็จก่อน แล้วจึง <C>emit</C> เข้าห้อง</>,
-          <>บท 46: ขอประวัติของห้องกลับมาทาง REST</>,
-        ]}
-        visual={<MessageLedger mode="save" />}
-      />
+        <Output
+          id="45-012"
+          section="Closing"
+          title={<>ทำเสร็จ ข้อ 1 ผ่าน</>}
+          body={<>บน solutions แท็บ A กับ B ได้ข้อความ ส่วน C ได้รายการว่าง</>}
+          snippet="runSolutions"
+        />
 
-      <Sources
-        id="45-013"
-        section="Closing"
-        title={<>แหล่งอ้างอิง</>}
-        items={[
-          <A href="https://www.prisma.io/docs/orm/prisma-client/queries/crud">Prisma · CRUD (create)</A>,
-          <A href="https://www.prisma.io/docs/orm/prisma-client/queries/relation-queries">Prisma · Relation queries</A>,
-          <A href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/await">MDN · await</A>,
-        ]}
-      />
-    </Deck>
+        <Summary
+          id="45-013"
+          section="Closing"
+          title={<>ส่งถึงห้องแล้ว ต่อไปเก็บข้อความ</>}
+          items={[
+            <><C>to(room).emit</C> ส่งถึงทุกแท็บในห้องที่เลือก</>,
+            <>ข้อความมีชื่อจาก server กับข้อความที่พิมพ์</>,
+            <>บท 46 บันทึกข้อความลงฐานข้อมูล</>,
+          ]}
+          visual={<ChatRoomFlow mode="trace" />}
+        />
+
+        <Sources
+          id="45-014"
+          section="Closing"
+          title={<>แหล่งอ้างอิง</>}
+          items={[
+            <A href="https://socket.io/docs/v4/rooms/">Socket.IO · Rooms</A>,
+            <A href="https://socket.io/docs/v4/server-api/#socketdata">Socket.IO · socket.data</A>,
+          ]}
+        />
+      </Deck>
+    </>
   );
 }

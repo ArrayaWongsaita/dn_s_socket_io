@@ -1,93 +1,98 @@
-import { A, Anatomy, C, Code, Cover, Deck, Error, Example, Explain, Objectives, Output, Sources, Steps, Summary, Topic } from '../components';
-import { AuthWhen, HandshakeAuth } from '../visuals/part-40';
+import { A, Anatomy, B, C, Cover, Deck, Error, Example, Explain, Objectives, Output, Sources, Steps, Summary, Topic } from '../components';
+import { SharedConnection } from '../visuals/part-40';
 import { listings, meta, outputs } from './part-40.data';
 
-const TOPIC = 'auth: ส่งชื่อไปกับ handshake';
+const topic = 'หลาย namespace ในสายเดียว';
+const address = [
+  { text: "io('" },
+  { text: '<url>', n: 1 },
+  { text: '/' },
+  { text: '<ns>', n: 2 },
+  { text: "')" },
+];
 
 export default function Part40() {
   return (
     <Deck meta={meta} diagrams={{}} listings={listings} outputs={outputs}>
-      <Cover
-        id="40-001"
-        section="Opening"
-        title={<>ส่งชื่อไปกับ handshake</>}
-        body={<>บอก server ว่าเราเป็นใคร ตั้งแต่ก่อน event แรก</>}
-      />
+      <Cover id="40-001" section="Opening" title={<>ต่อหลายช่องในสายเดียว</>} body={<>แท็บเดียวคุยได้ทั้งช่อง news และ sports</>} />
 
       <Objectives
         id="40-002"
         section="Opening"
         title={<>จบบทนี้คุณจะ…</>}
         items={[
-          <>บอกได้ว่า <C>auth</C> ไปกับ handshake ตอนต่อครั้งเดียว</>,
-          <>ใส่ <C>auth</C> เป็น option ตัวที่สองของ <C>io()</C></>,
-          <>รู้ว่าชื่อเปลี่ยนแล้วต้องต่อใหม่</>,
+          <>แยกได้ว่าส่วนไหนของที่อยู่เลือก <B>server</B> ส่วนไหนเลือก <B>namespace</B></>,
+          <>ใช้ <C>io()</C> เปิดสองช่องผ่านสายเดียว</>,
         ]}
       />
 
-      <Topic id="40-003" section={TOPIC} title={<>{TOPIC}</>} body={<>แนบชื่อไปกับตอนต่อ ครั้งเดียว</>} visual={<HandshakeAuth />} />
+      <Topic id="40-003" section={topic} title={<>{topic}</>} visual={<SharedConnection />} />
 
       <Explain
         id="40-004"
-        section={TOPIC}
+        section={topic}
         phase="know"
-        title={<>handshake พา auth ไปด้วย</>}
-        body={<>บท 09 เห็น handshake ที่ขอเปิด session · บทนี้แนบข้อมูลของเราไปกับ handshake ตอนต่อ server เก็บไว้คู่กับ socket</>}
-        visual={<HandshakeAuth mode="trace" />}
+        title={<>สายเดียว พา event ไปถูกช่อง</>}
+        body={<>แท็บเดียวมี socket แยกให้ช่อง news กับ sports ทั้งคู่ใช้สายเดียวกัน ถ้าส่ง <C>who</C> จาก socket ของ news คำถามจะไปที่ช่อง news</>}
+        visual={<SharedConnection mode="news" />}
       />
 
       <Anatomy
         id="40-005"
-        section={TOPIC}
+        section={topic}
         phase="parts"
-        title={<>io: แนบ auth ไปกับ handshake</>}
-        pieces={[
-          { text: 'io(' },
-          { text: 'url', n: 1 },
-          { text: ', { ' },
-          { text: 'auth', n: 2 },
-          { text: ': ' },
-          { text: '{ name }', n: 3 },
-          { text: ' })' },
-        ]}
+        title={<>ส่วนแรกเลือก server</>}
+        pieces={address}
         items={[
-          <>ที่อยู่ server รวมชื่อ namespace</>,
-          <>ชื่อ option ที่แนบข้อมูลไปกับ handshake</>,
-          <>ข้อมูลที่จะส่ง server อ่านที่ <C>handshake.auth</C></>,
+          <>ใช้ <C>url</C> <B>เดิมทั้งสองครั้ง</B> เพราะทั้งสองช่องอยู่บน server เดียวกัน</>,
+          <><C>ns</C> คือชื่อช่องหลัง <C>/</C></>,
         ]}
       />
 
-      <Code
+      <Anatomy
         id="40-006"
-        section={TOPIC}
+        section={topic}
         phase="parts"
-        title={<>อีกฝั่ง: server อ่านที่ handshake.auth</>}
-        body={<>server อ่านค่าที่แนบมาที่ <C>handleConnection</C> — ชื่อถูกเก็บคู่กับ socket บรรทัดนี้ให้มาแล้ว</>}
-        snippet="server"
-        lines={[[12, 21]]}
-        highlight={[[15, 15]]}
+        title={<>ส่วนท้ายเลือกช่อง</>}
+        pieces={address}
+        items={[
+          <><C>url</C> คือที่อยู่ server</>,
+          <><B>เลือกช่อง</B> ด้วย <C>/</C> ตามด้วย <C>ns</C> เช่น <C>/lesson40</C> คือช่อง news</>,
+        ]}
       />
 
       <Example
         id="40-007"
-        section={TOPIC}
+        section={topic}
         phase="example"
-        title={<>ตัวอย่างที่ให้มา: openExample</>}
-        body={<>แนบ <C>name: 'x'</C> ไปกับ handshake — ผลรันจริง: whoami ตอบ x</>}
+        title={<>ตัวอย่าง เปิดช่อง news</>}
+        body={<>
+          เปิด socket ของช่อง news พอถาม <C>who</C> ช่องนี้ตอบว่า <C>news</C>
+          <style href="part-40-example-wrap" precedence="default">{`
+            .rs-phone [data-slide="39-007"] .rs-row {
+              display: grid;
+              grid-template-columns: 3.2em minmax(0, 1fr);
+            }
+            .rs-phone [data-slide="39-007"] .rs-src {
+              white-space: pre-wrap;
+              overflow-wrap: anywhere;
+            }
+          `}</style>
+        </>}
         snippet="example"
-        lines={[[18, 22]]}
-        highlight={[[22, 22]]}
+        lines={[[25, 27]]}
+        highlight={[[26, 26]]}
       />
 
       <Error
         id="40-008"
-        section={TOPIC}
+        section={topic}
         phase="watchout"
-        title={<>แก้ auth หลังต่อ ไม่มีผล</>}
-        symptom={<>whoami ยังตอบชื่อเก่า</>}
-        cause={<>auth ไปกับ handshake ครั้งเดียวตอนต่อ</>}
-        fix={<>ต่อใหม่: <C>disconnect()</C> แล้วต่อ auth ใหม่</>}
-        visual={<AuthWhen />}
+        title={<>ลืมเติม namespace</>}
+        symptom={<>socket เข้าไปอยู่ช่อง <C>/</C></>}
+        cause={<><C>io()</C> เลือกช่องหลัก <C>/</C> เมื่อที่อยู่มีแค่ server</>}
+        fix={<>เติมชื่อ namespace พร้อม <C>/</C> ท้าย <C>url</C></>}
+        visual={<SharedConnection mode="root" />}
       />
 
       <Steps
@@ -95,27 +100,25 @@ export default function Part40() {
         section="Closing"
         title={<>ลงมือทำบท 40</>}
         items={[
-          <>เปิด <C>lessons/40-auth-option/client.ts</C></>,
-          <>ใต้ 👉 ลบ <C>todo(1)</C> กับ <C>set</C> ที่ให้มา แล้วเขียนการต่อที่แนบ name</>,
+          <>เปิด <C>lessons/40-multi-namespace/client.ts</C></>,
+          <>ไปที่ 👉 บรรทัด 30 แล้วเขียนข้อ 1 แทน <C>todo(1)</C></>,
           <>รัน <C>pnpm chapter 40</C></>,
+          <>ไฟล์อื่นให้มาแล้ว</>,
         ]}
       />
 
-      <Output id="40-010" section="Closing" title={<>ข้อ 1 ยังไม่ทำ</>} body={<>ผลรันจริงบน branch main</>} snippet="runMain" />
-
-      <Output id="40-011" section="Closing" title={<>ตัวอย่างและข้อ 1 ผ่านแล้ว</>} body={<>ผลรันจริงบน branch solutions</>} snippet="runSolutions" />
+      <Output id="40-010" section="Closing" title={<>ก่อนทำ ข้อ 1 ยังไม่ทำ</>} body={<>ผลรันจริงบน branch main</>} snippet="runMain" />
+      <Output id="40-011" section="Closing" title={<>ทำเสร็จ ข้อ 1 ผ่าน</>} body={<>ผลรันจริงบน branch solutions</>} snippet="runSolutions" />
 
       <Summary
         id="40-012"
         section="Closing"
-        title={<>สรุปและบทถัดไป</>}
+        title={<>จากสองช่องไปแชทจริง</>}
         items={[
-          <><C>auth</C> ไปกับ handshake ตอนต่อครั้งเดียว</>,
-          <>แก้ชื่อแล้วต้องต่อใหม่</>,
-          <>server อ่านที่ <C>handshake.auth</C></>,
-          <>บท 41: <C>server.use</C> — ด่านตรวจตอนต่อ</>,
+          <>ใช้ <C>url</C> เดิม เปลี่ยน namespace เพื่อเปิดอีกช่องในสายเดิม</>,
+          <>เริ่มแชทจริงในบท 41 ด้วยการส่งชื่อไปกับ handshake</>,
         ]}
-        visual={<HandshakeAuth />}
+        visual={<SharedConnection />}
       />
 
       <Sources
@@ -123,9 +126,8 @@ export default function Part40() {
         section="Closing"
         title={<>แหล่งอ้างอิง</>}
         items={[
-          <A href="https://socket.io/docs/v4/client-options/#auth">Socket.IO: Client options (auth)</A>,
-          <A href="https://socket.io/docs/v4/middlewares/#sending-credentials">Socket.IO: Middlewares (sending credentials)</A>,
-          <A href="https://socket.io/docs/v4/server-socket-instance/#sockethandshake">Socket.IO: The Socket instance (handshake)</A>,
+          <A href="https://socket.io/docs/v4/namespaces/#client-initialization">Socket.IO: Namespaces</A>,
+          <A href="https://socket.io/docs/v4/client-api/#iourl-options">Socket.IO: Client API</A>,
         ]}
       />
     </Deck>

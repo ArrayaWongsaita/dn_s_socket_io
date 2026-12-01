@@ -1,21 +1,28 @@
 {
-  "example": {
+  "whoami": {
     "branch": "main",
-    "path": "lessons/43-room-join/server.ts",
+    "path": "lessons/43-socket-data/server.ts",
     "lang": "ts",
     "output": "runs/43-main.txt",
-    "outputLines": "has:room:list ตอนแรก:"
+    "outputLines": "has:whoami ได้:"
+  },
+  "rejected": {
+    "branch": "main",
+    "path": "lessons/43-socket-data/client.ts",
+    "lang": "ts",
+    "output": "runs/43-main.txt",
+    "outputLines": "has:connect_error ได้:"
   },
   "runMain": {
     "branch": "main",
-    "path": "lessons/43-room-join/check.test.ts",
+    "path": "lessons/43-socket-data/check.test.ts",
     "lang": "ts",
     "output": "runs/43-main.txt",
     "outputLines": "has:↓ ข้อ 1,has:Tests "
   },
   "runSolutions": {
     "branch": "solutions",
-    "path": "lessons/43-room-join/check.test.ts",
+    "path": "lessons/43-socket-data/check.test.ts",
     "lang": "ts",
     "output": "runs/43-solutions.txt",
     "outputLines": "has:✓ ข้อ 1,has:Tests "

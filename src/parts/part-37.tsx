@@ -92,11 +92,11 @@ export default function Part37() {
       <Summary
         id="37-011"
         section="Closing"
-        title={<>จบชุดส่งหาหลายคน</>}
+        title={<>สรุป และบทถัดไป</>}
         items={[
           <><C>to(room)</C> เลือกห้อง · <C>emit</C> ส่งถึงทุกคนในห้อง</>,
           <>คนส่งได้ด้วย · ยกเว้นคนส่งใช้ broadcast (บท 35)</>,
-          <>บท 38: แยกช่องด้วย namespace</>,
+          <>บท 38: ส่งหาคนเดียวด้วย socket id</>,
         ]}
         visual={<Rooms mode="trace" />}
       />
