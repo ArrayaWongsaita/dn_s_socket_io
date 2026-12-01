@@ -1,9 +1,5 @@
 {
-  "server": {"branch": "main", "path": "lessons/07-client-to-server/server.ts", "lang": "ts"},
-  "store": {"branch": "main", "path": "lessons/07-client-to-server/client.ts", "lang": "ts"},
-  "clearNotes": {"branch": "main", "path": "lessons/07-client-to-server/client.ts", "lang": "ts", "output": "runs/07-main.txt", "outputLines": "has:ก่อน clearNotes ได้,has:clearNotes คืนค่า,has:รอสักครู่แล้ว GET ได้"},
-  "wire": {"branch": "solutions", "path": "lessons/07-client-to-server/check.test.ts", "lang": "ts", "output": "runs/07-solutions.txt", "outputLines": "has:server ได้รับ:"},
-  "badBodies": {"branch": "solutions", "path": "lessons/07-client-to-server/check.test.ts", "lang": "ts", "output": "runs/07-solutions.txt", "outputLines": "has:ส่ง body 4 แบบ"},
-  "runMain": {"branch": "main", "path": "lessons/07-client-to-server/check.test.ts", "lang": "ts", "output": "runs/07-main.txt", "outputLines": "has:↓,has:Tests "},
-  "runSolutions": {"branch": "solutions", "path": "lessons/07-client-to-server/check.test.ts", "lang": "ts", "output": "runs/07-solutions.txt", "outputLines": "has:✓ ข้อ,has:Tests "}
+  "example": {"branch": "main", "path": "lessons/07-ws-broadcast/server.ts", "lang": "ts", "output": "runs/07-main.txt", "outputLines": "has:นับสายที่เปิดอยู่ ได้:"},
+  "runMain": {"branch": "main", "path": "lessons/07-ws-broadcast/check.test.ts", "lang": "ts", "output": "runs/07-main.txt", "outputLines": "has:✓,has:↓,has:Tests "},
+  "runSolutions": {"branch": "solutions", "path": "lessons/07-ws-broadcast/check.test.ts", "lang": "ts", "output": "runs/07-solutions.txt", "outputLines": "has:✓,has:Tests "}
 }

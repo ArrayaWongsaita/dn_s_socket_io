@@ -2,12 +2,12 @@ import type { Block, Listing, PartMeta } from '../components/types';
 import { playgroundListings, playgroundOutputs } from './part-07.playground';
 
 export const meta: PartMeta = {
-  "course": "socketio",
+  "course": "socketio-50",
   "part": 7,
-  "slug": "client-to-server",
-  "title": "Client ส่งหา Server",
+  "slug": "ws-broadcast",
+  "title": "ส่งหาทุกคนด้วยการวนลูปเอง",
   "language": "th",
-  "slideCount": 37
+  "slideCount": 15
 };
 
 // Code the slides show, with its real output: name -> listing, name -> output.

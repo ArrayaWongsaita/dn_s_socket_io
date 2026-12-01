@@ -1,10 +1,5 @@
 {
-  "server": {"branch": "main", "path": "lessons/05-connect-disconnect/server.ts", "lang": "ts"},
-  "store": {"branch": "main", "path": "lessons/05-connect-disconnect/client.ts", "lang": "ts"},
-  "kickMe": {"branch": "main", "path": "lessons/05-connect-disconnect/server.ts", "lang": "ts", "output": "runs/05-main.txt", "outputLines": "has:kick-me แล้ว,has:ต่อใหม่เองไหม"},
-  "askStatus": {"branch": "solutions", "path": "lessons/05-connect-disconnect/client.ts", "lang": "ts", "output": "runs/05-solutions.txt", "outputLines": "has:askStatus ได้"},
-  "retryOptions": {"branch": "main", "path": "lessons/05-connect-disconnect/check.test.ts", "lang": "ts"},
-  "reconnectRun": {"branch": "solutions", "path": "lessons/05-connect-disconnect/check.test.ts", "lang": "ts", "output": "runs/05-solutions.txt", "outputLines": "has:ลำดับ:,has:id ก่อนหลุด"},
-  "runMain": {"branch": "main", "path": "lessons/05-connect-disconnect/check.test.ts", "lang": "ts", "output": "runs/05-main.txt", "outputLines": "has:↓,has:Tests "},
-  "runSolutions": {"branch": "solutions", "path": "lessons/05-connect-disconnect/check.test.ts", "lang": "ts", "output": "runs/05-solutions.txt", "outputLines": "has:✓ ข้อ,has:Tests "}
+  "example": {"branch": "main", "path": "lessons/05-ws-server/server.ts", "lang": "ts", "output": "runs/05-main.txt", "outputLines": "has:ต่อได้:"},
+  "runMain": {"branch": "main", "path": "lessons/05-ws-server/check.test.ts", "lang": "ts", "output": "runs/05-main.txt", "outputLines": "has:✓,has:↓,has:Tests "},
+  "runSolutions": {"branch": "solutions", "path": "lessons/05-ws-server/check.test.ts", "lang": "ts", "output": "runs/05-solutions.txt", "outputLines": "has:✓,has:Tests "}
 }

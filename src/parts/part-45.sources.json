@@ -1,0 +1,5 @@
+{
+  "example": {"branch": "main", "path": "lessons/45-chat-save/server.ts", "lang": "ts", "output": "runs/45-main.txt", "outputLines": "has:chat:count ได้:"},
+  "runMain": {"branch": "main", "path": "lessons/45-chat-save/check.test.ts", "lang": "ts", "output": "runs/45-main.txt", "outputLines": "has:↓ ข้อ 1,has:Tests "},
+  "runSolutions": {"branch": "solutions", "path": "lessons/45-chat-save/check.test.ts", "lang": "ts", "output": "runs/45-solutions.txt", "outputLines": "has:✓ ข้อ 1,has:Tests "}
+}

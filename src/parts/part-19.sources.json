@@ -1,0 +1,5 @@
+{
+  "example": {"branch": "main", "path": "lessons/19-reconnect/client.ts", "lang": "ts", "output": "runs/19-main.txt", "outputLines": "has:reconnect_attempt ได้:"},
+  "runMain": {"branch": "main", "path": "lessons/19-reconnect/check.test.ts", "lang": "ts", "output": "runs/19-main.txt", "outputLines": "has:✓,has:↓,has:Tests "},
+  "runSolutions": {"branch": "solutions", "path": "lessons/19-reconnect/check.test.ts", "lang": "ts", "output": "runs/19-solutions.txt", "outputLines": "has:✓,has:Tests "}
+}

@@ -1,0 +1,5 @@
+{
+  "example": {"branch": "main", "path": "lessons/36-join-leave/server.ts", "lang": "ts", "output": "runs/36-main.txt", "outputLines": "has:rooms ตอนแรก:"},
+  "runMain": {"branch": "main", "path": "lessons/36-join-leave/check.test.ts", "lang": "ts", "output": "runs/36-main.txt", "outputLines": "has:✓,has:↓,has:Tests "},
+  "runSolutions": {"branch": "solutions", "path": "lessons/36-join-leave/check.test.ts", "lang": "ts", "output": "runs/36-solutions.txt", "outputLines": "has:✓,has:Tests "}
+}

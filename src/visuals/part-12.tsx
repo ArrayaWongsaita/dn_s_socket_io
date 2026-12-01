@@ -1,4 +1,4 @@
-import { roleColour, SketchArrow, SketchLine, SketchRect } from '../components';
+import { roleColour, SketchArrow, SketchRect } from '../components';
 
 const INK = '#2b2b2b';
 const MUTED = '#646464';
@@ -12,194 +12,112 @@ function Label(props: { x: number; y: number; children: string; size?: number; f
   );
 }
 
-function Cross({ seedKey, x, y, r = 11 }: { seedKey: string; x: number; y: number; r?: number }) {
-  const danger = roleColour('danger');
-  return (
-    <>
-      <SketchLine seedKey={`${seedKey}/1`} x1={x - r} y1={y - r} x2={x + r} y2={y + r} stroke={danger} strokeWidth={3} />
-      <SketchLine seedKey={`${seedKey}/2`} x1={x + r} y1={y - r} x2={x - r} y2={y + r} stroke={danger} strokeWidth={3} />
-    </>
-  );
-}
-
-export type RoomsMode = 'rooms' | 'join' | 'own' | 'leave' | 'forgot' | 'say' | 'others' | 'outsider';
-
-// ห้องที่ server จด: server ด้านบน แท็บ A B C ด้านล่าง กรอบห้อง red รอบ A B กรอบห้อง blue รอบ C
-//   join = A ขอเข้า red, own = ทุกแท็บอยู่ห้อง id ของตัวเอง, leave = B ออกจาก red,
-//   forgot = B ไป blue แต่ไม่ leave red (ยังได้ของ red), say = ส่งเข้าห้อง red (A B ได้ C ไม่ได้),
-//   others = client.to('red') ข้ามคนส่ง (B ได้คนเดียว), outsider = C ไม่ได้อยู่ red แต่พูดเข้า red
-//   trace = ลูกศรของคนส่งขึ้นไปหา server, highlight = 'server' (this.server)
-export function Rooms({ mode = 'rooms', trace, highlight }: { mode?: RoomsMode; trace?: boolean; highlight?: 'server' }) {
+/**
+ * ที่อยู่ของ socket: url ของ server + ชื่อ namespace แล้วต่อไปยัง gateway ของ namespace นั้น
+ *   focus="address"   = เน้นสองท่อนของที่อยู่ (url กับ namespace)
+ *   focus="connect"   = เน้น browser กับลูกศร io() ที่เริ่มต่อ
+ *   focus="namespace" = เน้นชื่อ namespace กับประตู /lesson12 ที่มันชี้ไป
+ *   mode="missing"    = ลืม namespace: ที่อยู่เหลือแต่ url แล้วต่อไปที่ / ซึ่งไม่มี gateway
+ */
+export function NamespaceMap(props: { focus?: 'address' | 'connect' | 'namespace'; mode?: 'ok' | 'missing' }) {
+  const { focus, mode = 'ok' } = props;
+  const missing = mode === 'missing';
+  const browser = roleColour('secondary');
   const server = roleColour('primary');
-  const tab = roleColour('secondary');
   const accent = roleColour('accent');
   const danger = roleColour('danger');
-  const success = roleColour('success');
-  const tabTop = 230;
-  const tabs = [
-    { name: 'A', x: 24 },
-    { name: 'B', x: 170 },
-    { name: 'C', x: 330 },
-  ];
-  const sender = mode === 'leave' || mode === 'forgot' ? 1 : mode === 'outsider' ? 2 : 0;
-  const showSender = trace || mode === 'join' || mode === 'leave' || mode === 'outsider';
-  const gets = (i: number) => {
-    if (mode === 'say' || mode === 'forgot' || mode === 'outsider') return i < 2;
-    if (mode === 'others') return i === 1;
-    return false;
-  };
-  const skipped = (i: number) => (mode === 'say' && i === 2) || (mode === 'others' && i === 0);
-  const call: Record<RoomsMode, string> = {
-    rooms: '',
-    join: 'A เข้าห้อง red',
-    own: 'ทุกแท็บมีห้อง id ของตัวเอง',
-    leave: 'B ออกจากห้อง red',
-    forgot: 'B ยังได้ของห้อง red',
-    say: "to('red')",
-    others: "client.to('red')",
-    outsider: 'C ไม่ได้อยู่ห้อง red',
-  };
-  const serverLit = highlight === 'server';
-  const upLabel: Record<number, string> = { 0: mode === 'join' || mode === 'others' ? 'room:join' : 'room:say', 1: 'room:leave', 2: 'room:say red' };
+  const addressLit = focus === 'address';
+  const connectLit = focus === 'connect';
+  const namespaceLit = focus === 'namespace';
+  const doorLit = addressLit || namespaceLit;
   return (
-    <svg viewBox="0 0 460 330" className="rs-figure" role="img" aria-label="ห้อง red และ blue ที่ server จัด">
-      <SketchRect seedKey="p12/rooms/server" x={150} y={16} w={160} h={60} rounded stroke={server} strokeWidth={serverLit ? 3 : 2} fill={serverLit ? server : undefined} />
-      <Label x={230} y={46} weight={600}>{serverLit ? 'this.server' : 'server'}</Label>
+    <svg viewBox="0 0 460 330" className="rs-figure" role="img" aria-label="browser ต่อด้วย io(url + /lesson12) เข้า gateway ของ namespace lesson12">
+      {/* ที่อยู่: url + namespace */}
+      <SketchRect
+        seedKey="p12/map/url"
+        x={12}
+        y={14}
+        w={228}
+        h={80}
+        rounded
+        stroke={server}
+        strokeWidth={addressLit ? 3 : 1.8}
+        fill={addressLit ? server : undefined}
+      />
+      <Label x={126} y={44} size={16}>http://localhost:3001</Label>
+      <Label x={126} y={74} size={16} fill={MUTED}>url</Label>
 
-      {mode === 'own' ? (
-        tabs.map((t, i) => (
-          <g key={t.name}>
-            <SketchRect seedKey={`p12/rooms/own/${i}`} x={t.x - 10} y={196} w={126} h={100} rounded stroke={success} strokeWidth={1.8} dashed />
-            <Label x={t.x + 53} y={212} size={16} fill={success} weight={600}>{`id ของ ${t.name}`}</Label>
-          </g>
-        ))
-      ) : (
-        <>
-          <SketchRect seedKey={`p12/rooms/red/${mode === 'leave' ? 'a' : 'ab'}`} x={12} y={200} w={mode === 'leave' ? 130 : 276} h={96} rounded stroke={success} strokeWidth={2} dashed />
-          <Label x={22} y={312} size={16} anchor="start" fill={success} weight={600}>ห้อง red</Label>
-          {mode === 'forgot' ? (
-            <SketchRect seedKey="p12/rooms/blue/bc" x={160} y={208} w={292} h={80} rounded stroke={danger} strokeWidth={2} dashed />
-          ) : (
-            <SketchRect seedKey="p12/rooms/blue/c" x={318} y={200} w={130} h={96} rounded stroke={success} strokeWidth={2} dashed />
-          )}
-          <Label x={440} y={312} size={16} anchor="end" fill={mode === 'forgot' ? danger : success} weight={600}>ห้อง blue</Label>
-        </>
+      <Label x={258} y={54} size={20} fill={MUTED} weight={600}>+</Label>
+
+      <SketchRect
+        seedKey="p12/map/namespace"
+        x={276}
+        y={14}
+        w={172}
+        h={80}
+        rounded
+        dashed={missing}
+        stroke={missing ? danger : accent}
+        strokeWidth={addressLit || namespaceLit ? 3 : 1.8}
+        fill={missing ? undefined : accent}
+      />
+      <Label x={362} y={44} size={17} weight={600} fill={missing ? danger : INK}>{missing ? 'ไม่มี' : '/lesson12'}</Label>
+      <Label x={362} y={74} size={16} fill={missing ? danger : MUTED}>namespace</Label>
+
+      {/* ชื่อ namespace ชี้ลงไปที่ประตูของ gateway */}
+      {missing ? null : (
+        <SketchArrow seedKey="p12/map/link" x1={362} y1={96} x2={362} y2={148} stroke={accent} strokeWidth={doorLit ? 3 : 1.8} />
       )}
 
-      {tabs.map((t, i) => {
-        const cx = t.x + 53;
-        const received = gets(i);
-        const wrong = (mode === 'forgot' && i === 1) || mode === 'outsider';
-        const isSender = showSender && i === sender;
-        const lit = (mode === 'join' && i === 0) || (mode === 'leave' && i === 1);
-        const arrowX = 210 + i * 20;
-        const end = cx + (i === 0 && showSender ? 22 : 0);
-        return (
-          <g key={t.name}>
-            <SketchRect
-              seedKey={`p12/rooms/tab/${i}`}
-              x={t.x}
-              y={tabTop}
-              w={106}
-              h={54}
-              rounded
-              stroke={wrong && i === sender ? danger : tab}
-              strokeWidth={lit || (isSender && wrong) ? 3 : received ? 2.2 : 1.6}
-              fill={lit ? (mode === 'join' ? success : tab) : received ? (wrong ? danger : accent) : undefined}
-            />
-            <Label x={cx} y={tabTop + 27} weight={600}>{`แท็บ ${t.name}`}</Label>
-            {received ? (
-              <SketchArrow seedKey={`p12/rooms/down/${mode}/${i}`} x1={arrowX} y1={82} x2={end} y2={tabTop - 6} stroke={wrong ? danger : accent} strokeWidth={2.4} />
-            ) : null}
-            {skipped(i) ? (
-              <>
-                <SketchArrow seedKey={`p12/rooms/skip/${i}`} x1={arrowX} y1={82} x2={end} y2={tabTop - 6} stroke={MUTED} strokeWidth={1.4} dashed />
-                <Cross seedKey={`p12/rooms/x/${i}`} x={(arrowX + end) / 2} y={(82 + tabTop - 6) / 2} />
-              </>
-            ) : null}
-          </g>
-        );
-      })}
+      {/* server และสองประตู: / กับ /lesson12 */}
+      <SketchRect seedKey="p12/map/server" x={254} y={112} w={194} h={206} rounded stroke={server} strokeWidth={1.8} />
+      <Label x={266} y={136} size={16} fill={server} anchor="start" weight={600}>server</Label>
 
-      {showSender ? (
+      <g opacity={missing ? 0.4 : 1}>
+        <SketchRect
+          seedKey="p12/map/door"
+          x={266}
+          y={152}
+          w={170}
+          h={76}
+          rounded
+          stroke={missing ? MUTED : accent}
+          strokeWidth={doorLit ? 2.8 : 2}
+          fill={missing ? undefined : accent}
+        />
+        <Label x={351} y={174} size={17} weight={600} fill={missing ? MUTED : INK}>/lesson12</Label>
+        <Label x={351} y={206} size={16} fill={missing ? MUTED : INK}>gateway</Label>
+      </g>
+
+      <SketchRect
+        seedKey="p12/map/root"
+        x={266}
+        y={244}
+        w={170}
+        h={66}
+        rounded
+        dashed
+        stroke={missing ? danger : MUTED}
+        strokeWidth={missing ? 2.6 : 1.4}
+        fill={missing ? danger : undefined}
+      />
+      <Label x={351} y={266} size={17} weight={600} fill={missing ? danger : INK}>/</Label>
+      <Label x={351} y={294} size={16} fill={missing ? danger : MUTED}>ไม่มี gateway</Label>
+
+      {/* browser: io() เริ่มต่อจากที่นี่ */}
+      <SketchRect seedKey="p12/map/browser" x={12} y={150} w={110} h={90} rounded stroke={browser} strokeWidth={connectLit ? 3 : 1.8} fill={connectLit ? browser : undefined} />
+      <Label x={67} y={195} size={17} weight={600}>browser</Label>
+
+      {missing ? (
         <>
-          {sender === 0 ? (
-            <SketchArrow seedKey="p12/rooms/up/0" x1={46} y1={tabTop - 6} x2={152} y2={70} stroke={tab} strokeWidth={2.4} dashed />
-          ) : sender === 1 ? (
-            <SketchArrow seedKey="p12/rooms/up/1" x1={223} y1={tabTop - 6} x2={223} y2={82} stroke={tab} strokeWidth={2.4} dashed />
-          ) : (
-            <SketchArrow seedKey="p12/rooms/up/2" x1={363} y1={tabTop - 6} x2={308} y2={70} stroke={danger} strokeWidth={2.4} dashed />
-          )}
-          <Label
-            x={sender === 0 ? 50 : sender === 1 ? 234 : 400}
-            y={sender === 0 ? 140 : 140}
-            size={16}
-            anchor={sender === 1 ? 'start' : 'middle'}
-            fill={sender === 2 ? danger : tab}
-            weight={600}
-          >
-            {upLabel[sender]}
-          </Label>
-        </>
-      ) : null}
-
-      {call[mode] ? (
-        <Label x={230} y={312} size={16} fill={mode === 'forgot' || mode === 'outsider' ? danger : mode === 'say' || mode === 'others' ? accent : success} weight={600}>
-          {call[mode]}
-        </Label>
-      ) : null}
-    </svg>
-  );
-}
-
-export type AskMode = 'trace' | 'ask' | 'filter' | 'nojoin';
-
-// ขอเข้าห้องจาก browser: แท็บ A (ซ้าย) ไม่เห็นห้อง server (ขวา) ถือ client.rooms
-//   ส่ง 'room:join' ไป แล้ว ack กลับมาพร้อมรายชื่อห้อง
-//   trace = ไปและกลับติดสี, ask = เน้นขาไปกับขากลับ (emitWithAck), filter = ฝั่งแท็บตัดห้อง id ของตัวเองออก,
-//   nojoin = เรียก socket.join ในแท็บ ไม่มีคำสั่งนี้
-export function AskRooms({ mode }: { mode?: AskMode }) {
-  const server = roleColour('primary');
-  const tab = roleColour('secondary');
-  const accent = roleColour('accent');
-  const danger = roleColour('danger');
-  const success = roleColour('success');
-  const lit = mode === 'trace' || mode === 'ask' || mode === 'filter';
-  const strong = mode === 'ask';
-  return (
-    <svg viewBox="0 0 460 330" className="rs-figure" role="img" aria-label="แท็บขอเข้าห้องจาก server แล้วได้ ack">
-      <SketchRect seedKey="p12/ask/tab" x={16} y={30} w={150} h={270} rounded stroke={tab} strokeWidth={2} />
-      <Label x={91} y={56} weight={600} fill={tab}>แท็บ A</Label>
-      <SketchRect seedKey="p12/ask/server" x={294} y={30} w={150} h={270} rounded stroke={server} strokeWidth={2} />
-      <Label x={369} y={56} weight={600} fill={server}>server</Label>
-
-      <Label x={369} y={110} size={16} weight={600}>client.rooms</Label>
-      <SketchRect seedKey="p12/ask/s-id" x={309} y={136} w={120} h={40} rounded stroke={MUTED} strokeWidth={1.4} />
-      <Label x={369} y={156} size={16}>id ของ A</Label>
-      <SketchRect seedKey="p12/ask/s-red" x={309} y={190} w={120} h={40} rounded stroke={success} strokeWidth={2.2} fill={success} />
-      <Label x={369} y={210} size={16}>red</Label>
-
-      <SketchArrow seedKey="p12/ask/go" x1={170} y1={120} x2={288} y2={120} stroke={lit ? tab : MUTED} strokeWidth={strong ? 3.2 : lit ? 2.4 : 1.4} dashed={!lit} />
-      <Label x={229} y={100} size={16} fill={lit ? tab : MUTED} weight={600}>room:join</Label>
-      <SketchArrow seedKey="p12/ask/back" x1={290} y1={250} x2={172} y2={250} stroke={lit ? accent : MUTED} strokeWidth={strong ? 3.2 : lit ? 2.4 : 1.4} dashed={!lit} />
-      <Label x={231} y={272} size={16} fill={lit ? accent : MUTED} weight={600}>ack</Label>
-
-      {mode === 'filter' ? (
-        <>
-          <SketchRect seedKey="p12/ask/t-id" x={31} y={136} w={120} h={40} rounded stroke={MUTED} strokeWidth={1.4} dashed />
-          <Label x={91} y={156} size={16} fill={MUTED}>id ของ A</Label>
-          <SketchLine seedKey="p12/ask/t-strike" x1={36} y1={156} x2={146} y2={156} stroke={danger} strokeWidth={2.6} />
-          <SketchRect seedKey="p12/ask/t-red" x={31} y={190} w={120} h={40} rounded stroke={accent} strokeWidth={2.4} fill={accent} />
-          <Label x={91} y={210} size={16}>red</Label>
-        </>
-      ) : mode === 'nojoin' ? (
-        <>
-          <SketchRect seedKey="p12/ask/t-join" x={31} y={150} w={120} h={44} rounded stroke={danger} strokeWidth={2.6} fill={danger} />
-          <Label x={91} y={172} size={16}>socket.join</Label>
-          <Cross seedKey="p12/ask/t-x" x={91} y={226} r={13} />
+          <SketchArrow seedKey="p12/map/ioMissing" x1={126} y1={205} x2={262} y2={276} stroke={danger} strokeWidth={2.6} />
+          <Label x={180} y={214} size={16} fill={danger} weight={600}>io(url)</Label>
         </>
       ) : (
-        <Label x={91} y={180} size={16} fill={MUTED}>ห้องของฉัน ?</Label>
+        <>
+          <SketchArrow seedKey="p12/map/io" x1={126} y1={195} x2={262} y2={190} stroke={accent} strokeWidth={connectLit ? 3 : 2} />
+          <Label x={193} y={166} size={16} fill={accent} weight={connectLit ? 600 : undefined}>io(address)</Label>
+        </>
       )}
     </svg>
   );

@@ -1,0 +1,6 @@
+{
+  "example": {"branch": "main", "path": "lessons/33-ack-or-error/client.ts", "lang": "ts", "output": "runs/33-main.txt", "outputLines": "has:div ได้:"},
+  "server": {"branch": "main", "path": "lessons/33-ack-or-error/server.ts", "lang": "ts"},
+  "runMain": {"branch": "main", "path": "lessons/33-ack-or-error/check.test.ts", "lang": "ts", "output": "runs/33-main.txt", "outputLines": "has:✓,has:↓,has:Tests "},
+  "runSolutions": {"branch": "solutions", "path": "lessons/33-ack-or-error/check.test.ts", "lang": "ts", "output": "runs/33-solutions.txt", "outputLines": "has:✓,has:Tests "}
+}

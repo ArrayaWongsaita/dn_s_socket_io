@@ -1,0 +1,5 @@
+{
+  "example": {"branch": "main", "path": "lessons/18-server-disconnect/server.ts", "lang": "ts", "output": "runs/18-main.txt", "outputLines": "has:disconnect ได้:"},
+  "runMain": {"branch": "main", "path": "lessons/18-server-disconnect/check.test.ts", "lang": "ts", "output": "runs/18-main.txt", "outputLines": "has:✓,has:↓,has:Tests "},
+  "runSolutions": {"branch": "solutions", "path": "lessons/18-server-disconnect/check.test.ts", "lang": "ts", "output": "runs/18-solutions.txt", "outputLines": "has:✓,has:Tests "}
+}

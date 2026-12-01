@@ -1,0 +1,23 @@
+{
+  "example": {
+    "branch": "main",
+    "path": "lessons/49-chat-disconnecting/server.ts",
+    "lang": "ts",
+    "output": "runs/49-main.txt",
+    "outputLines": "has:handleDisconnect ได้:"
+  },
+  "runMain": {
+    "branch": "main",
+    "path": "lessons/49-chat-disconnecting/check.test.ts",
+    "lang": "ts",
+    "output": "runs/49-main.txt",
+    "outputLines": "has:   ↓ ข้อ 1,has:Tests "
+  },
+  "runSolutions": {
+    "branch": "solutions",
+    "path": "lessons/49-chat-disconnecting/check.test.ts",
+    "lang": "ts",
+    "output": "runs/49-solutions.txt",
+    "outputLines": "has:   ✓ ข้อ 1,has:Tests "
+  }
+}

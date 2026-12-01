@@ -5,10 +5,10 @@ import type { Phase } from '../components/types';
 import type { Finding, SlideInfo } from './findings';
 
 /** Every number a budget uses is here and nowhere else; part-slides' plan-list brief quotes them. */
-export const TOPIC_MAX = 9;
+export const TOPIC_MAX = 8;
 export const OPENING_MAX = 3;
-export const PART_MAX = 200;
-export const PART_NOTE_FROM = 180;
+export const PART_MAX = 18;
+export const PART_NOTE_FROM = 16;
 export const PROSE_MAX_THAI = 160;
 export const PROSE_MAX_OTHER = 220;
 

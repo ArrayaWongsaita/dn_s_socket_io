@@ -1,10 +1,4 @@
 {
-  "server": {"branch": "main", "path": "lessons/10-validation-errors/server.ts", "lang": "ts"},
-  "store": {"branch": "main", "path": "lessons/10-validation-errors/client.ts", "lang": "ts"},
-  "likeNote": {"branch": "main", "path": "lessons/10-validation-errors/client.ts", "lang": "ts", "output": "runs/10-main.txt", "outputLines": "has:likeNote(1) ได้ ack,has:likeNote('abc') ได้,has:event exception ได้"},
-  "plainPipe": {"branch": "main", "path": "lessons/10-validation-errors/check.test.ts", "lang": "ts", "output": "runs/10-main.txt", "outputLines": "has:ไม่มี exceptionFactory ได้"},
-  "duplicate": {"branch": "solutions", "path": "lessons/10-validation-errors/check.test.ts", "lang": "ts", "output": "runs/10-solutions.txt", "outputLines": "has:ส่งซ้ำได้ ack"},
-  "addResults": {"branch": "solutions", "path": "lessons/10-validation-errors/check.test.ts", "lang": "ts", "output": "runs/10-solutions.txt", "outputLines": "has:addNote ได้"},
-  "runMain": {"branch": "main", "path": "lessons/10-validation-errors/check.test.ts", "lang": "ts", "output": "runs/10-main.txt", "outputLines": "has:↓,has:Tests "},
-  "runSolutions": {"branch": "solutions", "path": "lessons/10-validation-errors/check.test.ts", "lang": "ts", "output": "runs/10-solutions.txt", "outputLines": "has:✓ ข้อ,has:Tests "}
+  "runMain": {"branch": "main", "path": "lessons/10-gateway/check.test.ts", "lang": "ts", "output": "runs/10-main.txt", "outputLines": "has:↓,has:Tests "},
+  "runSolutions": {"branch": "solutions", "path": "lessons/10-gateway/check.test.ts", "lang": "ts", "output": "runs/10-solutions.txt", "outputLines": "has:✓,has:Tests "}
 }

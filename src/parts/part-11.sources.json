@@ -1,10 +1,5 @@
 {
-  "server": {"branch": "main", "path": "lessons/11-broadcast/server.ts", "lang": "ts"},
-  "store": {"branch": "main", "path": "lessons/11-broadcast/client.ts", "lang": "ts"},
-  "storeEcho": {"branch": "main", "path": "lessons/11-broadcast/client.ts", "lang": "ts", "output": "runs/11-main.txt", "outputLines": "has:ใครได้ 'shout:echo',has:store ได้:"},
-  "everyone": {"branch": "solutions", "path": "lessons/11-broadcast/check.test.ts", "lang": "ts", "output": "runs/11-solutions.txt", "outputLines": "has:ใครได้ 'shout:all'"},
-  "others": {"branch": "solutions", "path": "lessons/11-broadcast/check.test.ts", "lang": "ts", "output": "runs/11-solutions.txt", "outputLines": "has:ใครได้ 'shout:others',has:B ส่งบ้าง"},
-  "stop": {"branch": "solutions", "path": "lessons/11-broadcast/check.test.ts", "lang": "ts", "output": "runs/11-solutions.txt", "outputLines": "has:B ได้ (ก่อน stop),has:B ได้ (หลัง stop),has:ตัวฟังอีกตัวของ B"},
-  "runMain": {"branch": "main", "path": "lessons/11-broadcast/check.test.ts", "lang": "ts", "output": "runs/11-main.txt", "outputLines": "has:↓,has:Tests "},
-  "runSolutions": {"branch": "solutions", "path": "lessons/11-broadcast/check.test.ts", "lang": "ts", "output": "runs/11-solutions.txt", "outputLines": "has:✓ ข้อ,has:Tests "}
+  "example": {"branch": "main", "path": "lessons/11-subscribe-message/server.ts", "lang": "ts", "output": "runs/11-main.txt", "outputLines": "has:hello ได้:"},
+  "runMain": {"branch": "main", "path": "lessons/11-subscribe-message/check.test.ts", "lang": "ts", "output": "runs/11-main.txt", "outputLines": "has:✓,has:↓,has:Tests "},
+  "runSolutions": {"branch": "solutions", "path": "lessons/11-subscribe-message/check.test.ts", "lang": "ts", "output": "runs/11-solutions.txt", "outputLines": "has:✓,has:Tests "}
 }

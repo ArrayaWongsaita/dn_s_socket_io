@@ -1,12 +1,6 @@
 {
-  "server": {"branch": "main", "path": "lessons/08-server-to-client/server.ts", "lang": "ts"},
-  "store": {"branch": "main", "path": "lessons/08-server-to-client/client.ts", "lang": "ts"},
-  "whoamiRun": {"branch": "main", "path": "lessons/08-server-to-client/client.ts", "lang": "ts", "output": "runs/08-main.txt", "outputLines": "has:id ของ alice,has:alice ได้:,has:bob ได้:"},
-  "startRun": {"branch": "main", "path": "lessons/08-server-to-client/client.ts", "lang": "ts", "output": "runs/08-main.txt", "outputLines": "has:start ได้ welcome,has:ก่อน stop(),has:หลัง stop()"},
-  "welcomeRun": {"branch": "solutions", "path": "lessons/08-server-to-client/check.test.ts", "lang": "ts", "output": "runs/08-solutions.txt", "outputLines": "has:alice ได้ welcome,has:bob ได้ welcome"},
-  "lateRun": {"branch": "solutions", "path": "lessons/08-server-to-client/check.test.ts", "lang": "ts", "output": "runs/08-solutions.txt", "outputLines": "has:ช้าไป 200 ms"},
-  "sayHelloRun": {"branch": "solutions", "path": "lessons/08-server-to-client/check.test.ts", "lang": "ts", "output": "runs/08-solutions.txt", "outputLines": "has:server จิ๋วได้รับ,has:sayHello ได้: {"},
-  "dropRun": {"branch": "solutions", "path": "lessons/08-server-to-client/check.test.ts", "lang": "ts", "output": "runs/08-solutions.txt", "outputLines": "has:ตัดสายระหว่างรอ"},
-  "runMain": {"branch": "main", "path": "lessons/08-server-to-client/check.test.ts", "lang": "ts", "output": "runs/08-main.txt", "outputLines": "has:↓,has:Tests "},
-  "runSolutions": {"branch": "solutions", "path": "lessons/08-server-to-client/check.test.ts", "lang": "ts", "output": "runs/08-solutions.txt", "outputLines": "has:✓ ข้อ,has:Tests "}
+  "example": {"branch": "main", "path": "lessons/08-ws-reconnect/client.ts", "lang": "ts", "output": "runs/08-main.txt", "outputLines": "has:ปิดสายเอง ได้:"},
+  "statusMain": {"branch": "main", "path": "lessons/08-ws-reconnect/check.test.ts", "lang": "ts", "output": "runs/08-main.txt", "outputLines": "has:หลังสายหลุด status คือ:"},
+  "runMain": {"branch": "main", "path": "lessons/08-ws-reconnect/check.test.ts", "lang": "ts", "output": "runs/08-main.txt", "outputLines": "has:✓,has:↓,has:Tests "},
+  "runSolutions": {"branch": "solutions", "path": "lessons/08-ws-reconnect/check.test.ts", "lang": "ts", "output": "runs/08-solutions.txt", "outputLines": "has:✓,has:Tests "}
 }

@@ -1,10 +1,5 @@
 {
-  "server": {"branch": "main", "path": "lessons/09-acknowledgement/server.ts", "lang": "ts", "output": "runs/09-main.txt", "outputLines": "has:callback ได้:"},
-  "store": {"branch": "main", "path": "lessons/09-acknowledgement/client.ts", "lang": "ts"},
-  "squareWithCallback": {"branch": "main", "path": "lessons/09-acknowledgement/client.ts", "lang": "ts", "output": "runs/09-main.txt", "outputLines": "has:callback ได้:"},
-  "concurrent": {"branch": "solutions", "path": "lessons/09-acknowledgement/check.test.ts", "lang": "ts", "output": "runs/09-solutions.txt", "outputLines": "has:พร้อมกัน server ตอบตามลำดับนี้,has:แต่ add แต่ละตัวได้"},
-  "ackTimeout": {"branch": "main", "path": "lessons/09-acknowledgement/check.test.ts", "lang": "ts", "output": "runs/09-main.txt", "outputLines": "has:ackTimeout 300 ms, math:slow"},
-  "slowRun": {"branch": "solutions", "path": "lessons/09-acknowledgement/check.test.ts", "lang": "ts", "output": "runs/09-solutions.txt", "outputLines": "has:math:never รอ 300 ms,has:math:slow (ตอบหลัง"},
-  "runMain": {"branch": "main", "path": "lessons/09-acknowledgement/check.test.ts", "lang": "ts", "output": "runs/09-main.txt", "outputLines": "has:↓,has:Tests "},
-  "runSolutions": {"branch": "solutions", "path": "lessons/09-acknowledgement/check.test.ts", "lang": "ts", "output": "runs/09-solutions.txt", "outputLines": "has:✓ ข้อ,has:Tests "}
+  "example": {"branch": "main", "path": "lessons/09-what-is-socketio/client.ts", "lang": "ts", "output": "runs/09-main.txt", "outputLines": "has:peekUnknown ได้:"},
+  "runMain": {"branch": "main", "path": "lessons/09-what-is-socketio/check.test.ts", "lang": "ts", "output": "runs/09-main.txt", "outputLines": "has:✓,has:↓,has:Tests "},
+  "runSolutions": {"branch": "solutions", "path": "lessons/09-what-is-socketio/check.test.ts", "lang": "ts", "output": "runs/09-solutions.txt", "outputLines": "has:✓,has:Tests "}
 }

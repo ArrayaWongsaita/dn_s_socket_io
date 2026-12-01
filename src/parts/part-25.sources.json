@@ -1,0 +1,5 @@
+{
+  "example": {"branch": "main", "path": "lessons/25-client-emit/server.ts", "lang": "ts", "output": "runs/25-main.txt", "outputLines": "has:echo:reply ได้:"},
+  "runMain": {"branch": "main", "path": "lessons/25-client-emit/check.test.ts", "lang": "ts", "output": "runs/25-main.txt", "outputLines": "has:✓,has:↓,has:Tests "},
+  "runSolutions": {"branch": "solutions", "path": "lessons/25-client-emit/check.test.ts", "lang": "ts", "output": "runs/25-solutions.txt", "outputLines": "has:✓,has:Tests "}
+}

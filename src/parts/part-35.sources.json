@@ -1,0 +1,23 @@
+{
+  "example": {
+    "branch": "main",
+    "path": "lessons/35-broadcast/server.ts",
+    "lang": "ts",
+    "output": "runs/35-main.txt",
+    "outputLines": "has:ถึงกี่คน:"
+  },
+  "runMain": {
+    "branch": "main",
+    "path": "lessons/35-broadcast/check.test.ts",
+    "lang": "ts",
+    "output": "runs/35-main.txt",
+    "outputLines": "has:✓ ตัวอย่าง:,has:↓ ข้อ 1:,has:Tests "
+  },
+  "runSolutions": {
+    "branch": "solutions",
+    "path": "lessons/35-broadcast/check.test.ts",
+    "lang": "ts",
+    "output": "runs/35-solutions.txt",
+    "outputLines": "has:✓ ตัวอย่าง:,has:✓ ข้อ 1:,has:Tests "
+  }
+}

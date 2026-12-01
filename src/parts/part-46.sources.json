@@ -1,0 +1,23 @@
+{
+  "example": {
+    "branch": "main",
+    "path": "lessons/46-chat-history-rest/server.ts",
+    "lang": "ts",
+    "output": "runs/46-main.txt",
+    "outputLines": "has:rooms/:room/count ได้:"
+  },
+  "runMain": {
+    "branch": "main",
+    "path": "lessons/46-chat-history-rest/check.test.ts",
+    "lang": "ts",
+    "output": "runs/46-main.txt",
+    "outputLines": "has:✓ ตัวอย่าง,has:↓ ข้อ 1,has:Tests "
+  },
+  "runSolutions": {
+    "branch": "solutions",
+    "path": "lessons/46-chat-history-rest/check.test.ts",
+    "lang": "ts",
+    "output": "runs/46-solutions.txt",
+    "outputLines": "has:✓ ตัวอย่าง,has:✓ ข้อ 1,has:Tests "
+  }
+}

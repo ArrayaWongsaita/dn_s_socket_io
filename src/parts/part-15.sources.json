@@ -1,13 +1,5 @@
 {
-  "server": {"branch": "main", "path": "lessons/15-chat-rooms/server.ts", "lang": "ts"},
-  "store": {"branch": "main", "path": "lessons/15-chat-rooms/client.ts", "lang": "ts"},
-  "page": {"branch": "main", "path": "lessons/15-chat-rooms/page.tsx", "lang": "tsx"},
-  "listRooms": {"branch": "main", "path": "lessons/15-chat-rooms/client.ts", "lang": "ts", "output": "runs/15-main.txt", "outputLines": "has:listRooms ได้"},
-  "authRun": {"branch": "main", "path": "lessons/15-chat-rooms/server.ts", "lang": "ts", "output": "runs/15-main.txt", "outputLines": "has:Mallory ต่อ"},
-  "joinRun": {"branch": "solutions", "path": "lessons/15-chat-rooms/check.test.ts", "lang": "ts", "output": "runs/15-solutions.txt", "outputLines": "has:Alice ส่ง 'room:join',has:Alice ได้ chat:message,has:Bob เข้าแล้ว,has:Carol (Random)"},
-  "sendRun": {"branch": "solutions", "path": "lessons/15-chat-rooms/check.test.ts", "lang": "ts", "output": "runs/15-solutions.txt", "outputLines": "has:Bob (อยู่ General),has:server ส่งออกไป,has:Bob แอบใส่,has:แอบใส่แล้ว,has:Carol (อยู่ Random)"},
-  "exceptionRun": {"branch": "main", "path": "lessons/15-chat-rooms/check.test.ts", "lang": "ts", "output": "runs/15-main.txt", "outputLines": "has:ส่ง 'chat:send',has:และได้ 'exception'"},
-  "timeoutRun": {"branch": "solutions", "path": "lessons/15-chat-rooms/check.test.ts", "lang": "ts", "output": "runs/15-solutions.txt", "outputLines": "has:sendMessage() ได้,has:server จิ๋วได้ body,has:server เงียบ,has:รอไปประมาณ"},
-  "runMain": {"branch": "main", "path": "lessons/15-chat-rooms/check.test.ts", "lang": "ts", "output": "runs/15-main.txt", "outputLines": "has:↓,has:Tests "},
-  "runSolutions": {"branch": "solutions", "path": "lessons/15-chat-rooms/check.test.ts", "lang": "ts", "output": "runs/15-solutions.txt", "outputLines": "has:✓ ข้อ,has:Tests "}
+  "example": {"branch": "main", "path": "lessons/15-handle-connection/server.ts", "lang": "ts", "output": "runs/15-main.txt", "outputLines": "has:ได้:"},
+  "runMain": {"branch": "main", "path": "lessons/15-handle-connection/check.test.ts", "lang": "ts", "output": "runs/15-main.txt", "outputLines": "has:✓,has:↓,has:Tests "},
+  "runSolutions": {"branch": "solutions", "path": "lessons/15-handle-connection/check.test.ts", "lang": "ts", "output": "runs/15-solutions.txt", "outputLines": "has:✓,has:Tests "}
 }

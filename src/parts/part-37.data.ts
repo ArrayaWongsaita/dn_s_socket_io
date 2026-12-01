@@ -1,0 +1,17 @@
+import type { Block, Listing, PartMeta } from '../components/types';
+import { playgroundListings, playgroundOutputs } from './part-37.playground';
+
+export const meta: PartMeta = {
+  "course": "socketio-50",
+  "part": 37,
+  "slug": "to-room",
+  "title": "ส่งเข้าห้อง",
+  "language": "th",
+  "slideCount": 12
+};
+
+// Code the slides show, with its real output: name -> listing, name -> output.
+export const listings: Record<string, Listing> = {
+  ...playgroundListings,
+};
+export const outputs: Record<string, Block> = { ...playgroundOutputs };
