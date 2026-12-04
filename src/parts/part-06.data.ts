@@ -7,7 +7,7 @@ export const meta: PartMeta = {
   "slug": "ws-json",
   "title": "ข้อความในสายเป็นแค่ string",
   "language": "th",
-  "slideCount": 16
+  "slideCount": 14
 };
 
 // Code the slides show, with its real output: name -> listing, name -> output.

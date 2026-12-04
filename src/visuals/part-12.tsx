@@ -1,10 +1,10 @@
-import { roleColour, SketchArrow, SketchRect } from '../components';
+import { roleColour, SketchArrow, SketchEllipse, SketchLine, SketchRect } from '../components';
 
 const INK = '#2b2b2b';
 const MUTED = '#646464';
 
 function Label(props: { x: number; y: number; children: string; size?: number; fill?: string; anchor?: 'start' | 'middle' | 'end'; weight?: number }) {
-  const { x, y, children, size = 18, fill = INK, anchor = 'middle', weight } = props;
+  const { x, y, children, size = 16, fill = INK, anchor = 'middle', weight } = props;
   return (
     <text x={x} y={y} fontSize={size} fill={fill} textAnchor={anchor} dominantBaseline="middle" fontWeight={weight}>
       {children}
@@ -12,113 +12,172 @@ function Label(props: { x: number; y: number; children: string; size?: number; f
   );
 }
 
+function Dot(props: { x: number; y: number; n: number; seed: string }) {
+  const accent = roleColour('accent');
+  return (
+    <g>
+      <SketchEllipse seedKey={`p12/dot/${props.seed}/${props.n}`} cx={props.x} cy={props.y} w={26} h={26} stroke={accent} strokeWidth={2} fill={accent} />
+      <Label x={props.x} y={props.y + 1} size={16} weight={700} fill={accent}>{String(props.n)}</Label>
+    </g>
+  );
+}
+
+type Highlight = 'io' | 'url' | 'namespace' | 'one';
+
 /**
- * ที่อยู่ของ socket: url ของ server + ชื่อ namespace แล้วต่อไปยัง gateway ของ namespace นั้น
- *   focus="address"   = เน้นสองท่อนของที่อยู่ (url กับ namespace)
- *   focus="connect"   = เน้น browser กับลูกศร io() ที่เริ่มต่อ
- *   focus="namespace" = เน้นชื่อ namespace กับประตู /lesson12 ที่มันชี้ไป
- *   mode="missing"    = ลืม namespace: ที่อยู่เหลือแต่ url แล้วต่อไปที่ / ซึ่งไม่มี gateway
+ * The address of io() and the channels of the gateway. Browser on the left, the server on the right with its two
+ * channels: `/` (there on every server, no handler of ours) and `/lesson12` (ours, carrying `hello` and `ping`).
+ * The address sits above the browser as two halves: url and the channel's name. Every element is in the same place
+ * on every slide.
+ * - ready: only the server and its channels; the browser is still empty
+ * - connect: the address, the wire and the socket inside `/lesson12` (ping goes, pong comes back)
+ * - numbered: dots 1–3 in the order the parts slides take them (the address, the server, the channel)
+ * `highlight` lights one piece; `wrong="nonamespace"` sends the socket to the empty `/`,
+ * `wrong="badnamespace"` aims at a channel this server does not have.
  */
-export function NamespaceMap(props: { focus?: 'address' | 'connect' | 'namespace'; mode?: 'ok' | 'missing' }) {
-  const { focus, mode = 'ok' } = props;
-  const missing = mode === 'missing';
+export function NamespaceLine(props: { step: 'ready' | 'connect' | 'numbered'; highlight?: Highlight; wrong?: 'nonamespace' | 'badnamespace' }) {
+  const { step, highlight, wrong } = props;
   const browser = roleColour('secondary');
   const server = roleColour('primary');
   const accent = roleColour('accent');
   const danger = roleColour('danger');
-  const addressLit = focus === 'address';
-  const connectLit = focus === 'connect';
-  const namespaceLit = focus === 'namespace';
-  const doorLit = addressLit || namespaceLit;
+  const present = step !== 'ready';
+  const litAddress = highlight === 'io';
+  const litUrl = litAddress || highlight === 'url';
+  const litStripChannel = litAddress || highlight === 'namespace';
+  const litChannel = litAddress || highlight === 'namespace' || highlight === 'one' || (present && !wrong);
+  const socketInMain = wrong === 'nonamespace';
+  const socketInChannel = present && !wrong;
+  const exchange = present && !wrong;
   return (
-    <svg viewBox="0 0 460 330" className="rs-figure" role="img" aria-label="browser ต่อด้วย io(url + /lesson12) เข้า gateway ของ namespace lesson12">
-      {/* ที่อยู่: url + namespace */}
-      <SketchRect
-        seedKey="p12/map/url"
-        x={12}
-        y={14}
-        w={228}
-        h={80}
-        rounded
-        stroke={server}
-        strokeWidth={addressLit ? 3 : 1.8}
-        fill={addressLit ? server : undefined}
-      />
-      <Label x={126} y={44} size={16}>http://localhost:3001</Label>
-      <Label x={126} y={74} size={16} fill={MUTED}>url</Label>
+    <svg viewBox="0 0 460 330" className="rs-figure" role="img" aria-label="ที่อยู่ของ io() กับช่องของ gateway">
+      {present ? (
+        <g>
+          <Label x={86} y={31} size={17} anchor="end" weight={litAddress ? 700 : 500} fill={litAddress ? accent : INK}>io(</Label>
+          <SketchRect
+            seedKey="p12/addr/url"
+            x={92}
+            y={12}
+            w={104}
+            h={38}
+            rounded
+            stroke={litUrl ? accent : INK}
+            strokeWidth={litUrl ? 2.6 : 1.8}
+            fill={litUrl ? accent : undefined}
+          />
+          <Label x={144} y={31} weight={litUrl ? 700 : 500}>url</Label>
+          {wrong === 'nonamespace' ? (
+            <g>
+              <SketchRect seedKey="p12/addr/none" x={196} y={12} w={132} h={38} rounded stroke={danger} strokeWidth={1.8} dashed />
+              <Label x={262} y={31} fill={danger}>ไม่มีชื่อช่อง</Label>
+            </g>
+          ) : (
+            <g>
+              <SketchRect
+                seedKey="p12/addr/channel"
+                x={196}
+                y={12}
+                w={112}
+                h={38}
+                rounded
+                stroke={wrong === 'badnamespace' ? danger : accent}
+                strokeWidth={litStripChannel ? 2.6 : 1.8}
+                fill={litStripChannel ? accent : undefined}
+              />
+              <Label x={252} y={31} weight={litStripChannel ? 700 : 500} fill={wrong === 'badnamespace' ? danger : INK}>
+                {wrong === 'badnamespace' ? '/lesson13' : '/lesson12'}
+              </Label>
+            </g>
+          )}
+          <Label x={wrong === 'nonamespace' ? 336 : 314} y={31} size={17} anchor="start" weight={litAddress ? 700 : 500} fill={litAddress ? accent : INK}>)</Label>
+        </g>
+      ) : null}
 
-      <Label x={258} y={54} size={20} fill={MUTED} weight={600}>+</Label>
+      <SketchRect seedKey="p12/browser" x={14} y={76} w={88} h={230} rounded stroke={browser} strokeWidth={1.8} />
+      <Label x={58} y={64} weight={600} fill={browser}>browser</Label>
+      <SketchRect seedKey="p12/server" x={248} y={76} w={198} h={230} rounded stroke={highlight === 'url' ? accent : server} strokeWidth={highlight === 'url' ? 2.6 : 1.8} />
+      <Label x={347} y={64} weight={600} fill={server}>server</Label>
 
-      <SketchRect
-        seedKey="p12/map/namespace"
-        x={276}
-        y={14}
-        w={172}
-        h={80}
-        rounded
-        dashed={missing}
-        stroke={missing ? danger : accent}
-        strokeWidth={addressLit || namespaceLit ? 3 : 1.8}
-        fill={missing ? undefined : accent}
-      />
-      <Label x={362} y={44} size={17} weight={600} fill={missing ? danger : INK}>{missing ? 'ไม่มี' : '/lesson12'}</Label>
-      <Label x={362} y={74} size={16} fill={missing ? danger : MUTED}>namespace</Label>
-
-      {/* ชื่อ namespace ชี้ลงไปที่ประตูของ gateway */}
-      {missing ? null : (
-        <SketchArrow seedKey="p12/map/link" x1={362} y1={96} x2={362} y2={148} stroke={accent} strokeWidth={doorLit ? 3 : 1.8} />
-      )}
-
-      {/* server และสองประตู: / กับ /lesson12 */}
-      <SketchRect seedKey="p12/map/server" x={254} y={112} w={194} h={206} rounded stroke={server} strokeWidth={1.8} />
-      <Label x={266} y={136} size={16} fill={server} anchor="start" weight={600}>server</Label>
-
-      <g opacity={missing ? 0.4 : 1}>
-        <SketchRect
-          seedKey="p12/map/door"
-          x={266}
-          y={152}
-          w={170}
-          h={76}
-          rounded
-          stroke={missing ? MUTED : accent}
-          strokeWidth={doorLit ? 2.8 : 2}
-          fill={missing ? undefined : accent}
-        />
-        <Label x={351} y={174} size={17} weight={600} fill={missing ? MUTED : INK}>/lesson12</Label>
-        <Label x={351} y={206} size={16} fill={missing ? MUTED : INK}>gateway</Label>
-      </g>
+      {step === 'ready' ? (
+        <g>
+          <SketchRect seedKey="p12/empty" x={27} y={166} w={62} h={28} rounded stroke={MUTED} strokeWidth={1.4} dashed />
+          <Label x={58} y={181} fill={MUTED}>ยังไม่มี</Label>
+        </g>
+      ) : null}
 
       <SketchRect
-        seedKey="p12/map/root"
-        x={266}
-        y={244}
-        w={170}
+        seedKey="p12/channel/main"
+        x={260}
+        y={88}
+        w={174}
         h={66}
         rounded
+        stroke={socketInMain ? danger : MUTED}
+        strokeWidth={socketInMain ? 2.4 : 1.6}
+        fill={socketInMain ? danger : highlight === 'one' ? MUTED : undefined}
         dashed
-        stroke={missing ? danger : MUTED}
-        strokeWidth={missing ? 2.6 : 1.4}
-        fill={missing ? danger : undefined}
       />
-      <Label x={351} y={266} size={17} weight={600} fill={missing ? danger : INK}>/</Label>
-      <Label x={351} y={294} size={16} fill={missing ? danger : MUTED}>ไม่มี gateway</Label>
+      <Label x={272} y={106} size={18} anchor="start" fill={socketInMain ? danger : MUTED}>/</Label>
+      <Label x={272} y={132} anchor="start" fill={socketInMain ? danger : MUTED}>
+        {socketInMain ? 'ไม่มีใครตอบ' : highlight === 'one' ? 'ไม่เห็น' : 'ว่าง'}
+      </Label>
+      {socketInMain ? <SketchEllipse seedKey="p12/socket/main" cx={414} cy={119} w={26} h={26} stroke={danger} strokeWidth={2} fill={danger} /> : null}
 
-      {/* browser: io() เริ่มต่อจากที่นี่ */}
-      <SketchRect seedKey="p12/map/browser" x={12} y={150} w={110} h={90} rounded stroke={browser} strokeWidth={connectLit ? 3 : 1.8} fill={connectLit ? browser : undefined} />
-      <Label x={67} y={195} size={17} weight={600}>browser</Label>
+      <SketchRect
+        seedKey="p12/channel/lesson12"
+        x={260}
+        y={162}
+        w={174}
+        h={132}
+        rounded
+        stroke={litChannel ? accent : server}
+        strokeWidth={litChannel ? 2.4 : 1.8}
+        fill={litChannel ? accent : undefined}
+      />
+      <Label x={272} y={182} size={17} anchor="start" weight={600}>/lesson12</Label>
+      <SketchRect seedKey="p12/tag/hello" x={272} y={196} w={72} h={28} rounded stroke={server} strokeWidth={1.6} />
+      <Label x={308} y={210}>hello</Label>
+      <SketchRect seedKey="p12/tag/ping" x={352} y={196} w={72} h={28} rounded stroke={server} strokeWidth={1.6} />
+      <Label x={388} y={210}>ping</Label>
+      {socketInChannel ? (
+        <g>
+          <Label x={398} y={266} anchor="end">socket</Label>
+          <SketchEllipse seedKey="p12/socket/channel" cx={412} cy={266} w={26} h={26} stroke={accent} strokeWidth={2} fill={accent} />
+        </g>
+      ) : null}
 
-      {missing ? (
-        <>
-          <SketchArrow seedKey="p12/map/ioMissing" x1={126} y1={205} x2={262} y2={276} stroke={danger} strokeWidth={2.6} />
-          <Label x={180} y={214} size={16} fill={danger} weight={600}>io(url)</Label>
-        </>
-      ) : (
-        <>
-          <SketchArrow seedKey="p12/map/io" x1={126} y1={195} x2={262} y2={190} stroke={accent} strokeWidth={connectLit ? 3 : 2} />
-          <Label x={193} y={166} size={16} fill={accent} weight={connectLit ? 600 : undefined}>io(address)</Label>
-        </>
-      )}
+      {exchange ? (
+        <g>
+          <SketchArrow seedKey="p12/wire/in" x1={102} y1={226} x2={244} y2={226} stroke={accent} strokeWidth={2.6} />
+          <Label x={174} y={208} fill={accent}>ping</Label>
+          <SketchArrow seedKey="p12/wire/out" x1={244} y1={252} x2={102} y2={252} stroke={INK} strokeWidth={2} />
+          <Label x={174} y={270} fill={INK}>pong</Label>
+        </g>
+      ) : null}
+
+      {wrong === 'nonamespace' ? (
+        <g>
+          <SketchArrow seedKey="p12/wire/lost" x1={102} y1={226} x2={244} y2={226} stroke={danger} strokeWidth={2.6} />
+          <Label x={174} y={208} fill={danger}>ping</Label>
+        </g>
+      ) : null}
+
+      {wrong === 'badnamespace' ? (
+        <g>
+          <SketchArrow seedKey="p12/wire/stop" x1={102} y1={226} x2={226} y2={226} stroke={danger} strokeWidth={2.6} />
+          <SketchLine seedKey="p12/x/1" x1={232} y1={218} x2={248} y2={234} stroke={danger} strokeWidth={2.6} />
+          <SketchLine seedKey="p12/x/2" x1={248} y1={218} x2={232} y2={234} stroke={danger} strokeWidth={2.6} />
+          <Label x={174} y={204} fill={danger}>ต่อไม่ติด</Label>
+        </g>
+      ) : null}
+
+      {step === 'numbered' ? (
+        <g>
+          <Dot seed="line" x={30} y={31} n={1} />
+          <Dot seed="line" x={170} y={31} n={2} />
+          <Dot seed="line" x={276} y={258} n={3} />
+        </g>
+      ) : null}
     </svg>
   );
 }

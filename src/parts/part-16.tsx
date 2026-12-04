@@ -1,5 +1,5 @@
-import { A, Anatomy, C, Cover, Deck, Error, Example, Explain, Objectives, Output, Sources, Steps, Summary, Topic } from '../components';
-import { GuestList } from '../visuals/part-16';
+import { A, Anatomy, C, Cover, Deck, Error, Example, Explain, Flow, Sources, Summary } from '../components';
+import { SocketList } from '../visuals/part-16';
 import { listings, meta, outputs } from './part-16.data';
 
 const T1 = 'handleDisconnect: server รู้ว่าใครออก';
@@ -11,143 +11,152 @@ export default function Part16() {
         id="16-001"
         section="Opening"
         title={<>server รู้ว่าใครออก</>}
-        body={<>บท 15 เก็บรหัสของสายที่เข้ามา บทนี้คือตอนที่สายนั้นหลุดออกไป</>}
+        body={<>จบบทนี้: เอาสายที่หลุดออกจากรายชื่อของ server และบอกจำนวนสายที่ยังต่ออยู่ได้ถูกต้อง</>}
       />
 
-      <Objectives
+      <Explain
         id="16-002"
         section="Opening"
-        title={<>จบบทนี้คุณจะ…</>}
-        items={[
-          <>บอกได้ว่า Nest เรียก <C>handleDisconnect</C> ตอนไหน</>,
-          <>ประกาศ <C>OnGatewayDisconnect</C> ให้ gateway</>,
-          <>เอารหัสของสายที่ออกจาก <C>ids</C> ได้</>,
-        ]}
+        title={<>บท 15 จบที่รายชื่อสองสาย</>}
+        body={<>สองแท็บต่ออยู่ gateway เก็บ <C>client.id</C> ทั้งสองไว้ และ <C>who</C> (ตัวนับ) ตอบ 2 บทนี้เริ่มจากภาพนี้</>}
+        visual={<SocketList step="known" />}
       />
 
-      <Topic
+      <Explain
         id="16-003"
         section={T1}
-        title={<>{T1}</>}
-        body={<>แท็บปิดแล้ว สายหลุด แล้ว server จะรู้ได้อย่างไร</>}
-        visual={<GuestList />}
+        phase="know"
+        title={<>ปิดแท็บ สายก็จบ</>}
+        body={<>ปิดแท็บหรือเน็ตหลุด สายก็ขาดเหมือนวางสายโทรศัพท์ ไม่มีข้อความบอกลา Nest จึงเรียก <C>handleDisconnect</C> พร้อม socket ของสายนั้น</>}
+        visual={<SocketList step="leave" />}
       />
 
       <Explain
         id="16-004"
         section={T1}
         phase="know"
-        title={<>ปิดแท็บ = สายหลุดทันที</>}
-        body={<>แท็บที่ปิดไปไม่ได้บอกลา server · สายหลุดเงียบ ๆ และไม่มีอะไรเกิดขึ้น</>}
-        visual={<GuestList mode="leave" />}
+        title={<>รายชื่อไม่ลบเอง</>}
+        body={<>ถ้า <C>handleDisconnect</C> ไม่ทำอะไร รหัสของสายที่ออกจะค้าง <C>who</C> จึงยังได้ 2 ทั้งที่เหลือสายเดียว</>}
+        visual={<SocketList step="stale" />}
       />
 
       <Explain
         id="16-005"
         section={T1}
-        phase="know"
-        title={<>รหัสของสายนั้นยังค้างอยู่</>}
-        body={<>รายชื่อที่เก็บไว้ไม่เปลี่ยนเอง · Nest มีที่ให้แก้ตอนนั้น คือเมธอด <C>handleDisconnect</C></>}
-        visual={<GuestList mode="stale" />}
+        phase="parts"
+        title={<>ต่อไป: 3 ส่วนของ handleDisconnect</>}
+        body={<>3 สไลด์ต่อไปดูทีละส่วน: ชื่อเมธอด, สายที่เพิ่งออก และ interface ที่ประกาศ</>}
+        visual={<SocketList step="numbered" />}
       />
 
       <Anatomy
         id="16-006"
         section={T1}
         phase="parts"
-        title={<>handleDisconnect: รับสายที่เพิ่งออก</>}
+        title={<>ส่วนที่ 1 handleDisconnect: ชื่อที่ Nest เรียก</>}
         pieces={[
           { text: 'handleDisconnect', n: 1 },
           { text: '(' },
           { text: 'client', n: 2 },
-          { text: ': ' },
-          { text: 'Socket', n: 3 },
-          { text: ')' },
+          { text: ': Socket' },
+          { text: '): void' },
         ]}
         items={[
           <>ชื่อเมธอดที่ Nest เรียกเองตอนสายหลุด</>,
-          <>สายที่เพิ่งออก — <C>.id</C> คือรหัสตัวเดียวกับตอนต่อ</>,
-          <>ชนิดเดียวกับของ <C>handleConnection</C></>,
+          <>socket ของสายที่เพิ่งออก</>,
         ]}
+        notice={<>Nest ดูชื่อเมธอด ไม่ได้ดู interface</>}
       />
 
-      <Anatomy
+      <Explain
         id="16-007"
         section={T1}
         phase="parts"
-        title={<>implements: บอกว่ามีเมธอดนั้น</>}
-        body={<>คลาสเดียวใส่ได้หลายตัว คั่นด้วยจุลภาค</>}
+        title={<>ส่วนที่ 2 client: สายที่เพิ่งออก</>}
+        body={<><C>client</C> คือ socket เดียวกับตอนต่อ จึงมี id เดิมที่เก็บไว้ ใช้ id นี้บอกว่าสายไหนออก</>}
+        visual={<SocketList step="id" highlight="id" />}
+      />
+
+      <Anatomy
+        id="16-008"
+        section={T1}
+        phase="parts"
+        title={<>ส่วนที่ 3 OnGatewayDisconnect: คู่กับ handleDisconnect</>}
+        body={<>คลาสเดียวประกาศได้ทั้งสอง</>}
         pieces={[
-          { text: 'class Gateway ' },
-          { text: 'implements', n: 1 },
-          { text: ' ' },
+          { text: 'implements ' },
+          { text: 'OnGatewayConnection', n: 1 },
+          { text: ', ' },
           { text: 'OnGatewayDisconnect', n: 2 },
         ]}
         items={[
-          <>ประกาศว่าคลาสนี้มีเมธอดของ gateway</>,
-          <>interface ของตอนสายหลุด — คู่กับ <C>OnGatewayConnection</C></>,
+          <>interface ของตอนต่อ (บท 15)</>,
+          <>interface ของตอนออก — TypeScript ตรวจเมธอด</>,
         ]}
-      />
-
-      <Example
-        id="16-008"
-        section={T1}
-        phase="example"
-        title={<>ตัวอย่างที่ให้มา: พิมพ์ id ของสายที่ออก</>}
-        body={<>gateway ตัวอย่างในไฟล์เดียวกัน · ตอน check ปิดสาย มันพิมพ์ id ของสายนั้นออกมา</>}
-        snippet="example"
-        lines={[[20, 22]]}
-        highlight={[[21, 21]]}
       />
 
       <Example
         id="16-009"
         section={T1}
         phase="example"
-        title={<>who: นับจากขนาดของ ids</>}
-        body={<>สองสายต่ออยู่ <C>who</C> ตอบ 2 · มีคนออกแล้วตัวเลขนี้ต้องลดลง</>}
-        snippet="who"
-        lines={[[28, 29]]}
-        highlight={[[29, 29]]}
+        title={<>ตัวอย่างที่ให้มา: พิมพ์ id ของสายที่ออก</>}
+        body={<>gateway ตัวอย่างใน <C>server.ts</C> พอสายหลุดพิมพ์ <C>client.id</C> ออกมา เทสต์มีสองสาย จึงได้สองบรรทัด</>}
+        snippet="example"
+        lines={[[19, 22]]}
+        highlight={[[21, 21]]}
       />
 
-      <Error
+      <Explain
         id="16-010"
         section={T1}
         phase="watchout"
-        title={<>ลืมเอาออก รายชื่อก็โตขึ้น</>}
-        symptom={<>ข้อ 1 ไม่ผ่าน · <C>who</C> ยังได้ 2</>}
-        cause={<>รหัสของคนที่ออกไปยังค้างอยู่ และเพิ่มขึ้นทุกครั้งที่มีคนออก</>}
-        fix={<>ใน <C>handleDisconnect</C> เอา id ของสายที่ออกจาก <C>ids</C></>}
-        visual={<GuestList mode="grow" />}
+        title={<>ต่อไป: 2 ข้อผิดพลาดตอนสายหลุด</>}
+        body={<>สองสไลด์ต่อไปอ่านตามลำดับ อาการ → สาเหตุ → วิธีแก้</>}
+        visual={<Flow steps={['อาการ', 'สาเหตุ', 'วิธีแก้']} />}
       />
 
-      <Steps
+      <Error
         id="16-011"
-        section="Closing"
-        title={<>ลงมือทำบท 16</>}
-        items={[
-          <>เปิด <C>lessons/16-handle-disconnect/server.ts</C></>,
-          <><C>ids</C> กับ <C>who</C> ให้มาแล้ว</>,
-          <>ใต้ 👉 ลบ <C>todo(1)</C> แล้วทำข้อ 1</>,
-          <>รัน <C>pnpm chapter 16</C></>,
-        ]}
+        section={T1}
+        phase="watchout"
+        title={<>ลบทั้งรายชื่อ</>}
+        symptom={<>who เหลือ 0 ทั้งที่แท็บ A ยังต่อ</>}
+        cause={<>ต่างจากโทรศัพท์แค่จำนวนสาย: เบราว์เซอร์เดียวมีหลายสาย ลบทั้งชุดจึงผิด</>}
+        fix={<>เอาออกเฉพาะ id ของสายที่หลุด</>}
+        visual={<SocketList step="leave" wrong="all" />}
       />
 
-      <Output id="16-012" section="Closing" title={<>ก่อนทำ: ข้อ 1 ยังไม่ทำ</>} body={<>ผลรันจริงบน branch main</>} snippet="runMain" />
+      <Error
+        id="16-012"
+        section={T1}
+        phase="watchout"
+        title={<>รอข้อความบอกลา</>}
+        symptom={<>ปิดแท็บแล้ว who ยังได้ 2</>}
+        cause={<>แท็บที่ปิดไม่ส่งข้อความมา การหลุดจึงไม่ใช่ข้อความที่รอรับ</>}
+        fix={<>ทำใน handleDisconnect ตอนสายจบ</>}
+        visual={<SocketList step="leave" wrong="bye" />}
+      />
 
-      <Output id="16-013" section="Closing" title={<>ทำเสร็จ: ผ่านทุกข้อ</>} body={<>ผลรันจริงบน branch solutions</>} snippet="runSolutions" />
+      <Summary
+        id="16-013"
+        section="Closing"
+        title={<>ทำได้แล้ว</>}
+        items={[
+          <><C>handleDisconnect</C> ถูกเรียกเมื่อสายหลุด และได้ <C>client.id</C> ของสายนั้น</>,
+          <>รายชื่อต้องเอาสายที่ออกออก ไม่งั้น <C>who</C> นับเกิน</>,
+        ]}
+        visual={<SocketList step="fixed" />}
+      />
 
       <Summary
         id="16-014"
         section="Closing"
-        title={<>สรุป และบทถัดไป</>}
+        title={<>บทถัดไป</>}
         items={[
-          <>Nest เรียก <C>handleDisconnect</C> ทุกครั้งที่สายหลุด</>,
-          <><C>OnGatewayDisconnect</C> + <C>client.id</C> ของสายที่เพิ่งออก</>,
-          <>บท 17: client รู้ได้อย่างไรว่าสายหลุดเพราะอะไร</>,
+          <>บท 17: client เห็นว่าสายหลุดเพราะอะไร</>,
+          <>แบบฝึก: <C>lessons/16-handle-disconnect</C></>,
         ]}
-        visual={<GuestList />}
+        visual={<SocketList step="fixed" highlight="client" />}
       />
 
       <Sources
@@ -155,9 +164,8 @@ export default function Part16() {
         section="Closing"
         title={<>แหล่งอ้างอิง</>}
         items={[
-          <A href="https://docs.nestjs.com/websockets/gateways">NestJS: Gateways — handleConnection / handleDisconnect</A>,
-          <A href="https://socket.io/docs/v4/server-socket-instance/">Socket.IO: The Socket instance (socket.id)</A>,
-          <A href="https://socket.io/docs/v4/server-api/#event-disconnect">Socket.IO: server-side disconnect event</A>,
+          <A href="https://docs.nestjs.com/websockets/gateways">NestJS Documentation: Gateways — Lifecycle hooks</A>,
+          <A href="https://socket.io/docs/v4/server-socket-instance/">Socket.IO Documentation: The Socket instance (server-side)</A>,
         ]}
       />
     </Deck>

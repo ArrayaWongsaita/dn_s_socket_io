@@ -7,7 +7,7 @@ import { neededHeight } from '../hooks';
 import type { PartEntry } from '../parts';
 import { consoleErrors } from './console';
 import { budgets, idOrder } from './budgets';
-import { type Finding, findings, type Frame, type Measurement, type SlideInfo } from './findings';
+import { type Finding, findings, type Frame, MIN_LABEL_PX, type Measurement, type SlideInfo } from './findings';
 import { countOverlaps } from './overlap';
 
 const FRAMES: { frame: Frame; width: number; height: number }[] = [
@@ -43,6 +43,20 @@ function readOverflow(box: HTMLElement): BoxOverflow {
     }),
     fits: Number(box.dataset.fits ?? '0'),
   };
+}
+
+/** The labels of a slide's drawings drawn under MIN_LABEL_PX: the font size times the scale the svg is drawn at. Hidden labels do not count. */
+function smallLabels(stage: HTMLElement): { px: number; text: string }[] {
+  return [...stage.querySelectorAll<SVGTextElement>('svg text')]
+    .filter((label) => label.getBoundingClientRect().width > 0 && (label.textContent ?? '').trim() !== '')
+    .map((label) => {
+      const ctm = typeof label.getScreenCTM === 'function' ? label.getScreenCTM() : null;
+      const scale = ctm ? Math.hypot(ctm.a, ctm.b) : 1;
+      const px = (Number.parseFloat(getComputedStyle(label).fontSize) || 16) * scale;
+      return { px: Math.round(px * 10) / 10, text: (label.textContent ?? '').trim() };
+    })
+    .filter((label) => label.px < MIN_LABEL_PX)
+    .sort((a, b) => a.px - b.px);
 }
 
 /** The drawings of a slide that run past its bottom or right edge, where a slide that does not scroll cuts them off. */
@@ -96,6 +110,8 @@ function measure(root: HTMLElement): Measurement[] {
           .map((el) => ({ where: el.classList.contains('rs-panel') ? 'a Compare panel' : 'the takeaway', scrollW: el.scrollWidth, clientW: el.clientWidth })),
         clippedDrawings: slide ? cutDrawings(slide) : [],
         splitPieces: splitPieces(stage),
+        smallLabels: smallLabels(stage),
+        hiddenOutput: stage.querySelector('[data-hidden-output]') !== null,
       });
     }
   }
@@ -104,12 +120,13 @@ function measure(root: HTMLElement): Measurement[] {
 
 /**
  * The prose a reader has to take in: the title and the text beside the picture. Left out: code and its output, the
- * code line of an Anatomy strip, and the template's own field labels (an Error slide's "symptom", "cause", "fix").
+ * code line of an Anatomy strip, the template's own field labels (an Error slide's "symptom", "cause", "fix"), and the
+ * links of a Sources slide, a list to follow later that may name each source in full.
  */
 function proseChars(slide: HTMLElement): number {
   const parts = [...slide.querySelectorAll<HTMLElement>('.rs-title, .rs-prose')].map((el) => {
     const copy = el.cloneNode(true) as HTMLElement;
-    for (const skip of copy.querySelectorAll('pre, .rs-codeblock, .rs-output, .rs-block, .rs-anatomy-strip, .rs-label')) skip.remove();
+    for (const skip of copy.querySelectorAll('pre, .rs-codeblock, .rs-output, .rs-block, .rs-anatomy-strip, .rs-label, .rs-source-list')) skip.remove();
     return copy.textContent ?? '';
   });
   return parts.join(' ').replace(/\s+/g, ' ').trim().length;
@@ -173,7 +190,7 @@ export function CheckPage({ entry }: { entry: PartEntry }) {
       <h1>
         Check · Part {part} · {entry.meta.title}
       </h1>
-      <table className="rs-check-table">
+      <table className="rs-check-table" data-findings>
         <caption>findings</caption>
         <thead>
           <tr>

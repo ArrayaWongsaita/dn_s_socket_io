@@ -7,7 +7,7 @@ export const meta: PartMeta = {
   "slug": "io-connect",
   "title": "io(): ต่อเข้า namespace",
   "language": "th",
-  "slideCount": 14
+  "slideCount": 16
 };
 
 // Code the slides show, with its real output: name -> listing, name -> output.

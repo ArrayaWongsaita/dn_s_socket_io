@@ -7,7 +7,7 @@ export const meta: PartMeta = {
   "slug": "ws-open",
   "title": "WebSocket: ต่อและรอให้สายเปิด",
   "language": "th",
-  "slideCount": 14
+  "slideCount": 15
 };
 
 // Code the slides show, with its real output: name -> listing, name -> output.

@@ -1,5 +1,3 @@
 {
-  "example": {"branch": "main", "path": "lessons/27-ack-return/server.ts", "lang": "ts", "output": "runs/27-main.txt", "outputLines": "has:math:double ได้:"},
-  "runMain": {"branch": "main", "path": "lessons/27-ack-return/check.test.ts", "lang": "ts", "output": "runs/27-main.txt", "outputLines": "has:✓,has:↓,has:Tests "},
-  "runSolutions": {"branch": "solutions", "path": "lessons/27-ack-return/check.test.ts", "lang": "ts", "output": "runs/27-solutions.txt", "outputLines": "has:✓,has:Tests "}
+  "example": {"branch": "main", "path": "lessons/27-ack-return/server.ts", "lang": "ts", "output": "runs/27-main.txt", "outputLines": "has:math:double ได้:"}
 }

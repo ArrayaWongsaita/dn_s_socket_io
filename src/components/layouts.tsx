@@ -1,16 +1,22 @@
 // One component per deck layout. Props are named after the deck's fields: required fields are required props.
 // The component API is additive within a major template version: props may be added, never renamed or removed.
-import { type ReactNode, useContext } from 'react';
+import { type ReactNode, useContext, useRef } from 'react';
 import { formatRoute } from '../router';
 import { slideNumber, t } from '../strings';
-import { BlockList, CodeBlock, OutputBlock } from './code';
+import { BlockList, CodeBlock, hidesOutput, OutputBlock } from './code';
 import { DeckModeContext, useDeck } from './Deck';
+import { SketchFrame, SketchOutline } from './sketch';
 import { SlideFrame } from './SlideFrame';
 import { roleColour } from '../theme/roles';
 import { topicPosition, topicTitle } from './topics';
 import type { AssemblyLabel, Base, Block, Piece, Range, Rich, Visual, VisualProp } from './types';
 import { chapterTitle, unitPosition, unitTitle } from './units';
 import { VisualSlot } from './Visual';
+
+/** The hand-drawn edge of a notice: the warning colour of the drawings, on the notice's pale yellow. */
+const NOTICE_EDGE = roleColour('warning');
+/** The hand-drawn edge of a Compare panel: the neutral grey of the drawings, so the two sides frame their text without weighing on it. */
+const PANEL_EDGE = roleColour('neutral');
 
 export function Field({ name, children, className }: { name: string; children: ReactNode; className?: string }) {
   return (
@@ -20,10 +26,20 @@ export function Field({ name, children, className }: { name: string; children: R
   );
 }
 
-function Items({ items, ordered, className }: { items: Rich[]; ordered?: boolean; className?: string }) {
+/** A notice (unverified code, a caveat), framed by hand like a box of a drawing. */
+function Notice({ children }: { children: ReactNode }) {
+  return (
+    <div className="rs-field rs-field-notice rs-notice" data-field="notice">
+      <SketchFrame seedKey="notice" stroke={NOTICE_EDGE} />
+      {children}
+    </div>
+  );
+}
+
+function Items({ items, ordered, className, start }: { items: Rich[]; ordered?: boolean; className?: string; start?: number }) {
   const List = ordered ? 'ol' : 'ul';
   return (
-    <List className={`rs-items${className ? ` ${className}` : ''}`} data-field="items">
+    <List className={`rs-items${className ? ` ${className}` : ''}`} data-field="items" {...(ordered && start !== undefined ? { start } : {})}>
       {items.map((item, index) => (
         <li key={index} data-item="">
           {item}
@@ -73,10 +89,11 @@ export function Explain(props: Base & { title: Rich; body: Rich; visual?: Visual
   );
 }
 
-export function Steps(props: Base & { title: Rich; items: Rich[]; visual?: VisualProp }) {
+/** `start` numbers a how-to that went over two slides: the second begins at the number after the first's last step. */
+export function Steps(props: Base & { title: Rich; items: Rich[]; visual?: VisualProp; start?: number }) {
   return (
     <SlideFrame slide={props} title={props.title} visual={slot(props.visual)}>
-      <Items items={props.items} ordered className="rs-steps" />
+      <Items items={props.items} ordered className="rs-steps" start={props.start} />
     </SlideFrame>
   );
 }
@@ -87,10 +104,12 @@ export function Compare(props: Base & { title: Rich; left: Rich; right: Rich; ta
     <SlideFrame slide={props} title={props.title} wide={props.visual === undefined} visual={slot(props.visual)}>
       <div className="rs-compare">
         <div className="rs-panel">
+          <SketchFrame seedKey="panel:left" stroke={PANEL_EDGE} strokeWidth={1.4} />
           <Field name="left">{props.left}</Field>
           {props.leftBlocks?.length ? <BlockList blocks={props.leftBlocks} language={meta.language} /> : null}
         </div>
         <div className="rs-panel">
+          <SketchFrame seedKey="panel:right" stroke={PANEL_EDGE} strokeWidth={1.4} />
           <Field name="right">{props.right}</Field>
           {props.rightBlocks?.length ? <BlockList blocks={props.rightBlocks} language={meta.language} /> : null}
         </div>
@@ -109,9 +128,9 @@ export function Code(props: Base & { title: Rich; body: Rich; notice?: Rich; sni
     <SlideFrame slide={props} title={props.title} wide>
       <Field name="body">{props.body}</Field>
       {props.notice !== undefined ? (
-        <Field name="notice" className="rs-notice">
+        <Notice>
           {props.notice}
-        </Field>
+        </Notice>
       ) : null}
       {listing ? <CodeBlock listing={listing} lines={props.lines ?? [[1, listing.code.split('\n').length]]} highlight={props.highlight ?? []} language={meta.language} /> : null}
     </SlideFrame>
@@ -127,13 +146,26 @@ export function Example(props: Base & { title: Rich; body: Rich; notice?: Rich; 
     <SlideFrame slide={props} title={props.title} wide className="rs-example">
       <Field name="body">{props.body}</Field>
       {props.notice !== undefined ? (
-        <Field name="notice" className="rs-notice">
+        <Notice>
           {props.notice}
-        </Field>
+        </Notice>
       ) : null}
       {listing ? <CodeBlock listing={listing} lines={props.lines ?? [[1, listing.code.split('\n').length]]} highlight={props.highlight ?? []} language={meta.language} /> : null}
-      {block ? <OutputBlock block={block} language={meta.language} /> : null}
+      {block ? <OutputBlock block={block} language={meta.language} hiddenCode={listing !== undefined && props.lines !== undefined && hidesOutput(listing.code, listing.lang, props.lines)} /> : null}
     </SlideFrame>
+  );
+}
+
+/** A numbered piece of an Anatomy strip, outlined by hand in its number's colour like a box of a drawing. */
+function NumberedPiece({ index, n, text }: { index: number; n: number; text: string }) {
+  const piece = useRef<HTMLSpanElement>(null);
+  return (
+    <>
+      <span ref={piece} className="rs-piece" data-piece-n={n} style={{ ['--rs-piece' as string]: pieceColour(n) }}>
+        {text}
+      </span>
+      <SketchOutline target={piece} seedKey={`piece:${index}:${text}`} stroke={pieceColour(n)} strokeWidth={2} />
+    </>
   );
 }
 
@@ -143,16 +175,14 @@ export function Anatomy(props: Base & { title: Rich; items: Rich[]; body?: Rich;
     <SlideFrame slide={props} title={props.title} wide className="rs-anatomy">
       {props.body !== undefined ? <Field name="body">{props.body}</Field> : null}
       {props.notice !== undefined ? (
-        <Field name="notice" className="rs-notice">
+        <Notice>
           {props.notice}
-        </Field>
+        </Notice>
       ) : null}
       <div className="rs-anatomy-strip" translate="no">
         {props.pieces.map((piece, index) =>
           piece.n !== undefined ? (
-            <span key={index} className="rs-piece" data-piece-n={piece.n} style={{ ['--rs-piece' as string]: pieceColour(piece.n) }}>
-              {piece.text}
-            </span>
+            <NumberedPiece key={index} index={index} n={piece.n} text={piece.text} />
           ) : (
             <span key={index} className="rs-piece rs-piece-plain">
               {piece.text}
@@ -178,9 +208,9 @@ export function Output(props: Base & { title: Rich; body: Rich; notice?: Rich; s
     <SlideFrame slide={props} title={props.title} wide>
       <Field name="body">{props.body}</Field>
       {props.notice !== undefined ? (
-        <Field name="notice" className="rs-notice">
+        <Notice>
           {props.notice}
-        </Field>
+        </Notice>
       ) : null}
       {block ? <OutputBlock block={block} language={meta.language} /> : null}
     </SlideFrame>
@@ -403,9 +433,9 @@ export function Assemble(props: Base & {
     <SlideFrame slide={props} title={props.title} wide={Boolean(code)} visual={visual} className="rs-assemble">
       <Field name="body">{props.body}</Field>
       {props.notice !== undefined ? (
-        <Field name="notice" className="rs-notice">
+        <Notice>
           {props.notice}
-        </Field>
+        </Notice>
       ) : null}
       {legend}
       {code ? (

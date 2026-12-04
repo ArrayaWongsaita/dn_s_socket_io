@@ -1,5 +1,3 @@
 {
-  "example": {"branch": "main", "path": "lessons/07-ws-broadcast/server.ts", "lang": "ts", "output": "runs/07-main.txt", "outputLines": "has:นับสายที่เปิดอยู่ ได้:"},
-  "runMain": {"branch": "main", "path": "lessons/07-ws-broadcast/check.test.ts", "lang": "ts", "output": "runs/07-main.txt", "outputLines": "has:✓,has:↓,has:Tests "},
-  "runSolutions": {"branch": "solutions", "path": "lessons/07-ws-broadcast/check.test.ts", "lang": "ts", "output": "runs/07-solutions.txt", "outputLines": "has:✓,has:Tests "}
+  "example": {"branch": "main", "path": "lessons/07-ws-broadcast/server.ts", "lang": "ts", "output": "runs/07-main.txt", "outputLines": "has:นับสายที่เปิดอยู่ ได้:"}
 }

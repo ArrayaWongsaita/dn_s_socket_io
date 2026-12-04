@@ -9,6 +9,6 @@ export const playgroundListings: Record<string, Listing> = {
 
 export const playgroundOutputs: Record<string, Block> = {
   "example": { lang: 'text', info: 'text', text: "sendChat ส่งไปเป็น: {\"type\":\"chat\",\"text\":\"สวัสดี\"}" },
-  "runMain": { lang: 'text', info: 'text', text: " ✓ lessons/06-ws-json/check.test.ts (2 tests | 1 skipped) 65ms\n   ✓ ตัวอย่าง: sendChat ส่ง JSON ไป server อ่านเป็น object ได้ 63ms\n   ↓ ข้อ 1: connect เก็บข้อความที่ได้จาก server เป็น object ลง messages (ยังไม่ทำ)\n      Tests  1 passed | 1 skipped (2)" },
-  "runSolutions": { lang: 'text', info: 'text', text: " ✓ lessons/06-ws-json/check.test.ts (2 tests) 219ms\n   ✓ ตัวอย่าง: sendChat ส่ง JSON ไป server อ่านเป็น object ได้ 63ms\n   ✓ ข้อ 1: connect เก็บข้อความที่ได้จาก server เป็น object ลง messages 154ms\n      Tests  2 passed (2)" },
+  "runMain": { lang: 'text', info: 'text', text: " ✓ lessons/06-ws-json/check.test.ts (2 tests | 1 skipped) 66ms\n   ✓ ตัวอย่าง: sendChat ส่ง JSON ไป server อ่านเป็น object ได้ 64ms\n   ↓ ข้อ 1: connect เก็บข้อความที่ได้จาก server เป็น object ลง messages (ยังไม่ทำ)\n      Tests  1 passed | 1 skipped (2)" },
+  "runSolutions": { lang: 'text', info: 'text', text: " ✓ lessons/06-ws-json/check.test.ts (2 tests) 220ms\n   ✓ ตัวอย่าง: sendChat ส่ง JSON ไป server อ่านเป็น object ได้ 62ms\n   ✓ ข้อ 1: connect เก็บข้อความที่ได้จาก server เป็น object ลง messages 156ms\n      Tests  2 passed (2)" },
 };

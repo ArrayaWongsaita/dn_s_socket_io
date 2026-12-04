@@ -1,6 +1,3 @@
 {
-  "example": {"branch": "main", "path": "lessons/08-ws-reconnect/client.ts", "lang": "ts", "output": "runs/08-main.txt", "outputLines": "has:ปิดสายเอง ได้:"},
-  "statusMain": {"branch": "main", "path": "lessons/08-ws-reconnect/check.test.ts", "lang": "ts", "output": "runs/08-main.txt", "outputLines": "has:หลังสายหลุด status คือ:"},
-  "runMain": {"branch": "main", "path": "lessons/08-ws-reconnect/check.test.ts", "lang": "ts", "output": "runs/08-main.txt", "outputLines": "has:✓,has:↓,has:Tests "},
-  "runSolutions": {"branch": "solutions", "path": "lessons/08-ws-reconnect/check.test.ts", "lang": "ts", "output": "runs/08-solutions.txt", "outputLines": "has:✓,has:Tests "}
+  "example": {"branch": "main", "path": "lessons/08-ws-reconnect/client.ts", "lang": "ts", "output": "runs/08-main.txt", "outputLines": "has:ปิดสายเอง ได้:"}
 }

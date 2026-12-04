@@ -10,7 +10,9 @@ import typescript from 'highlight.js/lib/languages/typescript';
 import xml from 'highlight.js/lib/languages/xml';
 import yaml from 'highlight.js/lib/languages/yaml';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { roleColour } from '../theme/roles';
 import { boxOverflow, type BoxGeometry, type RowGeometry } from './overflow';
+import { SketchOutline } from './sketch';
 import { type StringKey, t } from '../strings';
 import type { Block, Listing, Range } from './types';
 
@@ -81,6 +83,31 @@ export function excerptText(code: string, lines: Range[]): string {
     .join('\n') + '\n';
 }
 
+/** A line that writes to the output, by the listing's language: what makes the lines of an output box. */
+const OUTPUT_CALL: Record<string, RegExp> = {
+  python: /\bprint\s*\(/,
+  javascript: /\bconsole\.(log|info|table|dir|warn|error)\s*\(|\bprocess\.stdout\.write\s*\(/,
+  typescript: /\bconsole\.(log|info|table|dir|warn|error)\s*\(|\bprocess\.stdout\.write\s*\(/,
+  bash: /^\s*(echo|printf)\b/,
+};
+
+/**
+ * Whether an excerpt leaves out every line that writes the output while the listing has some: the output shown under it then comes from
+ * code the learner cannot see. A shown call of a function the listing defines may print inside it, so such a call is trusted.
+ */
+export function hidesOutput(code: string, lang: string, lines: Range[]): boolean {
+  const call = OUTPUT_CALL[highlightLang(lang) ?? ''];
+  if (!call) return false;
+  const source = code.split('\n');
+  const shown = (n: number) => inRanges(n, lines);
+  const writers = source.map((text, i) => ({ n: i + 1, text })).filter(({ text }) => call.test(text));
+  if (writers.length === 0 || writers.some(({ n }) => shown(n))) return false;
+  const defined = [...code.matchAll(/(?:\bdef|\bfunction)\s+([A-Za-z_$][\w$]*)|\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?(?:\([^)]*\)|[A-Za-z_$][\w$]*)\s*=>/g)]
+    .map((match) => match[1] ?? match[2]);
+  const callsOwn = (text: string) => defined.some((name) => new RegExp(`(?<![\\w$.])${name.replace(/\$/g, '\\$')}\\s*\\(`).test(text) && !new RegExp(`\\b(def|function)\\s+${name}\\b`).test(text));
+  return !source.some((text, i) => shown(i + 1) && callsOwn(text));
+}
+
 const withNewline = (text: string) => (text.endsWith('\n') ? text : `${text}\n`);
 
 export async function copyText(text: string): Promise<'ok' | 'unavailable'> {
@@ -93,7 +120,12 @@ export async function copyText(text: string): Promise<'ok' | 'unavailable'> {
   }
 }
 
+/** The colours of the hand-drawn outlines: a program in the ink of the drawings, its run in the blue of its tint. */
+const CODE_EDGE = '#2b2b2b';
+const RUN_EDGE = roleColour('primary');
+
 function CopyButton({ text, label, language }: { text: string; label: StringKey; language: string }) {
+  const button = useRef<HTMLButtonElement>(null);
   const [state, setState] = useState<'idle' | 'ok' | 'unavailable'>('idle');
   useEffect(() => {
     if (state === 'idle') return;
@@ -102,9 +134,12 @@ function CopyButton({ text, label, language }: { text: string; label: StringKey;
   }, [state]);
   const shown = state === 'ok' ? t(language, 'copied') : state === 'unavailable' ? t(language, 'copyFailed') : t(language, label);
   return (
-    <button type="button" className="rs-copy" aria-label={t(language, label)} onClick={() => copyText(text).then(setState)}>
-      <span aria-live="polite">{shown}</span>
-    </button>
+    <>
+      <button ref={button} type="button" className="rs-copy" aria-label={t(language, label)} onClick={() => copyText(text).then(setState)}>
+        <span aria-live="polite">{shown}</span>
+      </button>
+      <SketchOutline target={button} seedKey="copy" stroke={CODE_EDGE} strokeWidth={1.3} />
+    </>
   );
 }
 
@@ -209,16 +244,19 @@ export function CodeBlock({ listing, lines, highlight, language, groups = [] }: 
           )}
         </code>
       </pre>
+      <SketchOutline target={scroll} seedKey={`code:${listing.code}`} stroke={CODE_EDGE} />
     </figure>
   );
 }
 
-export function OutputBlock({ block, language }: { block: Block; language: string }) {
+/** `hiddenCode`: the code above it leaves out every line that writes this output (`hidesOutput`); the check page notes it. */
+export function OutputBlock({ block, language, hiddenCode = false }: { block: Block; language: string; hiddenCode?: boolean }) {
   const scroll = useScrolls<HTMLPreElement>();
   return (
-    <figure className="rs-output">
+    <figure className="rs-output" {...(hiddenCode ? { 'data-hidden-output': 'true' } : {})}>
       {block.info.split(/\s+/).includes('illustrative') ? <figcaption>{t(language, 'illustrative')}</figcaption> : null}
       <pre ref={scroll}>{block.text}</pre>
+      <SketchOutline target={scroll} seedKey={`run:${block.text}`} stroke={RUN_EDGE} />
     </figure>
   );
 }
@@ -234,6 +272,7 @@ function OneBlock({ block, language }: { block: Block; language: string }) {
       <pre ref={scroll} className="rs-code" data-lang={block.lang}>
         <code dangerouslySetInnerHTML={{ __html: html }} />
       </pre>
+      <SketchOutline target={scroll} seedKey={`code:${block.text}`} stroke={CODE_EDGE} />
     </figure>
   );
 }

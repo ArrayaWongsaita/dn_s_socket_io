@@ -7,7 +7,7 @@ export const meta: PartMeta = {
   "slug": "effect-strict-mode",
   "title": "useEffect, cleanup และ Strict Mode",
   "language": "th",
-  "slideCount": 14
+  "slideCount": 17
 };
 
 // Code the slides show, with its real output: name -> listing, name -> output.

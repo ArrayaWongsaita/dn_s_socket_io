@@ -1,5 +1,3 @@
 {
-  "example": {"branch": "main", "path": "lessons/03-ws-open/client.ts", "lang": "ts", "output": "runs/03-main.txt", "outputLines": "has:readyState หลังสร้าง:"},
-  "runMain": {"branch": "main", "path": "lessons/03-ws-open/check.test.ts", "lang": "ts", "output": "runs/03-main.txt", "outputLines": "has:✓,has:↓,has:Tests "},
-  "runSolutions": {"branch": "solutions", "path": "lessons/03-ws-open/check.test.ts", "lang": "ts", "output": "runs/03-solutions.txt", "outputLines": "has:✓,has:Tests "}
+  "example": {"branch": "main", "path": "lessons/03-ws-open/client.ts", "lang": "ts", "output": "runs/03-main.txt", "outputLines": "has:readyState หลังสร้าง:"}
 }

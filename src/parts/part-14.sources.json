@@ -1,5 +1,3 @@
 {
-  "example": {"branch": "main", "path": "lessons/14-transports/client.ts", "lang": "ts", "output": "runs/14-main.txt", "outputLines": "has:ต่อครั้งแรกด้วย:"},
-  "runMain": {"branch": "main", "path": "lessons/14-transports/check.test.ts", "lang": "ts", "output": "runs/14-main.txt", "outputLines": "has:✓,has:↓,has:Tests "},
-  "runSolutions": {"branch": "solutions", "path": "lessons/14-transports/check.test.ts", "lang": "ts", "output": "runs/14-solutions.txt", "outputLines": "has:✓,has:Tests "}
+  "example": {"branch": "main", "path": "lessons/14-transports/client.ts", "lang": "ts", "output": "runs/14-main.txt", "outputLines": "has:ต่อครั้งแรกด้วย:"}
 }

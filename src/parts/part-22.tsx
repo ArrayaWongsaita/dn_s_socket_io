@@ -1,5 +1,5 @@
-import { A, Anatomy, C, Cover, Deck, Error, Example, Explain, Objectives, Output, Sources, Steps, Summary, Topic } from '../components';
-import { DoubleEars, EffectTimeline } from '../visuals/part-22';
+import { A, Anatomy, C, Cover, Deck, Error, Example, Explain, Flow, Sources, Summary } from '../components';
+import { PageSocket } from '../visuals/part-22';
 import { listings, meta, outputs } from './part-22.data';
 
 const T1 = 'useEffect กับ cleanup';
@@ -11,130 +11,176 @@ export default function Part22() {
         id="22-001"
         section="Opening"
         title={<>useEffect, cleanup และ Strict Mode</>}
-        body={<>ปิดฝั่ง client: งานที่เริ่มตอนเปิดหน้า ต้องมีคนเก็บกวาดตอนออกจากหน้า</>}
+        body={<>จบบทนี้: ให้ effect เริ่มงานตอนเปิดหน้า แล้วคืน function ที่เก็บกวาดตอนออกจากหน้า</>}
       />
 
-      <Objectives
+      <Explain
         id="22-002"
         section="Opening"
-        title={<>จบบทนี้คุณจะ…</>}
-        items={[
-          <>บอกได้ว่า <C>useEffect</C> ทำงานเมื่อไหร่</>,
-          <>คืน cleanup ให้ React เรียกตอนออกจากหน้า</>,
-          <>รู้ว่า Strict Mode ทำ effect ซ้ำ จึงต้องคืน cleanup</>,
-        ]}
+        title={<>บทที่แล้ว: ตัวฟังอยู่บน socket ใน store</>}
+        body={<>socket อยู่ใน store นอกหน้า ปิดหน้าไปก็ยังต่ออยู่ และตัวฟังยังติดอยู่ บทนี้ย้ายสองงานนั้นไปไว้ใน effect</>}
+        visual={<PageSocket step="known" />}
       />
 
-      <Topic id="22-003" section={T1} title={<>{T1}</>} body={<>ตั้งของไว้ตอน mount เก็บกวาดตอน unmount</>} visual={<EffectTimeline />} />
+      <Explain
+        id="22-003"
+        section={T1}
+        phase="know"
+        title={<>เปิดหน้าเริ่มงาน ออกจากหน้าเก็บกวาด</>}
+        body={<><C>useEffect</C> รับ function ที่เริ่มงานหลังหน้าขึ้นจอ (setup) และเก็บ function ที่มันคืนไว้ (cleanup) เรียกตอนออกจากหน้า</>}
+        visual={<PageSocket step="cycle" />}
+      />
 
       <Explain
         id="22-004"
         section={T1}
         phase="know"
-        title={<>mount แล้ว effect ทำงาน แล้วเก็บ cleanup ไว้</>}
-        body={<>สิ่งที่ให้ <C>useEffect</C> ไป ทำงานหลังหน้าแสดง · React เก็บ function ที่มันคืนไว้ เรียกตอนออกจากหน้า</>}
-        visual={<EffectTimeline focus="setup" />}
+        title={<>Strict Mode: ตอน dev setup ทำงานสองครั้ง</>}
+        body={<>React เรียก setup → cleanup → setup ก่อนรอบจริง เพื่อจับ effect ที่เก็บกวาดไม่ครบ เฉพาะตอน dev</>}
+        visual={<PageSocket step="strict" />}
       />
 
       <Explain
         id="22-005"
         section={T1}
-        phase="know"
-        title={<>Strict Mode: ตอน dev effect ทำงานสองรอบ</>}
-        body={<>React ทำ setup → cleanup → setup เพื่อจับ effect ที่เก็บกวาดไม่ครบ ใน dev งานจึงเริ่มใหม่หนึ่งครั้ง</>}
-        visual={<EffectTimeline mode="strict" />}
+        phase="parts"
+        title={<>ต่อไป: 5 ส่วนของ useEffect</>}
+        body={<>5 สไลด์ต่อไปดูทีละส่วนตามเลขในภาพ: รูปของ call, setup, ตัวที่คืนมา, <C>[]</C> และสิ่งที่ใส่ใน cleanup</>}
+        visual={<PageSocket step="numbered" />}
       />
 
       <Anatomy
         id="22-006"
         section={T1}
         phase="parts"
-        title={<>ส่วนประกอบของ useEffect</>}
+        title={<>ส่วนที่ 1 รูปของ useEffect</>}
         pieces={[
           { text: 'useEffect(', n: 1 },
           { text: '() => { …; return ', n: 2 },
-          { text: '() => { cleanup }', n: 3 },
+          { text: '() => { … }', n: 3 },
           { text: '; }, ' },
           { text: '[]', n: 4 },
           { text: ')' },
         ]}
         items={[
-          <>hook เดียวของคอร์สนี้</>,
-          <>function ที่ทำงานหลังหน้าแสดง</>,
-          <>function ที่คืน = งานเก็บกวาด</>,
-          <><C>[]</C> = ทำครั้งเดียว ไม่ต้องเฝ้าค่า</>,
+          <>ชื่อ hook: เรียกที่หัว component</>,
+          <>setup: function ที่เริ่มงาน</>,
+          <>cleanup: function ที่ setup คืนมา</>,
+          <><C>[]</C>: ทำครั้งเดียวต่อการเปิดหน้า</>,
         ]}
       />
 
-      <Example
+      <Explain
         id="22-007"
+        section={T1}
+        phase="parts"
+        title={<>ส่วนที่ 2 setup: ทำงานหลังหน้าขึ้นจอ</>}
+        body={<>function ที่ให้ไปทำงานหลังหน้าแสดงแล้ว ไม่ใช่ระหว่าง render จึงเริ่มงานนอก React อย่างต่อสายได้</>}
+        visual={<PageSocket step="cycle" highlight="setup" />}
+      />
+
+      <Explain
+        id="22-008"
+        section={T1}
+        phase="parts"
+        title={<>ส่วนที่ 3 ตัวที่คืนมา: cleanup</>}
+        body={<>React เก็บ function ที่ setup คืนไว้ เรียกตอนออกจากหน้า และเรียกก่อน setup รอบใหม่</>}
+        visual={<PageSocket step="cycle" highlight="cleanup" />}
+      />
+
+      <Explain
+        id="22-009"
+        section={T1}
+        phase="parts"
+        title={<>ส่วนที่ 4 []: ทำครั้งเดียว</>}
+        body={<><C>[]</C> คือช่องของค่าที่ effect เฝ้า: ว่าง = ทำครั้งเดียวต่อการเปิดหน้า (dev เห็นสองเพราะ Strict Mode) ไม่ใส่ = ทุกครั้งที่ render</>}
+        visual={<PageSocket step="deps" />}
+      />
+
+      <Explain
+        id="22-010"
+        section={T1}
+        phase="parts"
+        title={<>ส่วนที่ 5 ใน cleanup ใส่อะไร</>}
+        body={<>setup เริ่มอะไร cleanup ต้องหยุดให้ครบ: ที่นี่คือตัวฟังและสาย; setup ที่ไม่ได้เริ่มอะไรไม่ต้องคืน function</>}
+        visual={<PageSocket step="after" />}
+      />
+
+      <Example
+        id="22-011"
         section={T1}
         phase="example"
         title={<>ตัวอย่างที่ให้มา: connect คืน cleanup</>}
-        body={<><C>connect</C> เปิดสายแล้วคืน function ที่ปิดสาย check เรียกมันแล้วพิมพ์ผลจริง</>}
+        body={<><C>connect</C> เป็น action ของ store: เปิดสายแล้วคืน function ปิดสาย ผลรันจริงเรียก function ที่คืนมาแล้วพิมพ์ <C>connected</C></>}
         snippet="exampleConnect"
         lines={[[36, 42]]}
         highlight={[[39, 39]]}
       />
 
-      <Example
-        id="22-008"
+      <Explain
+        id="22-012"
         section={T1}
-        phase="example"
-        title={<>start: สามคำสั่งที่หน้าเว็บเรียก</>}
-        body={<>function ที่ <C>start</C> คืนมาคือ cleanup ที่ <C>useEffect</C> เรียกตอนออกจากหน้า</>}
-        notice={<>ใต้บรรทัดสุดท้ายของภาพคือ ข้อ 1 ที่คุณเขียน</>}
-        snippet="exampleStart"
-        lines={[[50, 53]]}
+        phase="watchout"
+        title={<>ต่อไป: 3 ข้อผิดพลาดตอนเก็บกวาด</>}
+        body={<>3 สไลด์ต่อไปอ่านตามลำดับนี้</>}
+        visual={<Flow steps={['อาการ', 'สาเหตุ', 'วิธีแก้']} />}
       />
 
       <Error
-        id="22-009"
+        id="22-013"
         section={T1}
         phase="watchout"
-        title={<>ไม่คืน cleanup: listener ซ้อน</>}
-        symptom={<>ข่าวขึ้นซ้ำ 2 ครั้งในหน้าเดียว</>}
-        cause={<>Strict Mode เรียก effect ซ้ำ รอบแรกจึงไม่ถูกถอด</>}
-        fix={<>effect ที่เริ่มอะไร ต้องคืน function ที่หยุดมัน</>}
-        visual={<DoubleEars />}
+        title={<>ไม่คืน cleanup: ตัวฟังซ้อน</>}
+        symptom={<>ข่าวขึ้นสองครั้งในหน้าเดียว</>}
+        cause={<>setup รอบแรกไม่ถูกถอด</>}
+        fix={<>คืน function ที่หยุดสิ่งที่ setup เริ่ม</>}
+        visual={<PageSocket step="strict" wrong="noreturn" />}
       />
 
-      <Steps
-        id="22-010"
-        section="Closing"
-        title={<>ลงมือทำบท 22</>}
-        items={[
-          <>เปิด <C>lessons/22-effect-strict-mode/client.ts</C></>,
-          <>ใต้ 👉 ลบ <C>todo(1)</C> แล้วเขียนข้อ 1</>,
-          <>ตัวอย่างกับ <C>server.ts</C> ให้มาแล้ว</>,
-          <><C>pnpm chapter 22</C></>,
-          <><C>pnpm dev</C> เปิดหน้าบท 22</>,
-        ]}
+      <Error
+        id="22-014"
+        section={T1}
+        phase="watchout"
+        title={<>ปิดสายอย่างเดียว ไม่ถอดตัวฟัง</>}
+        symptom={<>กลับเข้าหน้าแล้วข่าวขึ้นสองครั้ง</>}
+        cause={<>ตัวฟังที่ไม่ได้ <C>off</C> ยังอยู่ พอกลับมาถึงติดเพิ่มอีกตัว</>}
+        fix={<>cleanup ต้องหยุดให้ครบทุกอย่าง</>}
+        visual={<PageSocket step="cycle" wrong="left" />}
       />
 
-      <Output id="22-011" section="Closing" title={<>ก่อนทำ: ข้อ 1 ยังไม่ทำ</>} body={<>ผลรันจริงบน branch main</>} snippet="runMain" />
-
-      <Output id="22-012" section="Closing" title={<>ทำเสร็จ: ผ่านทุกข้อ</>} body={<>ผลรันจริงบน branch solutions</>} snippet="runSolutions" />
+      <Error
+        id="22-015"
+        section={T1}
+        phase="watchout"
+        title={<>ปิด Strict Mode ให้อาการหาย</>}
+        symptom={<>ปิดแล้วข่าวขึ้นครั้งเดียว</>}
+        cause={<>โปรดักชันทำครั้งเดียว แต่บั๊กตอนกลับเข้าหน้ายังอยู่</>}
+        fix={<>แก้ที่ cleanup ไม่ใช่ปิด Strict Mode</>}
+        visual={<PageSocket step="strict" wrong="off" />}
+      />
 
       <Summary
-        id="22-013"
+        id="22-016"
         section="Closing"
-        title={<>สรุป และบทถัดไป</>}
+        title={<>ทำได้แล้ว และบทถัดไป</>}
         items={[
-          <><C>useEffect</C> ทำงานหลังหน้าแสดง และคืน cleanup ให้ React</>,
-          <>Strict Mode ทำซ้ำใน dev ต้องคืน cleanup ทุกครั้ง</>,
-          <>บท 23: client ส่ง event หา server ด้วย <C>emit</C></>,
+          <><C>setup</C> คืน cleanup ให้เก็บกวาด</>,
+          <>Strict Mode ทำซ้ำใน dev</>,
+          <>บท 23: client ส่ง event หา server</>,
+          <>แบบฝึก: <C>lessons/22-effect-strict-mode</C></>,
         ]}
-        visual={<EffectTimeline />}
+        visual={<PageSocket step="cycle" />}
       />
 
       <Sources
-        id="22-014"
+        id="22-017"
         section="Closing"
         title={<>แหล่งอ้างอิง</>}
         items={[
-          <A href="https://react.dev/reference/react/useEffect">React: useEffect</A>,
-          <A href="https://react.dev/reference/react/StrictMode">React: StrictMode</A>,
+          <A href="https://react.dev/reference/react/useEffect">React Docs: useEffect</A>,
+          <A href="https://react.dev/reference/react/StrictMode">React Docs: StrictMode</A>,
+          <A href="https://react.dev/learn/synchronizing-with-effects">React Docs: Synchronizing with Effects</A>,
+          <A href="https://socket.io/docs/v4/client-api/#socketoffeventname-listener">Socket.IO Docs: Client API (socket.off)</A>,
         ]}
       />
     </Deck>

@@ -1,10 +1,13 @@
-import { roleColour, SketchArrow, SketchLine, SketchRect } from '../components';
+import { roleColour, SketchArrow, SketchEllipse, SketchLine, SketchRect } from '../components';
 
 const INK = '#2b2b2b';
-const MUTED = '#646464';
+
+/** The two directions run as two lanes of the same line, so both stay visible on every slide. */
+const LANE_UP = 88;
+const LANE_DOWN = 104;
 
 function Label(props: { x: number; y: number; children: string; size?: number; fill?: string; anchor?: 'start' | 'middle' | 'end'; weight?: number }) {
-  const { x, y, children, size = 18, fill = INK, anchor = 'middle', weight } = props;
+  const { x, y, children, size = 16, fill = INK, anchor = 'middle', weight } = props;
   return (
     <text x={x} y={y} fontSize={size} fill={fill} textAnchor={anchor} dominantBaseline="middle" fontWeight={weight}>
       {children}
@@ -12,120 +15,142 @@ function Label(props: { x: number; y: number; children: string; size?: number; f
   );
 }
 
+function Dot(props: { x: number; y: number; n: number }) {
+  const accent = roleColour('accent');
+  return (
+    <g>
+      <SketchEllipse seedKey={`p25/dot/${props.n}`} cx={props.x} cy={props.y} w={26} h={26} stroke={accent} strokeWidth={2} fill={accent} />
+      <Label x={props.x} y={props.y + 1} fill={accent} weight={700}>
+        {String(props.n)}
+      </Label>
+    </g>
+  );
+}
+
+export type SocketLinesStep = 'known' | 'push' | 'both' | 'numbered';
+export type SocketLinesHighlight = 'socket' | 'emit' | 'name' | 'data' | 'both';
+
+const ROWS = [
+  { key: 'A', y: 96 },
+  { key: 'B', y: 190 },
+  { key: 'C', y: 284 },
+];
+
 /**
- * server ถือ socket หนึ่งตัวต่อหนึ่งแท็บ แล้วส่ง event ลงสายของแท็บนั้นเอง
- *   ไม่ส่ง prop      = ภาพเต็ม: event ลงสาย A สายเดียว B C ไม่ได้อะไร
- *   focus="push"    = เน้นการส่งที่ไม่ได้ถาม: ลูกศรลงกับซอง event
- *   focus="socket"  = เน้น socket A ว่าเป็น client ที่ server ใช้ส่ง
- *   mode="noLine"   = ระวัง: แท็บที่ยังไม่ต่อยังไม่มี socket ให้ส่ง
+ * One drawing for the whole Part: three tabs on the left, the server on the right holding one socket per tab, and one line
+ * from each socket to its tab. Every element sits in the same place on every slide; each slide adds or lights one thing.
+ * - known:    what the learner has — an event up (note:preview) and the return back down (return text)
+ * - push:     the server sends an event down the line of tab A (echo:reply / 'hi'), nobody asked
+ * - both:     the line carries both directions; highlight='both' lights the pair
+ * - numbered: the four parts of the call, numbered in the order the slides take them
+ * `highlight` lights one part; `wrong` draws a mistake in the danger colour: the other tabs get nothing, or the payload
+ * arrives as a string.
  */
-export function OneLine(props: { focus?: 'push' | 'socket'; mode?: 'noLine' }) {
-  const { focus, mode } = props;
-  const browser = roleColour('secondary');
+export function SocketLines(props: { step: SocketLinesStep; highlight?: SocketLinesHighlight; wrong?: 'others' | 'json' }) {
+  const { step, highlight, wrong } = props;
   const server = roleColour('primary');
+  const browser = roleColour('secondary');
   const accent = roleColour('accent');
   const danger = roleColour('danger');
-  const push = focus === 'push';
-  const socket = focus === 'socket';
-  const noLine = mode === 'noLine';
-  const rows = [
-    { key: 'A', y: 100 },
-    { key: 'B', y: 175 },
-    { key: 'C', y: 250 },
-  ];
+  const both = highlight === 'both';
+  const emit = highlight === 'emit';
+  const socket = highlight === 'socket';
+  const name = highlight === 'name';
+  const data = highlight === 'data';
+  const known = step === 'known';
+  const twoWay = step === 'both';
+  const up = known || twoWay;
+  const upColour = both ? accent : INK;
+  const downColour = both || emit ? accent : INK;
+  const nameColour = name ? accent : INK;
+  const dataColour = wrong === 'json' ? danger : data ? accent : INK;
+  const dataText = wrong === 'json' ? `'{"text":"hi"}'` : "'hi'";
   return (
-    <svg viewBox="0 0 460 330" className="rs-figure" role="img" aria-label="server ส่ง event ลงสายของแท็บหนึ่งโดยไม่ได้ถามก่อน">
-      <SketchRect seedKey="p25/line/server" x={14} y={24} w={150} h={282} rounded stroke={server} strokeWidth={1.8} />
-      <Label x={89} y={46} size={16} weight={600} fill={server}>server</Label>
+    <svg viewBox="0 0 460 330" className="rs-figure" role="img" aria-label="server ส่ง event ลงสายของแท็บหนึ่ง ไม่ได้ส่งถึงทุกแท็บ">
+      <SketchRect seedKey="p25/server" x={300} y={16} w={146} h={298} rounded stroke={server} strokeWidth={1.8} />
+      <Label x={373} y={40} size={18} weight={600} fill={server}>server</Label>
 
-      {rows.map((row, i) => {
-        const isA = i === 0;
-        const isB = i === 1;
-        const chipLit = isA && (push || socket);
-        const tabLit = isA && push;
-        const missing = noLine && isB;
-        const quiet = (push || socket) && !isA;
-        const tabQuiet = quiet;
+      {ROWS.map((row, i) => {
+        const lit = i === 0;
+        const broke = !lit && wrong === 'others';
+        const quiet = !lit && !broke;
+        const chipLit = lit && socket;
         return (
-          <g key={row.key} opacity={quiet ? 0.4 : 1}>
+          <g key={row.key} opacity={quiet ? 0.45 : 1}>
             <SketchRect
-              seedKey={`p25/line/chip/${row.key}`}
-              x={30}
-              y={row.y - 26}
-              w={118}
-              h={52}
+              seedKey={`p25/tab/${row.key}`}
+              x={14}
+              y={row.y - 30}
+              w={104}
+              h={60}
               rounded
-              dashed={missing}
-              stroke={missing ? danger : chipLit ? accent : server}
-              strokeWidth={missing || chipLit ? 3 : 1.4}
-              fill={chipLit ? accent : undefined}
+              stroke={broke ? danger : browser}
+              strokeWidth={broke ? 2.2 : 1.8}
+              dashed={broke}
             />
-            {socket && isA ? (
-              <>
-                <Label x={89} y={row.y - 13} size={16} weight={600}>socket A</Label>
-                <Label x={89} y={row.y + 13} size={16} weight={600} fill={accent}>client</Label>
-              </>
-            ) : (
-              <Label x={89} y={row.y} size={16} weight={chipLit ? 600 : undefined} fill={missing ? danger : INK}>
-                {missing ? 'ไม่มี socket' : `socket ${row.key}`}
-              </Label>
-            )}
-
-            {missing ? (
-              <>
-                <SketchArrow seedKey="p25/line/wire/B" x1={148} y1={row.y} x2={332} y2={row.y} stroke={danger} strokeWidth={1.8} dashed />
-                <SketchLine seedKey="p25/line/cross/a" x1={278} y1={row.y - 8} x2={294} y2={row.y + 8} stroke={danger} strokeWidth={2.4} />
-                <SketchLine seedKey="p25/line/cross/b" x1={294} y1={row.y - 8} x2={278} y2={row.y + 8} stroke={danger} strokeWidth={2.4} />
-                <Label x={220} y={row.y + 27} size={16} fill={danger} weight={600}>ไม่มีสาย</Label>
-              </>
-            ) : (
-              <SketchArrow
-                seedKey={`p25/line/wire/${row.key}`}
-                x1={148}
-                y1={row.y}
-                x2={332}
-                y2={row.y}
-                stroke={isA ? accent : quiet ? MUTED : INK}
-                strokeWidth={isA ? (push ? 3 : 2.2) : 1.4}
-              />
-            )}
+            <Label x={66} y={row.y} weight={600} fill={broke ? danger : INK}>{`แท็บ ${row.key}`}</Label>
 
             <SketchRect
-              seedKey={`p25/line/tab/${row.key}`}
-              x={332}
+              seedKey={`p25/chip/${row.key}`}
+              x={312}
               y={row.y - 28}
-              w={114}
+              w={122}
               h={56}
               rounded
-              dashed={missing}
-              stroke={missing ? danger : tabLit ? accent : browser}
-              strokeWidth={missing || tabLit ? 2.6 : 1.8}
-              fill={tabLit ? accent : undefined}
+              stroke={chipLit ? accent : server}
+              strokeWidth={chipLit ? 3 : 1.4}
+              fill={chipLit ? accent : undefined}
             />
-            {missing ? (
+            {chipLit ? (
               <>
-                <Label x={389} y={row.y - 13} size={16} weight={600} fill={danger}>แท็บ B</Label>
-                <Label x={389} y={row.y + 13} size={16} fill={danger}>ยังไม่ต่อ</Label>
+                <Label x={373} y={row.y - 11} weight={600}>socket A</Label>
+                <Label x={373} y={row.y + 15} weight={600} fill={accent}>client</Label>
               </>
             ) : (
-              <Label x={389} y={row.y} size={17} weight={600} fill={tabQuiet ? MUTED : INK}>{`แท็บ ${row.key}`}</Label>
+              <Label x={373} y={row.y}>{`socket ${row.key}`}</Label>
+            )}
+
+            {lit ? null : broke ? (
+              <>
+                <SketchLine seedKey={`p25/wire/${row.key}`} x1={118} y1={row.y} x2={300} y2={row.y} stroke={danger} strokeWidth={2} dashed />
+                <Label x={130} y={row.y + 26} anchor="start" fill={danger} weight={600}>ไม่ได้อะไร</Label>
+              </>
+            ) : (
+              <SketchLine seedKey={`p25/wire/${row.key}`} x1={118} y1={row.y} x2={300} y2={row.y} stroke={INK} strokeWidth={1.4} />
             )}
           </g>
         );
       })}
 
-      <SketchRect
-        seedKey="p25/line/event"
-        x={186}
-        y={52}
-        w={112}
-        h={34}
-        stroke={accent}
-        strokeWidth={push ? 3 : 2.2}
-        fill={accent}
-      />
-      <Label x={242} y={69} size={16} weight={600} fill={INK}>welcome</Label>
-      {push ? <Label x={240} y={126} size={16} fill={accent} weight={600}>ไม่ได้ถาม</Label> : null}
+      {up ? (
+        <>
+          <SketchArrow seedKey="p25/wire/A/up" x1={118} y1={LANE_UP} x2={300} y2={LANE_UP} stroke={upColour} strokeWidth={both ? 3.2 : 2} />
+          <Label x={130} y={64} anchor="start">{twoWay ? 'echo' : 'note:preview'}</Label>
+        </>
+      ) : (
+        <g opacity={0.3}>
+          <SketchArrow seedKey="p25/wire/A/idle" x1={118} y1={LANE_UP} x2={300} y2={LANE_UP} stroke={INK} strokeWidth={1.4} />
+        </g>
+      )}
+
+      <SketchArrow seedKey="p25/wire/A/down" x1={300} y1={LANE_DOWN} x2={118} y2={LANE_DOWN} stroke={downColour} strokeWidth={both || emit ? 3.2 : 2} />
+      <Label x={130} y={130} anchor="start" fill={nameColour} weight={name ? 600 : undefined}>
+        {known ? 'return text' : 'echo:reply'}
+      </Label>
+      {known ? null : (
+        <Label x={130} y={156} anchor="start" fill={dataColour} weight={data ? 600 : undefined}>
+          {dataText}
+        </Label>
+      )}
+
+      {step === 'numbered' ? (
+        <g>
+          <Dot x={286} y={96} n={1} />
+          <Dot x={210} y={LANE_DOWN} n={2} />
+          <Dot x={240} y={130} n={3} />
+          <Dot x={196} y={156} n={4} />
+        </g>
+      ) : null}
     </svg>
   );
 }

@@ -1,5 +1,3 @@
 {
-  "example": {"branch": "main", "path": "lessons/17-disconnect-reason/client.ts", "lang": "ts", "output": "runs/17-main.txt", "outputLines": "has:connected หลัง leave:"},
-  "runMain": {"branch": "main", "path": "lessons/17-disconnect-reason/check.test.ts", "lang": "ts", "output": "runs/17-main.txt", "outputLines": "has:✓,has:↓,has:Tests "},
-  "runSolutions": {"branch": "solutions", "path": "lessons/17-disconnect-reason/check.test.ts", "lang": "ts", "output": "runs/17-solutions.txt", "outputLines": "has:✓,has:Tests "}
+  "example": {"branch": "main", "path": "lessons/17-disconnect-reason/client.ts", "lang": "ts", "output": "runs/17-main.txt", "outputLines": "has:connected หลัง leave:"}
 }

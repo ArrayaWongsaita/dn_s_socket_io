@@ -7,7 +7,7 @@ export const meta: PartMeta = {
   "slug": "client-emit",
   "title": "server ส่ง event หา client",
   "language": "th",
-  "slideCount": 14
+  "slideCount": 16
 };
 
 // Code the slides show, with its real output: name -> listing, name -> output.

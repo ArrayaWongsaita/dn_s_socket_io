@@ -1,5 +1,3 @@
 {
-  "example": {"branch": "main", "path": "lessons/05-ws-server/server.ts", "lang": "ts", "output": "runs/05-main.txt", "outputLines": "has:ต่อได้:"},
-  "runMain": {"branch": "main", "path": "lessons/05-ws-server/check.test.ts", "lang": "ts", "output": "runs/05-main.txt", "outputLines": "has:✓,has:↓,has:Tests "},
-  "runSolutions": {"branch": "solutions", "path": "lessons/05-ws-server/check.test.ts", "lang": "ts", "output": "runs/05-solutions.txt", "outputLines": "has:✓,has:Tests "}
+  "example": {"branch": "main", "path": "lessons/05-ws-server/server.ts", "lang": "ts", "output": "runs/05-main.txt", "outputLines": "has:ต่อได้:"}
 }

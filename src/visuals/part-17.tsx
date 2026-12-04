@@ -12,6 +12,117 @@ function Label(props: { x: number; y: number; children: string; size?: number; f
   );
 }
 
+export type ReasonStep = 'ends' | 'tag' | 'twice' | 'values';
+export type ReasonHighlight = 'reason' | 'asked';
+export type ReasonWrong = 'unset' | 'ownText';
+
+/** The three values the Part meets, in the order its slides meet them: the lesson's own ending, then the line's, then the server's. */
+const ROWS = ['io client disconnect', 'transport close', 'io server disconnect'];
+const OWN_TEXT = "'หลุด'";
+
+/**
+ * The whole Part on one drawing: browser on the left, server on the right, the line between them cut, the server's
+ * handler of Part 16 under the server, and under the browser the reason box with three fixed slots.
+ * - ends: the line is cut, the server knows who left, and the client's first slot is still '?'
+ * - tag: the first slot fills with io client disconnect (the lesson's own leave())
+ * - twice: a second slot fills with transport close (the second ending)
+ * - values: all three slots, one value for each way the line can end
+ * `highlight="reason"` lights the slots the slide is about; `highlight="asked"` lights the io values and dims the
+ * one the line closed by itself, so the two groups can be told apart.
+ * `wrong="unset"` shows what the given listener leaves: "ไม่ได้ต่อ" and a reason of '-' (danger);
+ * `wrong="ownText"` shows a reason we typed ourselves instead of the value the event passed (danger).
+ */
+export function ReasonAtEnd(props: { step: ReasonStep; highlight?: ReasonHighlight; wrong?: ReasonWrong }) {
+  const { step, highlight, wrong } = props;
+  const browser = roleColour('secondary');
+  const server = roleColour('primary');
+  const accent = roleColour('accent');
+  const danger = roleColour('danger');
+
+  const unset = wrong === 'unset';
+  const ownText = wrong === 'ownText';
+  const lit = highlight === 'reason';
+  const asked = highlight === 'asked';
+  const filled = unset || ownText ? 0 : step === 'ends' ? 0 : step === 'tag' ? 1 : step === 'twice' ? 2 : 3;
+
+  return (
+    <svg
+      viewBox="0 0 460 330"
+      className="rs-figure"
+      role="img"
+      aria-label={
+        unset
+          ? 'สายหลุดแล้ว client รู้แค่ว่า connected เป็น false กรอบ reason ว่างและยังเป็น -'
+          : ownText
+            ? 'reason ที่แสดงเป็นข้อความที่เราพิมพ์เอง ไม่ใช่ค่าที่ event ส่งมา'
+            : asked
+              ? 'สองค่าที่ขึ้นต้นด้วย io มีฝั่งสั่งตัด ส่วน transport close สายหลุดเอง'
+              : 'สายขาดกลาง ทางฝั่ง server รู้ว่าใครออก ทางฝั่ง client ได้ reason บอกว่าจบเพราะอะไร'
+      }
+    >
+      <SketchRect seedKey="p17/browser" x={10} y={28} w={160} h={94} rounded stroke={browser} strokeWidth={1.8} />
+      <Label x={90} y={58} weight={600}>browser</Label>
+      <Label x={90} y={88} size={16} fill={MUTED}>connected = false</Label>
+
+      <SketchRect seedKey="p17/server" x={288} y={28} w={160} h={94} rounded stroke={server} strokeWidth={1.8} />
+      <Label x={368} y={58} weight={600}>server</Label>
+      <Label x={368} y={88} size={16} fill={server}>/lesson17</Label>
+
+      <SketchLine seedKey="p17/line/left" x1={170} y1={75} x2={212} y2={75} stroke={INK} strokeWidth={2} />
+      <SketchLine seedKey="p17/line/right" x1={248} y1={75} x2={288} y2={75} stroke={INK} strokeWidth={2} />
+      <SketchLine seedKey="p17/break/left" x1={206} y1={64} x2={214} y2={86} stroke={danger} strokeWidth={3} />
+      <SketchLine seedKey="p17/break/right" x1={246} y1={64} x2={254} y2={86} stroke={danger} strokeWidth={3} />
+
+      {step === 'ends' ? null : (
+        <g>
+          <SketchArrow seedKey="p17/event" x1={230} y1={88} x2={230} y2={133} stroke={accent} strokeWidth={1.8} />
+        </g>
+      )}
+
+      <SketchRect seedKey="p17/note" x={288} y={146} w={160} h={80} rounded stroke={server} strokeWidth={1.4} />
+      <Label x={368} y={170} size={16} weight={600}>handleDisconnect</Label>
+      <Label x={368} y={196} size={16} fill={MUTED}>รู้ว่าใครออก</Label>
+
+      <SketchRect seedKey="p17/reason" x={10} y={136} w={238} h={180} rounded stroke={unset ? danger : accent} strokeWidth={unset ? 2.2 : 1.6} />
+      <Label x={22} y={158} size={16} anchor="start" fill={MUTED} weight={600}>{step === 'ends' ? 'reason' : "'disconnect' → reason"}</Label>
+
+      {ROWS.map((row, index) => {
+        const y = 178 + index * 42;
+        const wrongSlot = (unset || ownText) && index === 0;
+        const shown = !wrongSlot && index < filled;
+        const dim = asked && index === 1 && shown;
+        const strong = shown ? lit || (asked && index !== 1) : false;
+        const text = wrongSlot ? (unset ? '-' : OWN_TEXT) : row;
+        const empty = !shown && !wrongSlot;
+        return (
+          <g key={row} opacity={dim ? 0.45 : 1}>
+            <SketchRect
+              seedKey={`p17/slot/${index}`}
+              x={22}
+              y={y}
+              w={214}
+              h={36}
+              rounded
+              dashed={empty}
+              stroke={wrongSlot ? danger : shown ? accent : MUTED}
+              strokeWidth={strong || wrongSlot ? 2.4 : 1.3}
+              fill={strong ? accent : wrongSlot ? danger : undefined}
+              fillOpacity={strong || wrongSlot ? 0.22 : undefined}
+            />
+            {wrongSlot ? (
+              <Label x={34} y={y + 18} size={16} anchor="start" fill={danger} weight={600}>{text}</Label>
+            ) : shown ? (
+              <Label x={34} y={y + 18} size={16} anchor="start" fill={accent} weight={strong ? 600 : undefined}>{text}</Label>
+            ) : index === 0 && step === 'ends' ? (
+              <Label x={34} y={y + 18} size={18} anchor="start" weight={700}>?</Label>
+            ) : null}
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
 // กากบาทเล็กๆ ที่จุด (x, y)
 function Cross({ seed, x, y, r = 10, stroke }: { seed: string; x: number; y: number; r?: number; stroke: string }) {
   return (
@@ -33,7 +144,8 @@ function Tick({ seed, x, y, stroke }: { seed: string; x: number; y: number; stro
 }
 
 /**
- * หลังต่อติด สายจบได้สามแบบ แต่ละแบบมี reason ของตัวเอง และบอกด้วยว่าจะต่อใหม่ให้ไหม
+ * The drawing the old slides of Part 18 still import (its rewrite comes later): the three ways a line ends, each with
+ * its reason and whether the client reconnects. Nothing in Part 17 draws it. Delete it when Part 18 is rewritten.
  *   highlight="reason" = เน้นช่อง reason ทั้งสาม (ทุกแบบมี reason ส่งมา)
  *   highlight="retry"  = เน้นช่องต่อใหม่: transport close ได้ ✓ ที่เหลือได้ ✗
  */

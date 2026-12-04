@@ -1,164 +1,151 @@
-import { roleColour, SketchArrow, SketchLine, SketchRect } from '../components';
+import { roleColour, SketchArrow, SketchEllipse, SketchLine, SketchRect } from '../components';
 
 const INK = '#2b2b2b';
 const MUTED = '#646464';
 
-function Label(props: { x: number; y: number; children: string; size?: number; fill?: string; anchor?: 'start' | 'middle' | 'end'; weight?: number; mono?: boolean }) {
-  const { x, y, children, size = 18, fill = INK, anchor = 'middle', weight, mono } = props;
+function Label(props: { x: number; y: number; children: string; size?: number; fill?: string; anchor?: 'start' | 'middle' | 'end'; weight?: number }) {
+  const { x, y, children, size = 18, fill = INK, anchor = 'middle', weight } = props;
   return (
-    <text
-      x={x}
-      y={y}
-      fontSize={size}
-      fill={fill}
-      textAnchor={anchor}
-      dominantBaseline="middle"
-      fontWeight={weight}
-      fontFamily={mono ? 'var(--rs-mono)' : undefined}
-    >
+    <text x={x} y={y} fontSize={size} fill={fill} textAnchor={anchor} dominantBaseline="middle" fontWeight={weight}>
       {children}
     </text>
   );
 }
 
-type Leg = 'polling' | 'upgrade' | 'websocket';
+function Dot(props: { x: number; y: number; n: number }) {
+  const accent = roleColour('accent');
+  return (
+    <g>
+      <SketchEllipse seedKey={`p14/dot/${props.n}`} cx={props.x} cy={props.y} w={26} h={26} stroke={accent} strokeWidth={2} fill={accent} />
+      <Label x={props.x} y={props.y + 1} size={16} weight={700} fill={accent}>{String(props.n)}</Label>
+    </g>
+  );
+}
+
+export type LineStep = 'connected' | 'polling' | 'upgraded' | 'stacked' | 'numbered';
+
+const BX = 14;
+const BY = 22;
+const BW = 120;
+const BH = 96;
+const SX = 326;
+const SY = 22;
+const SW = 120;
+const SH = 96;
+const BX_C = BX + BW / 2;
+const SX_C = SX + SW / 2;
+const WIRE = 270;
+const OLD = 236;
 
 /**
- * ทางต่อของ Engine.IO จากซ้ายไปขวา: browser กับ server
- * 1 polling = HTTP request ค้างไว้ แล้ว upgrade ย้ายไป 3 websocket สายเดียว
- *   focus="polling"  = สายแรก (HTTP) · "upgrade" = ก้าวที่ย้ายสาย · "websocket" = สายที่ได้มา
- *   ช่วงที่ไม่ใช่ focus จางลง เพื่อให้เห็นว่าสไลด์กำลังพูดถึงท่อนไหน
+ * The line under the socket: browser on the left, server on the right, and the transport as a U-shaped wire between them.
+ * - connected: the socket is connected and has an id; the wire has no name yet
+ * - polling: the wire is named polling and a ping/pong pair travels along it (the lesson gateway)
+ * - upgraded: the same wire is now websocket (green); the old polling path stays dashed above, the id is unchanged
+ * - stacked: the socket -> socket.io -> engine chain appears under the browser (where the name is read)
+ * - numbered: the parts intro dots, 1 on the name and 2 by the upgrade arrow
+ * `wrong="socket"` draws the upgrade event badge at the socket in danger, with a dashed path from the engine that never arrives.
+ * Every element sits in the same place on every slide; later states add elements, they never move one.
  */
-export function TransportLine(props: { focus?: Leg }) {
-  const { focus } = props;
+export function Line(props: { step: LineStep; wrong?: 'socket' }) {
+  const { step, wrong } = props;
   const browser = roleColour('secondary');
   const server = roleColour('primary');
   const accent = roleColour('accent');
   const success = roleColour('success');
-  const neutral = roleColour('neutral');
-  const polling = focus === 'polling';
-  const upgrade = focus === 'upgrade';
-  const fade = (on: boolean) => (focus === undefined || on ? 1 : 0.35);
-  const pollColour = polling ? accent : INK;
-  const upColour = upgrade ? accent : MUTED;
-  const pipeColour = upgrade ? accent : success;
-
-  return (
-    <svg viewBox="0 0 460 330" className="rs-figure" role="img" aria-label="ต่อด้วย polling ก่อน แล้ว upgrade เป็น websocket">
-      <SketchRect seedKey="p14/line/browser" x={14} y={50} w={96} h={232} rounded stroke={browser} strokeWidth={1.8} />
-      <Label x={62} y={166} size={17} weight={600}>browser</Label>
-      <SketchRect seedKey="p14/line/server" x={350} y={50} w={96} h={232} rounded stroke={server} strokeWidth={1.8} />
-      <Label x={398} y={166} size={17} weight={600}>server</Label>
-
-      <g opacity={fade(polling)}>
-        <SketchArrow seedKey="p14/line/get" x1={116} y1={92} x2={344} y2={92} stroke={pollColour} strokeWidth={polling ? 2.8 : 1.8} />
-        <Label x={230} y={72} size={16} fill={pollColour} weight={600}>1 polling</Label>
-        <SketchArrow seedKey="p14/line/back" x1={344} y1={124} x2={116} y2={124} stroke={pollColour} strokeWidth={polling ? 2.4 : 1.6} />
-        <Label x={230} y={144} size={16} fill={polling ? pollColour : MUTED}>รอจนมีของ</Label>
-      </g>
-
-      <g opacity={fade(upgrade)}>
-        <SketchArrow seedKey="p14/line/switch" x1={168} y1={160} x2={168} y2={198} stroke={upColour} strokeWidth={upgrade ? 3 : 1.8} />
-        <Label x={184} y={178} size={16} anchor="start" fill={upColour} weight={600}>2 upgrade</Label>
-      </g>
-
-      <g opacity={fade(upgrade || focus === 'websocket')}>
-        <SketchRect seedKey="p14/line/pipe" x={116} y={206} w={228} h={36} rounded stroke={pipeColour} strokeWidth={2.6} fill={pipeColour} />
-        <Label x={230} y={224} size={16} fill={pipeColour} weight={600}>3 websocket</Label>
-        <Label x={230} y={266} size={16} fill={neutral}>สายเดียว เปิดค้าง</Label>
-      </g>
-    </svg>
-  );
-}
-
-type Level = { pill: string; note: string; role: 'secondary' | 'accent' | 'success' };
-
-/** ชั้นที่ซ้อนอยู่ใต้ socket เรียงลงมา: socket → .io (manager) → .engine → .transport → .name */
-const LEVELS: Level[] = [
-  { pill: 'socket', note: 'ที่ io() คืนมา', role: 'secondary' },
-  { pill: '.io', note: 'manager · ถือสายจริง', role: 'secondary' },
-  { pill: '.engine', note: 'engine · เลือกสายให้', role: 'accent' },
-  { pill: '.transport', note: 'สายที่ใช้อยู่ตอนนี้', role: 'accent' },
-  { pill: '.name', note: 'polling / websocket', role: 'success' },
-];
-const TOP = 18;
-const PITCH = 62;
-const H = 44;
-const PILL = { x: 24, w: 172 };
-const NOTE_X = 214;
-const markRow = { socket: 0, engine: 2 } as const;
-
-/**
- * ห้าชั้นเรียงลงมา อ่านจากบนลงล่าง: socket ที่ถืออยู่ → manager ที่ถือสายจริง → engine → transport → name
- *   event = ชั้นที่ event 'upgrade' เข้ามาถึง
- *     "engine" = ที่ที่มันมาถึงจริง (ขีดถูก) · "socket" = ที่ที่มือใหม่ไปรอ (ขีดผิด)
- */
-export function UnderSocket(props: { event?: 'socket' | 'engine' }) {
-  const { event } = props;
-  const accent = roleColour('accent');
   const danger = roleColour('danger');
-  const success = roleColour('success');
-  const marked = event === undefined ? -1 : markRow[event];
-  const on = event === 'socket' ? danger : accent;
-  const markTop = TOP + marked * PITCH;
+
+  const connected = step === 'connected';
+  const polling = step === 'polling';
+  const upgraded = step === 'upgraded' || step === 'stacked' || step === 'numbered';
+  const stacked = step === 'stacked' || step === 'numbered' || wrong === 'socket';
+  const numbered = step === 'numbered';
+  const showPlate = !connected;
+  const plateName = polling ? 'polling' : 'websocket';
+  const plateColour = polling ? accent : success;
+  const lineColour = upgraded ? success : MUTED;
+
+  const tag = (y: number, text: string, key: string) => {
+    const isSocket = text === 'socket';
+    const isEngine = text === 'engine';
+    const wrongSocket = wrong === 'socket' && isSocket;
+    const wrongEngine = wrong === 'socket' && isEngine;
+    return (
+      <g key={key}>
+        {/* an opaque backing so the wire behind the stack does not run through the label */}
+        <rect x={BX} y={y} width={BW} height={24} rx={6} fill="#ffffff" />
+        <SketchRect
+          seedKey={`p14/tag/${key}`}
+          x={BX}
+          y={y}
+          w={BW}
+          h={24}
+          rounded
+          stroke={wrongSocket ? danger : wrongEngine ? success : browser}
+          strokeWidth={wrongSocket || wrongEngine ? 2.4 : 1.6}
+          fill={wrongSocket ? danger : wrongEngine ? success : browser}
+        />
+        <Label x={BX_C} y={y + 12} size={16} weight={500}>{text}</Label>
+      </g>
+    );
+  };
 
   return (
-    <svg viewBox="0 0 460 330" className="rs-figure" role="img" aria-label="ชั้นใต้ socket: manager, engine, transport และชื่อสาย">
-      {LEVELS.map((level, index) => {
-        const top = TOP + index * PITCH;
-        const mid = top + H / 2;
-        const lit = index === marked;
-        const stroke = lit ? on : roleColour(level.role);
-        return (
-          <g key={level.pill}>
-            {index > 0 ? (
-              <SketchArrow seedKey={`p14/under/down/${index}`} x1={110} y1={top - 18} x2={110} y2={top - 1} stroke={MUTED} strokeWidth={1.6} head={7} />
-            ) : null}
-            <SketchRect
-              seedKey={`p14/under/pill/${index}`}
-              x={PILL.x}
-              y={top}
-              w={PILL.w}
-              h={H}
-              rounded
-              stroke={stroke}
-              strokeWidth={lit ? 2.8 : 1.8}
-              fill={lit ? stroke : undefined}
-            />
-            <Label x={PILL.x + PILL.w / 2} y={mid} size={17} weight={600} mono>{level.pill}</Label>
-            {lit ? null : (
-              <Label x={NOTE_X} y={mid} size={16} anchor="start" fill={MUTED}>{level.note}</Label>
-            )}
-          </g>
-        );
-      })}
+    <svg viewBox="0 0 460 330" className="rs-figure" role="img" aria-label="สาย transport ระหว่าง browser กับ server: polling แล้ว upgrade เป็น websocket">
+      <SketchLine seedKey="p14/wire/down" x1={BX_C} y1={BY + BH} x2={BX_C} y2={WIRE} stroke={lineColour} strokeWidth={2} />
+      <SketchLine seedKey="p14/wire/across" x1={BX_C} y1={WIRE} x2={SX_C} y2={WIRE} stroke={lineColour} strokeWidth={2} />
+      <SketchLine seedKey="p14/wire/up" x1={SX_C} y1={WIRE} x2={SX_C} y2={SY + SH} stroke={lineColour} strokeWidth={2} />
+      {upgraded ? (
+        <SketchLine seedKey="p14/wire/polling" x1={BX_C} y1={OLD} x2={SX_C} y2={OLD} stroke={MUTED} strokeWidth={1.6} dashed />
+      ) : null}
 
-      {marked < 0 ? null : (
+      {stacked ? tag(146, 'socket', 'socket') : null}
+      {stacked ? tag(176, '.io', 'io') : null}
+      {stacked ? tag(206, 'engine', 'engine') : null}
+
+      <SketchRect seedKey="p14/box/browser" x={BX} y={BY} w={BW} h={BH} rounded stroke={browser} strokeWidth={1.8} fill={browser} />
+      <Label x={BX_C} y={BY + 32} weight={600}>browser</Label>
+      <Label x={BX_C} y={BY + 60} size={16} fill={MUTED}>id: abc…</Label>
+      <SketchRect seedKey="p14/box/server" x={SX} y={SY} w={SW} h={SH} rounded stroke={server} strokeWidth={1.8} fill={server} />
+      <Label x={SX_C} y={SY + 48} weight={600}>server</Label>
+
+      {showPlate ? (
         <g>
-          <SketchArrow
-            seedKey="p14/under/event"
-            x1={440}
-            y1={markTop + H / 2 + 12}
-            x2={204}
-            y2={markTop + H / 2 + 12}
-            stroke={on}
-            strokeWidth={2.4}
-            dashed={event === 'socket'}
-          />
-          <Label x={300} y={markTop + H / 2 - 8} size={16} fill={on} weight={600} mono>{"'upgrade'"}</Label>
-          {event === 'socket' ? (
-            <>
-              <SketchLine seedKey="p14/under/cross1" x1={354} y1={markTop + 6} x2={370} y2={markTop + 22} stroke={danger} strokeWidth={2.6} />
-              <SketchLine seedKey="p14/under/cross2" x1={370} y1={markTop + 6} x2={354} y2={markTop + 22} stroke={danger} strokeWidth={2.6} />
-            </>
-          ) : (
-            <>
-              <SketchLine seedKey="p14/under/tick1" x1={352} y1={markTop + 15} x2={358} y2={markTop + 22} stroke={success} strokeWidth={2.6} />
-              <SketchLine seedKey="p14/under/tick2" x1={358} y1={markTop + 22} x2={372} y2={markTop + 6} stroke={success} strokeWidth={2.6} />
-            </>
-          )}
+          <SketchRect seedKey="p14/plate" x={156} y={254} w={148} h={32} rounded stroke={plateColour} strokeWidth={2.4} fill={plateColour} />
+          <Label x={230} y={270} size={18} weight={600} fill={INK}>{plateName}</Label>
         </g>
-      )}
+      ) : null}
+
+      {polling ? (
+        <g>
+          <SketchArrow seedKey="p14/ping" x1={140} y1={238} x2={210} y2={238} stroke={accent} strokeWidth={2} />
+          <Label x={175} y={222} size={16} fill={accent}>ping</Label>
+          <SketchArrow seedKey="p14/pong" x1={320} y1={298} x2={250} y2={298} stroke={accent} strokeWidth={2} />
+          <Label x={285} y={312} size={16} fill={accent}>pong</Label>
+        </g>
+      ) : null}
+
+      {upgraded ? (
+        <g>
+          <Label x={190} y={218} size={16} fill={MUTED}>polling</Label>
+          <SketchArrow seedKey="p14/upgrade" x1={300} y1={OLD} x2={300} y2={250} stroke={success} strokeWidth={2.2} />
+          <Label x={270} y={218} size={16} fill={success}>upgrade</Label>
+        </g>
+      ) : null}
+
+      {numbered ? <Dot x={312} y={270} n={1} /> : null}
+      {numbered ? <Dot x={330} y={OLD} n={2} /> : null}
+
+      {wrong === 'socket' ? (
+        <g>
+          <SketchRect seedKey="p14/wrong/badge" x={150} y={142} w={100} h={32} rounded stroke={danger} strokeWidth={2.2} fill={danger} />
+          <Label x={200} y={158} size={16} fill={danger} weight={600}>{"'upgrade'"}</Label>
+          <SketchLine seedKey="p14/wrong/arrow" x1={134} y1={218} x2={142} y2={178} stroke={danger} strokeWidth={1.8} dashed />
+          <SketchLine seedKey="p14/wrong/x1" x1={134} y1={170} x2={150} y2={186} stroke={danger} strokeWidth={2} />
+          <SketchLine seedKey="p14/wrong/x2" x1={150} y1={170} x2={134} y2={186} stroke={danger} strokeWidth={2} />
+          <Label x={310} y={158} size={16} fill={danger}>ไม่เคยมาถึง</Label>
+        </g>
+      ) : null}
     </svg>
   );
 }

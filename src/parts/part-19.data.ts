@@ -7,7 +7,7 @@ export const meta: PartMeta = {
   "slug": "reconnect",
   "title": "reconnect: ต่อใหม่ให้เอง",
   "language": "th",
-  "slideCount": 14
+  "slideCount": 16
 };
 
 // Code the slides show, with its real output: name -> listing, name -> output.

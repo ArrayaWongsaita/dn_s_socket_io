@@ -1,6 +1,3 @@
 {
-  "example": {"branch": "main", "path": "lessons/16-handle-disconnect/server.ts", "lang": "ts", "output": "runs/16-main.txt", "outputLines": "has:handleDisconnect ได้:"},
-  "who": {"branch": "main", "path": "lessons/16-handle-disconnect/server.ts", "lang": "ts", "output": "runs/16-main.txt", "outputLines": "has:who ได้:"},
-  "runMain": {"branch": "main", "path": "lessons/16-handle-disconnect/check.test.ts", "lang": "ts", "output": "runs/16-main.txt", "outputLines": "has:✓,has:↓,has:Tests "},
-  "runSolutions": {"branch": "solutions", "path": "lessons/16-handle-disconnect/check.test.ts", "lang": "ts", "output": "runs/16-solutions.txt", "outputLines": "has:✓,has:Tests "}
+  "example": {"branch": "main", "path": "lessons/16-handle-disconnect/server.ts", "lang": "ts", "output": "runs/16-main.txt", "outputLines": "has:handleDisconnect ได้:"}
 }

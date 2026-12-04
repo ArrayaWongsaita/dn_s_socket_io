@@ -7,7 +7,7 @@ export const meta: PartMeta = {
   "slug": "what-is-socketio",
   "title": "Socket.IO คืออะไร",
   "language": "th",
-  "slideCount": 15
+  "slideCount": 21
 };
 
 // Code the slides show, with its real output: name -> listing, name -> output.

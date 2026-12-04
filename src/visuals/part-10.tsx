@@ -1,4 +1,4 @@
-import { roleColour, SketchArrow, SketchRect } from '../components';
+import { roleColour, SketchEllipse, SketchLine, SketchRect } from '../components';
 
 const INK = '#2b2b2b';
 const MUTED = '#646464';
@@ -12,125 +12,116 @@ function Label(props: { x: number; y: number; children: string; size?: number; f
   );
 }
 
-type Row = 'address' | 'gateway' | 'providers';
+function Dot(props: { x: number; y: number; n: number }) {
+  const accent = roleColour('accent');
+  return (
+    <g>
+      <SketchEllipse seedKey={`p10/dot/${props.n}`} cx={props.x} cy={props.y} w={26} h={26} stroke={accent} strokeWidth={2} fill={accent} />
+      <Label x={props.x} y={props.y + 1} size={16} weight={700} fill={accent}>{String(props.n)}</Label>
+    </g>
+  );
+}
 
-const LEFT = 12;
-const RIGHT = 236;
-const W = 212;
-/** ที่อยู่ในแถวแรกเป็นสองกล่อง: กล่องละส่วน (path กับ route, namespace กับชื่อ event) */
-const ADDRESS_A = { w: 104, h: 64, y: 42 };
-const ADDRESS_B = { x: 110, w: 102 };
-const ROW2 = { y: 132, h: 64 };
-const ROW3 = { y: 222, h: 64 };
+export type GatewayStep = 'known' | 'class' | 'namespace' | 'providers' | 'all' | 'numbered';
+export type GatewayHighlight = 'tag' | 'namespace' | 'providers';
 
 /**
- * controller กับ gateway วางข้างกัน: ที่อยู่ที่ client เรียก (path, กับ namespace + ชื่อ event)
- * → class ที่มี decorator → ที่ที่ Nest หา class นั้นเจอ (controllers, providers)
- *   focus = แถวที่สไลด์พูดถึง (ขอบหนาขึ้น พื้น tinted) แถวอื่นจางลง
- *   broken = ผิดแบบ "ลืมใส่ gateway ใน providers": class ไม่ถูกสร้าง จึงไม่มี namespace
+ * The server end of the Socket.IO line: browser on the left, the Nest server on the right, the gateway class inside it,
+ * its namespace on the wire and its entry in the module's providers. Every element sits in the same place on every slide.
+ * - known: what Part 09 left: the line reaches a gateway that was given (dashed)
+ * - class: the given class becomes Lesson10Gateway with its @WebSocketGateway tag
+ * - namespace: the wire is named /lesson10 and the class declares its namespace
+ * - providers: the module's providers card appears with the class in it
+ * - all: everything for the Summary; numbered: the same with dots 1 tag, 2 namespace, 3 providers
+ * `wrong="noproviders"` draws the providers card empty and the class dashed in the danger colour, with the client's real error.
  */
-export function GatewayMap(props: { focus?: Row; broken?: boolean }) {
-  const { focus, broken } = props;
+export function Gateway(props: { step: GatewayStep; highlight?: GatewayHighlight; wrong?: 'noproviders' }) {
+  const { step, highlight, wrong } = props;
+  const browser = roleColour('secondary');
+  const server = roleColour('primary');
   const accent = roleColour('accent');
-  const primary = roleColour('primary');
-  const neutral = roleColour('neutral');
   const danger = roleColour('danger');
-
-  const dim = (part: Row) => (focus && focus !== part ? 0.45 : 1);
-
-  const box = (props2: { key: string; x: number; y: number; w: number; h: number; stroke: string; on?: boolean; lines: string[]; wrong?: boolean; faded?: boolean }) => (
-    <g opacity={props2.faded ? 0.4 : 1}>
-      <SketchRect
-        seedKey={`p10/map/${props2.key}`}
-        x={props2.x}
-        y={props2.y}
-        w={props2.w}
-        h={props2.h}
-        rounded
-        stroke={props2.wrong ? danger : props2.on ? accent : props2.stroke}
-        strokeWidth={props2.wrong || props2.on ? 2.8 : 1.6}
-        fill={props2.wrong ? danger : props2.on ? accent : undefined}
-        dashed={props2.wrong}
-      />
-      {props2.lines.map((text, index) => (
-        <Label
-          key={text}
-          x={props2.x + props2.w / 2}
-          y={props2.y + props2.h / 2 + (index === 0 ? -14 : 14)}
-          size={16}
-          weight={index === 0 ? 600 : undefined}
-          fill={props2.wrong ? danger : INK}
-        >
-          {text}
-        </Label>
-      ))}
-    </g>
-  );
-
-  // แถวที่อยู่: สองกล่อง กล่องแรกคือส่วนที่อยู่ กล่องที่สองคือ route หรือชื่อ event
-  // ข้อความไทยมีสระและวรรณยุกต์ซ้อนเหนือตัวอักษร จึงเลื่อนลงเล็กน้อยให้อยู่ในกล่อง
-  const address = (x: number, stroke: string, on: boolean, first: string, second: string, secondDy = 0) => (
-    <g opacity={dim('address')}>
-      <SketchRect
-        seedKey={`p10/map/addr1/${x}`}
-        x={x}
-        y={ADDRESS_A.y}
-        w={ADDRESS_A.w}
-        h={ADDRESS_A.h}
-        rounded
-        stroke={on ? accent : stroke}
-        strokeWidth={on ? 2.8 : 1.6}
-        fill={on ? accent : undefined}
-      />
-      <Label x={x + ADDRESS_A.w / 2} y={ADDRESS_A.y + ADDRESS_A.h / 2} size={16} weight={600} fill={on ? accent : INK}>
-        {first}
-      </Label>
-      <SketchRect
-        seedKey={`p10/map/addr2/${x}`}
-        x={x + ADDRESS_B.x}
-        y={ADDRESS_A.y}
-        w={ADDRESS_B.w}
-        h={ADDRESS_A.h}
-        rounded
-        stroke={on ? accent : stroke}
-        strokeWidth={on ? 2.8 : 1.6}
-        fill={on ? accent : undefined}
-      />
-      <Label x={x + ADDRESS_B.x + ADDRESS_B.w / 2} y={ADDRESS_A.y + ADDRESS_A.h / 2 + secondDy} size={16} weight={600} fill={on ? accent : INK}>
-        {second}
-      </Label>
-    </g>
-  );
-
-  const down = (key: string, x: number, y1: number, y2: number, on: boolean) => (
-    <SketchArrow seedKey={`p10/map/${key}`} x1={x} y1={y1} x2={x} y2={y2} stroke={on ? accent : MUTED} strokeWidth={on ? 2.4 : 1.6} />
-  );
-
+  const known = step === 'known';
+  const showClass = !known;
+  const showNamespace = !known && (step === 'namespace' || step === 'providers' || step === 'all' || step === 'numbered');
+  const showProviders = step === 'namespace' || step === 'providers' || step === 'all' || step === 'numbered';
+  const tagLit = highlight === 'tag' || step === 'class';
+  const namespaceLit = highlight === 'namespace' || step === 'namespace';
+  const providersLit = highlight === 'providers' || step === 'providers';
+  const bad = wrong === 'noproviders';
+  const wireLabel = showNamespace ? '/lesson10' : 'Socket.IO';
   return (
-    <svg viewBox="0 0 460 330" className="rs-figure" role="img" aria-label="controller กับ gateway วางข้างกัน: path กับ namespace, class ที่มี decorator, controllers กับ providers">
-      <Label x={LEFT + W / 2} y={24} size={17} weight={600} fill={MUTED}>HTTP</Label>
-      <Label x={RIGHT + W / 2} y={24} size={17} weight={600} fill={primary}>Socket.IO</Label>
+    <svg viewBox="0 0 460 330" className="rs-figure" role="img" aria-label="gateway ฝั่ง server: browser ต่อเข้า class ที่มี namespace และอยู่ใน providers">
+      <SketchRect seedKey="p10/browser" x={14} y={112} w={88} h={104} rounded stroke={browser} strokeWidth={1.8} />
+      <Label x={58} y={164} size={16} weight={600}>browser</Label>
 
-      {address(LEFT, neutral, focus === 'address', '/lesson01', '/hello')}
-      {address(RIGHT, primary, focus === 'address', '/lesson10', 'ชื่อ event', 7)}
+      <Label x={321} y={34} size={17} weight={600} fill={server}>server</Label>
+      <SketchRect seedKey="p10/server" x={196} y={54} w={250} h={242} rounded stroke={server} strokeWidth={1.8} />
+      <SketchLine seedKey="p10/wire" x1={102} y1={164} x2={212} y2={164} stroke={bad ? danger : namespaceLit ? accent : INK} strokeWidth={2.2} />
+      <Label x={154} y={142} size={16} fill={bad ? danger : namespaceLit ? accent : MUTED}>{wireLabel}</Label>
 
-      {down('a1', LEFT + W / 2, ADDRESS_A.y + ADDRESS_A.h, ROW2.y, focus === 'gateway')}
-      {down('a2', RIGHT + W / 2, ADDRESS_A.y + ADDRESS_A.h, ROW2.y, focus === 'gateway')}
+      {known ? (
+        <g>
+          <SketchRect seedKey="p10/gateway/known" x={212} y={78} w={218} h={100} rounded dashed stroke={MUTED} strokeWidth={1.4} />
+          <Label x={321} y={116} size={16} fill={MUTED}>class ที่ให้มา</Label>
+          <Label x={321} y={146} size={16} fill={MUTED}>บท 09</Label>
+        </g>
+      ) : null}
 
-      <g opacity={dim('gateway')}>
-        {box({ key: 'r2l', x: LEFT, y: ROW2.y, w: W, h: ROW2.h, stroke: neutral, on: focus === 'gateway', lines: ['@Controller', 'Lesson01Controller'] })}
-        {box({ key: 'r2r', x: RIGHT, y: ROW2.y, w: W, h: ROW2.h, stroke: primary, on: focus === 'gateway', lines: ['@WebSocketGateway', 'Lesson10Gateway'], wrong: broken, faded: broken })}
-      </g>
+      {showClass ? (
+        <g>
+          <SketchRect
+            seedKey="p10/gateway"
+            x={212}
+            y={78}
+            w={218}
+            h={100}
+            rounded
+            stroke={bad ? danger : tagLit ? accent : server}
+            strokeWidth={tagLit ? 2.6 : 1.8}
+            fill={tagLit && !bad ? accent : undefined}
+            dashed={bad}
+          />
+          <Label x={321} y={102} size={16} weight={tagLit ? 700 : 500} fill={bad ? danger : INK}>@WebSocketGateway</Label>
+          <Label x={321} y={134} size={17} weight={600} fill={bad ? danger : INK}>Lesson10Gateway</Label>
+          {showNamespace ? (
+            <Label x={321} y={162} size={16} weight={namespaceLit ? 700 : 500} fill={namespaceLit ? accent : MUTED}>namespace: lesson10</Label>
+          ) : null}
+        </g>
+      ) : null}
 
-      {down('b1', LEFT + W / 2, ROW2.y + ROW2.h, ROW3.y, focus === 'providers')}
-      {down('b2', RIGHT + W / 2, ROW2.y + ROW2.h, ROW3.y, focus === 'providers')}
+      {showProviders ? (
+        <g>
+          <SketchRect
+            seedKey="p10/providers"
+            x={212}
+            y={192}
+            w={218}
+            h={76}
+            rounded
+            stroke={bad ? danger : providersLit ? accent : server}
+            strokeWidth={providersLit ? 2.6 : 1.8}
+            fill={providersLit && !bad ? accent : undefined}
+            dashed={bad}
+          />
+          <Label x={321} y={214} size={16} weight={600} fill={bad ? danger : providersLit ? INK : server}>providers</Label>
+          {bad ? (
+            <Label x={321} y={240} size={16} fill={danger}>ไม่มี class นี้</Label>
+          ) : (
+            <Label x={321} y={240} size={16} fill={INK}>[Lesson10Gateway]</Label>
+          )}
+        </g>
+      ) : null}
 
-      <g opacity={dim('providers')}>
-        {box({ key: 'r3l', x: LEFT, y: ROW3.y, w: W, h: ROW3.h, stroke: neutral, on: focus === 'providers', lines: ['@Module', 'controllers'] })}
-        {box({ key: 'r3r', x: RIGHT, y: ROW3.y, w: W, h: ROW3.h, stroke: primary, on: focus === 'providers', lines: ['@Module', broken ? 'providers: []' : 'providers'], wrong: broken })}
-      </g>
+      {bad ? <Label x={230} y={316} size={16} fill={danger}>client ต่อไม่ได้: Invalid namespace</Label> : null}
 
-      {broken ? <Label x={RIGHT + W / 2} y={308} size={16} weight={600} fill={danger}>ไม่ได้ใส่ gateway</Label> : null}
+      {step === 'numbered' ? (
+        <g>
+          <Dot x={218} y={102} n={1} />
+          <Dot x={154} y={116} n={2} />
+          <Dot x={226} y={214} n={3} />
+        </g>
+      ) : null}
     </svg>
   );
 }

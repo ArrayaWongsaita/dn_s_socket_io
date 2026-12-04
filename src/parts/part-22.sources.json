@@ -1,6 +1,3 @@
 {
-  "exampleConnect": {"branch": "main", "path": "lessons/22-effect-strict-mode/client.ts", "lang": "ts", "output": "runs/22-main.txt", "outputLines": "has:cleanup ของ connect ได้:"},
-  "exampleStart": {"branch": "main", "path": "lessons/22-effect-strict-mode/client.ts", "lang": "ts", "output": "runs/22-main.txt", "outputLines": "has:start แล้ว news:"},
-  "runMain": {"branch": "main", "path": "lessons/22-effect-strict-mode/check.test.ts", "lang": "ts", "output": "runs/22-main.txt", "outputLines": "has:✓,has:↓,has:Tests "},
-  "runSolutions": {"branch": "solutions", "path": "lessons/22-effect-strict-mode/check.test.ts", "lang": "ts", "output": "runs/22-solutions.txt", "outputLines": "has:✓,has:Tests "}
+  "exampleConnect": {"branch": "main", "path": "lessons/22-effect-strict-mode/client.ts", "lang": "ts", "output": "runs/22-main.txt", "outputLines": "has:cleanup ของ connect ได้:"}
 }

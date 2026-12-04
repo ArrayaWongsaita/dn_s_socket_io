@@ -7,7 +7,7 @@ export const meta: PartMeta = {
   "slug": "ws-broadcast",
   "title": "ส่งหาทุกคนด้วยการวนลูปเอง",
   "language": "th",
-  "slideCount": 15
+  "slideCount": 16
 };
 
 // Code the slides show, with its real output: name -> listing, name -> output.

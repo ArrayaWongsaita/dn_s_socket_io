@@ -7,7 +7,7 @@ export const meta: PartMeta = {
   "slug": "polling",
   "title": "Polling: ถามซ้ำทุก N วินาที",
   "language": "th",
-  "slideCount": 15
+  "slideCount": 22
 };
 
 // Code the slides show, with its real output: name -> listing, name -> output.

@@ -7,7 +7,7 @@ export const meta: PartMeta = {
   "slug": "ack-timeout",
   "title": "รอ ack ได้ไม่เกินกี่ ms",
   "language": "th",
-  "slideCount": 13
+  "slideCount": 14
 };
 
 // Code the slides show, with its real output: name -> listing, name -> output.

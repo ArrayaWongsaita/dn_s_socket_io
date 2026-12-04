@@ -1,5 +1,5 @@
-import { A, Anatomy, C, Cover, Deck, Error, Example, Explain, Objectives, Output, Sources, Steps, Summary, Topic } from '../components';
-import { Ears, HandlerMismatch } from '../visuals/part-21';
+import { A, Anatomy, B, C, Cover, Deck, Error, Example, Explain, Flow, Sources, Summary } from '../components';
+import { Listeners } from '../visuals/part-21';
 import { listings, meta, outputs } from './part-21.data';
 
 const T1 = 'on / off: ติดและถอด listener';
@@ -10,46 +10,41 @@ export default function Part21() {
       <Cover
         id="21-001"
         section="Opening"
-        title={<>{T1}</>}
-        body={<>socket มีหูไว้ฟัง event หลายข้าง — บทนี้คือการถอดข้างที่ไม่ต้องฟังแล้ว</>}
+        title={<>on / off: ติดและถอด listener</>}
+        body={<>จบบทนี้: ติด listener ด้วย <C>socket.on</C> และถอดเฉพาะตัวที่ให้ไปด้วย <C>socket.off(event, handler)</C></>}
       />
 
-      <Objectives
+      <Explain
         id="21-002"
         section="Opening"
-        title={<>จบบทนี้คุณจะ…</>}
-        items={[
-          <>ติด listener ด้วย <C>socket.on(event, handler)</C></>,
-          <>ถอดตัวที่ให้ไปด้วย <C>socket.off(event, handler)</C></>,
-          <>รู้ว่า <C>off(event)</C> เดี่ยว ๆ ถอดทุก listener ของ event นั้น</>,
-        ]}
+        title={<>สิ่งที่บท 20 ทิ้งไว้ให้</>}
+        body={<>socket ตัวเดียวใน store ที่ต่อแล้ว และ function ที่ผูกไว้กับมัน (เรียกว่า <B>listener</B>) ซึ่งยังอยู่แม้หน้าเว็บเปลี่ยน</>}
+        visual={<Listeners step="known" />}
       />
 
-      <Topic id="21-003" section={T1} title={<>{T1}</>} body={<>ติดหูไว้ได้หลายข้าง ถอดต้องบอกว่าเอาข้างไหน</>} visual={<Ears />} />
+      <Explain
+        id="21-003"
+        section={T1}
+        phase="know"
+        title={<>event หนึ่งลูกเดินไปถึง listener</>}
+        body={<>server ส่ง <C>announce</C> มาพร้อม <C>'ข่าวใหม่'</C> · socket เรียก function ที่ผูกไว้ · function นั้นจึงเก็บข่าวลง store</>}
+        visual={<Listeners step="trace" />}
+      />
 
       <Explain
         id="21-004"
         section={T1}
-        phase="know"
-        title={<>on: หนึ่งครั้ง ได้หูเพิ่มหนึ่งข้าง</>}
-        body={<>ผูก function หนึ่งตัวเข้ากับชื่อ event — เรียกซ้ำอีกครั้งก็ได้อีกหู หนึ่ง event จึงมี listener ได้หลายตัว</>}
-        visual={<Ears mode="on" />}
-      />
-
-      <Explain
-        id="21-005"
-        section={T1}
-        phase="know"
-        title={<>off: ถอดหูข้างที่บอก ไม่ใช่ทั้งฝูง</>}
-        body={<><C>socket.off(event, handler)</C> ถอด listener ตัวที่ให้ไป — ตัวอื่นที่ฟัง event เดียวกันยังอยู่ ให้แค่ชื่อ event จึงถอดหมดทุกตัว</>}
-        visual={<Ears mode="off" />}
+        phase="parts"
+        title={<>ต่อไป: 4 ส่วนของ socket.on</>}
+        body={<>4 สไลด์ต่อไปดูทีละส่วนตามเลขในภาพ: <C>socket</C>, <C>.on</C>, <C>event</C> และ <C>handler</C></>}
+        visual={<Listeners step="numbered" />}
       />
 
       <Anatomy
-        id="21-006"
+        id="21-005"
         section={T1}
         phase="parts"
-        title={<>ส่วนประกอบของ socket.on</>}
+        title={<>ส่วนที่ 1 socket: ตัวที่ io() สร้างไว้</>}
         pieces={[
           { text: 'socket', n: 1 },
           { text: '.on(', n: 2 },
@@ -59,104 +54,120 @@ export default function Part21() {
           { text: ')' },
         ]}
         items={[
-          <>ตัว socket ที่ <C>io()</C> คืนมา</>,
-          <>วิธีติด listener</>,
+          <>ตัวเดิมใน store จึงได้ยิน</>,
+          <><C>.on</C> คือวิธีติด listener</>,
           <>ชื่อ event ที่จะฟัง</>,
-          <>function ที่จะถูกเรียกเมื่อ event นั้นมา</>,
+          <>function ที่ถูกเรียกทุกครั้ง (listener ตัวนั้น)</>,
         ]}
       />
 
-      <Anatomy
+      <Explain
+        id="21-006"
+        section={T1}
+        phase="parts"
+        title={<>ส่วนที่ 2 .on: ติดเพิ่มหนึ่งตัวทุกครั้ง</>}
+        body={<>เรียกซ้ำได้หลายตัวของ event เดียว ถูกเรียกตามลำดับ · ต่างจาก <C>once</C> (บท 13) ที่ฟังครั้งเดียวแล้วถอดตัวเอง</>}
+        visual={<Listeners step="list" highlight="on" />}
+      />
+
+      <Explain
         id="21-007"
         section={T1}
         phase="parts"
-        title={<>ส่วนประกอบของ socket.off</>}
-        pieces={[
-          { text: 'socket', n: 1 },
-          { text: '.off(', n: 2 },
-          { text: 'event', n: 3 },
-          { text: ', ' },
-          { text: 'handler', n: 4 },
-          { text: ')' },
-        ]}
-        items={[
-          <>socket ตัวที่ <C>on</C> ไว้</>,
-          <>วิธีถอด listener</>,
-          <>ชื่อ event ที่เคยฟัง</>,
-          <>function ตัวเดิมที่ <C>on</C> รับไว้</>,
-        ]}
-        body={<>ไม่ส่ง handler = ถอดทุกตัวของ event นั้น</>}
+        title={<>ส่วนที่ 3 event: ชื่อที่ต้องตรงกับ server</>}
+        body={<>server ตอบกลับด้วย <C>client.emit('announce', …)</C> ที่ให้มาแล้ว · ฝั่ง browser จึงต้อง <C>on</C> ชื่อเดียวกัน</>}
+        visual={<Listeners step="list" highlight="event" />}
       />
 
-      <Example
+      <Explain
         id="21-008"
         section={T1}
-        phase="example"
-        title={<>ตัวอย่างที่ให้มา: listen เก็บ function ไว้</>}
-        body={<>สร้าง onAnnounce เก็บลงตัวแปร handler แล้ว <C>on</C> — check ส่ง shout แล้วพิมพ์ข่าวที่ได้</>}
-        snippet="exampleListen"
-        lines={[[43, 49]]}
-        highlight={[[47, 47]]}
+        phase="parts"
+        title={<>ส่วนที่ 4 handler: function ที่ถูกเรียก</>}
+        body={<>function ที่ถูกเรียกทุกครั้งที่ event มา มันได้ <C>'ข่าวใหม่'</C> มาแล้วเก็บลง news · เป็นตัวเดียวกับที่ <C>off</C> ต้องรู้จัก</>}
+        visual={<Listeners step="list" highlight="handler" />}
+      />
+
+      <Explain
+        id="21-009"
+        section={T1}
+        phase="parts"
+        title={<>off(event, handler): ถอดตัวเดิมที่ให้ไป</>}
+        body={<>ใช้ชื่อ event เดิมกับ function ตัวเดิม · ตัวอื่นที่ฟัง event นั้นยังอยู่</>}
+        visual={<Listeners step="off" />}
+      />
+
+      <Explain
+        id="21-010"
+        section={T1}
+        phase="parts"
+        title={<>off(event) เดียว: ถอดทั้ง event</>}
+        body={<>ไม่ส่ง handler แปลว่าถอดทุกตัวของ event นั้น รวมตัวที่ส่วนอื่นของหน้าผูกไว้ด้วย</>}
+        visual={<Listeners step="offAll" />}
       />
 
       <Example
-        id="21-009"
+        id="21-011"
         section={T1}
         phase="example"
-        title={<>ตัวอย่างที่ให้มา: ถอด listener ของ connect</>}
-        body={<>onConnect ถอดตัวมันเองออกหลังต่อสำเร็จ check นับ listener ของ connect ที่เหลือ</>}
-        snippet="exampleOff"
-        lines={[[30, 38]]}
+        title={<>ตัวอย่างที่ให้มา: onConnect ถอดตัวเอง</>}
+        body={<>onConnect เก็บสถานะแล้วถอดตัวเองออก · check นับด้วย <C>socket.listeners('connect')</C> ได้ 0</>}
+        snippet="example"
+        lines={[[32, 36]]}
         highlight={[[34, 34]]}
       />
 
+      <Explain
+        id="21-012"
+        section={T1}
+        phase="watchout"
+        title={<>ต่อไป: 2 ข้อผิดพลาดที่เงียบ</>}
+        body={<>2 สไลด์ต่อไปอ่านตามลำดับนี้ ทั้งคู่ไม่มี error ขึ้น มีแต่อาการที่เห็นบนหน้าเว็บ</>}
+        visual={<Flow steps={['อาการ', 'สาเหตุ', 'วิธีแก้']} />}
+      />
+
       <Error
-        id="21-010"
+        id="21-013"
         section={T1}
         phase="watchout"
         title={<>off ด้วย function ตัวใหม่</>}
-        symptom={<>กดหยุดฟังแล้ว แต่ listener ยังทำงาน</>}
-        cause={<>off ต้องได้ตัวเดียวกับที่ on เก็บไว้</>}
-        fix={<>เก็บ function ที่ on รับไว้ แล้วส่งตัวนั้นให้ off</>}
-        visual={<HandlerMismatch />}
+        symptom={<>กดหยุดฟังแล้วข่าวยังเข้า</>}
+        cause={<><C>off</C> เทียบกับ function ตัวเดิม ไม่ใช่ตัวใหม่</>}
+        fix={<>เก็บ function ที่ให้ <C>on</C> ไว้ ส่งตัวเดิม</>}
+        visual={<Listeners step="list" wrong="new" />}
       />
 
-      <Steps
-        id="21-011"
-        section="Closing"
-        title={<>ลงมือทำบท 21</>}
-        items={[
-          <>เปิด <C>lessons/21-on-off/client.ts</C></>,
-          <>ใต้ 👉 ลบ <C>todo(1)</C> แล้วเขียนข้อ 1</>,
-          <>ตัวอย่างกับ <C>server.ts</C> ให้มาแล้ว</>,
-          <><C>pnpm chapter 21</C> · <C>pnpm dev</C> เปิดหน้าบท 21</>,
-        ]}
+      <Error
+        id="21-014"
+        section={T1}
+        phase="watchout"
+        title={<>on ซ้ำทุกครั้งที่กดฟัง</>}
+        symptom={<>ข่าวเดียวกันขึ้นสองครั้ง</>}
+        cause={<><C>on</C> เพิ่มตัวใหม่ทับตัวเก่าที่ไม่ถูกถอด</>}
+        fix={<>ถอดตัวเก่าออกก่อน แล้วค่อย <C>on</C> ใหม่</>}
+        visual={<Listeners step="list" wrong="twice" />}
       />
-
-      <Output id="21-012" section="Closing" title={<>ก่อนทำ: ข้อ 1 ยังไม่ทำ</>} body={<>ผลรันจริงบน branch main</>} snippet="runMain" />
-
-      <Output id="21-013" section="Closing" title={<>ทำเสร็จ: ผ่านทุกข้อ</>} body={<>ผลรันจริงบน branch solutions</>} snippet="runSolutions" />
 
       <Summary
-        id="21-014"
+        id="21-015"
         section="Closing"
-        title={<>สรุป และบทถัดไป</>}
+        title={<>ทำได้แล้ว และบทถัดไป</>}
         items={[
-          <>หนึ่ง <C>on</C> = หนึ่ง listener</>,
-          <><C>off(event, handler)</C> ถอดเฉพาะตัวนั้น</>,
-          <><C>off(event)</C> ถอดทุกตัวของ event นั้น</>,
-          <>บท 22: <C>useEffect</C> กับ cleanup</>,
+          <><C>off(event, handler)</C> ใช้ function ตัวเดิม</>,
+          <><C>off(event)</C> ถอดทุกตัวของ event</>,
+          <>บท 22: <C>useEffect</C>, cleanup และ Strict Mode</>,
+          <>แบบฝึก: <C>lessons/21-on-off</C></>,
         ]}
-        visual={<Ears mode="offAll" />}
+        visual={<Listeners step="off" />}
       />
 
       <Sources
-        id="21-015"
+        id="21-016"
         section="Closing"
         title={<>แหล่งอ้างอิง</>}
         items={[
-          <A href="https://socket.io/docs/v4/listening-to-events/">Socket.IO: Listening to events</A>,
-          <A href="https://socket.io/docs/v4/client-api/">Socket.IO: Client API — socket.on / socket.off</A>,
+          <A href="https://socket.io/docs/v4/listening-to-events/">Socket.IO Documentation: Listening to events</A>,
+          <A href="https://socket.io/docs/v4/client-api/">Socket.IO Documentation: Client API — socket.off / socket.listeners</A>,
         ]}
       />
     </Deck>

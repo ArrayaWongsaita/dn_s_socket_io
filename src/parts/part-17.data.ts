@@ -7,7 +7,7 @@ export const meta: PartMeta = {
   "slug": "disconnect-reason",
   "title": "client เห็นว่าสายหลุดเพราะอะไร",
   "language": "th",
-  "slideCount": 12
+  "slideCount": 15
 };
 
 // Code the slides show, with its real output: name -> listing, name -> output.

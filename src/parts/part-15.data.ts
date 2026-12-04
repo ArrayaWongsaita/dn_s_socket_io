@@ -5,9 +5,9 @@ export const meta: PartMeta = {
   "course": "socketio-50",
   "part": 15,
   "slug": "handle-connection",
-  "title": "handleConnection: server รู้ว่าใครต่อเข้ามา",
+  "title": "server รู้ว่าใครเข้า",
   "language": "th",
-  "slideCount": 14
+  "slideCount": 15
 };
 
 // Code the slides show, with its real output: name -> listing, name -> output.

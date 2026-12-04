@@ -1,6 +1,3 @@
 {
-  "exampleListen": {"branch": "main", "path": "lessons/21-on-off/client.ts", "lang": "ts", "output": "runs/21-main.txt", "outputLines": "has:news หลังฟัง:"},
-  "exampleOff": {"branch": "main", "path": "lessons/21-on-off/client.ts", "lang": "ts", "output": "runs/21-main.txt", "outputLines": "has:off ได้:"},
-  "runMain": {"branch": "main", "path": "lessons/21-on-off/check.test.ts", "lang": "ts", "output": "runs/21-main.txt", "outputLines": "has:✓,has:↓,has:Tests "},
-  "runSolutions": {"branch": "solutions", "path": "lessons/21-on-off/check.test.ts", "lang": "ts", "output": "runs/21-solutions.txt", "outputLines": "has:✓,has:Tests "}
+  "example": {"branch": "main", "path": "lessons/21-on-off/client.ts", "lang": "ts", "output": "runs/21-main.txt", "outputLines": "has:off ได้:"}
 }

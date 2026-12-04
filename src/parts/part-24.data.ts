@@ -7,7 +7,7 @@ export const meta: PartMeta = {
   "slug": "message-body",
   "title": "server แกะข้อมูลด้วย @MessageBody",
   "language": "th",
-  "slideCount": 13
+  "slideCount": 11
 };
 
 // Code the slides show, with its real output: name -> listing, name -> output.
