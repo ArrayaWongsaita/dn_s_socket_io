@@ -1,10 +1,10 @@
-import { roleColour, SketchArrow, SketchLine, SketchRect } from '../components';
+import { roleColour, SketchArrow, SketchEllipse, SketchLine, SketchRect } from '../components';
 
 const INK = '#2b2b2b';
 const MUTED = '#646464';
 
 function Label(props: { x: number; y: number; children: string; size?: number; fill?: string; anchor?: 'start' | 'middle' | 'end'; weight?: number }) {
-  const { x, y, children, size = 16, fill = INK, anchor = 'middle', weight } = props;
+  const { x, y, children, size = 18, fill = INK, anchor = 'middle', weight } = props;
   return (
     <text x={x} y={y} fontSize={size} fill={fill} textAnchor={anchor} dominantBaseline="middle" fontWeight={weight}>
       {children}
@@ -12,111 +12,120 @@ function Label(props: { x: number; y: number; children: string; size?: number; f
   );
 }
 
-function Cross({ seedKey, x, y, r = 7 }: { seedKey: string; x: number; y: number; r?: number }) {
-  const danger = roleColour('danger');
+function Dot(props: { x: number; y: number; n: number }) {
+  const accent = roleColour('accent');
   return (
-    <>
-      <SketchLine seedKey={`${seedKey}/1`} x1={x - r} y1={y - r} x2={x + r} y2={y + r} stroke={danger} strokeWidth={2.6} />
-      <SketchLine seedKey={`${seedKey}/2`} x1={x + r} y1={y - r} x2={x - r} y2={y + r} stroke={danger} strokeWidth={2.6} />
-    </>
+    <g>
+      <SketchEllipse seedKey={`p41/dot/${props.n}`} cx={props.x} cy={props.y} w={26} h={26} stroke={accent} strokeWidth={2} fill={accent} />
+      <Label x={props.x} y={props.y + 1} size={16} weight={700} fill={accent}>{String(props.n)}</Label>
+    </g>
   );
 }
 
+export type AuthStep = 'known' | 'carry' | 'ask' | 'numbered' | 'later';
+
 /**
- * handshake ของการต่อเข้า namespace: client แนบ auth ไปกับ handshake ครั้งเดียว
- * server เก็บค่านั้นไว้คู่กับ socket ของสายนั้น
- *   mode="overview" = ภาพเต็ม ยังไม่มีอะไรวิ่ง (สไลด์แบ่งหัวข้อ)
- *   mode="trace"    = auth วิ่งไปกับ handshake แล้วถูกเก็บไว้กับ socket
+ * One drawing for the whole Part: the tab on the left with the options it sends, the connect to the server with the box
+ * that travels with it, and the server's card that keeps the name next to `socket.id`. Every element sits in the same
+ * place on every slide.
+ * - known: the connect and its address only; the server knows `socket.id` and `handshake.auth` is still empty
+ * - carry: the `auth` option and its object appear in the tab, with the same box on the connect
+ * - ask: the box lands in `handshake.auth`, and `whoami` is answered from it
+ * - numbered: ask with the four parts numbered (options, `auth`, the object, the server's card)
+ * `wrong="string"` sends a string (the slot stays empty, `whoami` answers `(ไม่มีชื่อ)`); `wrong="changed"` changes the
+ * object after the connect, while the server keeps what arrived.
  */
-export function HandshakeAuth({ mode = 'overview' }: { mode?: 'overview' | 'trace' }) {
-  const tracing = mode === 'trace';
+export function HandshakeAuth(props: { step: AuthStep; highlight?: 1 | 3; wrong?: 'string' | 'changed' }) {
+  const { step, highlight, wrong } = props;
   const browser = roleColour('secondary');
   const server = roleColour('primary');
   const accent = roleColour('accent');
-  const success = roleColour('success');
-  const flow = tracing ? accent : INK;
-  return (
-    <svg viewBox="0 0 460 330" className="rs-figure" role="img" aria-label="handshake แนบ auth ไปกับตอนต่อ server เก็บไว้กับ socket">
-      <SketchRect seedKey="p40/hs/browser" x={12} y={56} w={104} h={200} rounded stroke={browser} strokeWidth={1.8} />
-      <Label x={64} y={156} size={18} weight={600}>browser</Label>
-
-      <SketchRect seedKey="p40/hs/server" x={344} y={56} w={104} h={200} rounded stroke={server} strokeWidth={1.8} />
-      <Label x={396} y={82} size={18} weight={600}>server</Label>
-      <SketchRect
-        seedKey="p40/hs/socket"
-        x={352}
-        y={104}
-        w={88}
-        h={88}
-        rounded
-        stroke={tracing ? success : server}
-        strokeWidth={tracing ? 2.8 : 1.6}
-        fill={tracing ? success : undefined}
-      />
-      <Label x={396} y={135} fill={tracing ? INK : server} weight={600}>socket</Label>
-      <Label x={396} y={161} fill={accent} weight={600}>auth</Label>
-
-      <Label x={230} y={70} fill={tracing ? accent : MUTED} weight={tracing ? 600 : undefined}>handshake</Label>
-      <SketchArrow seedKey="p40/hs/out" x1={120} y1={120} x2={184} y2={120} stroke={flow} strokeWidth={tracing ? 2.6 : 1.8} />
-      <SketchArrow seedKey="p40/hs/in" x1={276} y1={120} x2={340} y2={120} stroke={flow} strokeWidth={tracing ? 2.6 : 1.8} />
-
-      <SketchRect
-        seedKey="p40/hs/auth"
-        x={188}
-        y={90}
-        w={84}
-        h={60}
-        rounded
-        stroke={accent}
-        strokeWidth={tracing ? 3 : 2}
-        fill={tracing ? accent : undefined}
-      />
-      <Label x={230} y={110} fill={accent} weight={600}>auth</Label>
-      <Label x={230} y={136} fill={INK}>{'{ name }'}</Label>
-    </svg>
-  );
-}
-
-const ROWS = [
-  { key: 'connect', when: 'ตอนต่อ', what: 'แนบ auth', result: 'server เห็นชื่อ' },
-  { key: 'change', when: 'หลังต่อ', what: 'แก้ auth', result: 'server ไม่เห็น' },
-  { key: 'again', when: 'ต่อใหม่', what: 'แนบ auth ใหม่', result: 'server เห็นชื่อใหม่' },
-] as const;
-
-/**
- * auth ไปกับ handshake ครั้งเดียวตอนต่อ: แก้ทีหลังแล้วสายเดิมไม่รู้ ต้องต่อใหม่
- *   สามแถว: ทางที่ถูก (ตอนต่อ) · ที่ผิด (แก้หลังต่อ) · ทางแก้ (ต่อใหม่)
- */
-export function AuthWhen() {
-  const success = roleColour('success');
   const danger = roleColour('danger');
+  const carries = step !== 'known';
+  const settled = step === 'ask' || step === 'numbered' || step === 'later';
+  const stringWrong = wrong === 'string';
+  const changedWrong = wrong === 'changed';
+  const showAsk = settled || stringWrong;
+  const valueText = stringWrong || changedWrong ? danger : INK;
+  const optionFill = highlight === 1 ? accent : undefined;
+  const valueFill = highlight === 3 ? accent : undefined;
   return (
-    <svg viewBox="0 0 460 330" className="rs-figure" role="img" aria-label="auth ส่งตอนต่อครั้งเดียว แก้หลังต่อไม่ถึง server ต้องต่อใหม่">
-      {ROWS.map((row, index) => {
-        const y = 24 + index * 110;
-        const middle = y + 32;
-        const wrong = row.key === 'change';
-        const tone = wrong ? danger : success;
-        return (
-          <g key={row.key}>
-            <SketchRect seedKey={`p40/when/${row.key}`} x={14} y={y} w={196} h={64} rounded stroke={tone} strokeWidth={wrong ? 2.2 : 1.8} />
-            <Label x={112} y={y + 20} fill={wrong ? danger : MUTED}>{row.when}</Label>
-            <Label x={112} y={y + 47} size={17} fill={wrong ? danger : INK} weight={600}>{row.what}</Label>
-            <SketchArrow
-              seedKey={`p40/when/arrow/${row.key}`}
-              x1={216}
-              y1={middle}
-              x2={wrong ? 248 : 264}
-              y2={middle}
-              stroke={tone}
-              strokeWidth={wrong ? 2 : 2.4}
-              dashed={wrong}
-            />
-            {wrong ? <Cross seedKey={`p40/when/cross`} x={257} y={middle} /> : null}
-            <Label x={272} y={middle} size={17} fill={tone} anchor="start" weight={600}>{row.result}</Label>
-          </g>
-        );
-      })}
+    <svg viewBox="0 0 460 330" className="rs-figure" role="img" aria-label="ส่งชื่อไปกับตอนต่อ และ server อ่านที่ handshake.auth">
+      <SketchRect seedKey="p41/browser" x={12} y={22} w={140} h={52} rounded stroke={browser} strokeWidth={1.8} />
+      <Label x={82} y={48} weight={600}>แท็บ</Label>
+
+      {carries ? (
+        <g>
+          <SketchLine seedKey="p41/connect/tail" x1={156} y1={70} x2={166} y2={70} stroke={MUTED} strokeWidth={1.8} />
+          <SketchArrow seedKey="p41/connect/head" x1={300} y1={70} x2={310} y2={70} stroke={MUTED} strokeWidth={1.8} />
+        </g>
+      ) : (
+        <SketchArrow seedKey="p41/connect" x1={156} y1={70} x2={310} y2={70} stroke={MUTED} strokeWidth={1.8} />
+      )}
+      <Label x={228} y={30} size={16} fill={MUTED}>/lesson41</Label>
+      <Label x={228} y={108} size={16} fill={MUTED}>ตอนต่อ</Label>
+
+      {carries ? (
+        <g>
+          <SketchRect
+            seedKey="p41/option"
+            x={12}
+            y={88}
+            w={140}
+            h={150}
+            rounded
+            stroke={highlight === 1 ? accent : browser}
+            strokeWidth={highlight === 1 ? 2.8 : 1.6}
+            fill={optionFill}
+          />
+          <Label x={82} y={106} size={16} fill={MUTED}>options</Label>
+          <SketchRect seedKey="p41/key" x={20} y={116} w={124} h={32} rounded stroke={accent} strokeWidth={1.6} />
+          <Label x={82} y={132} weight={700}>auth</Label>
+          <SketchRect seedKey="p41/value" x={24} y={158} w={124} h={38} rounded stroke={accent} strokeWidth={highlight === 3 ? 2.8 : 1.6} fill={valueFill} />
+          <Label x={86} y={177} size={16} fill={valueText}>{stringWrong ? "'x'" : changedWrong ? "{ name: 'y' }" : "{ name: 'x' }"}</Label>
+          {changedWrong ? <Label x={86} y={214} size={16} fill={danger}>ไม่วิ่งไป</Label> : null}
+          <SketchRect seedKey="p41/box" x={166} y={52} w={134} h={38} rounded stroke={stringWrong ? danger : accent} strokeWidth={2} />
+          <Label x={233} y={71} size={16} fill={stringWrong ? danger : INK}>{stringWrong ? "'x'" : "{ name: 'x' }"}</Label>
+        </g>
+      ) : null}
+
+      <SketchRect seedKey="p41/server" x={310} y={22} w={136} h={254} rounded stroke={server} strokeWidth={1.8} />
+      <Label x={378} y={44} weight={600}>server</Label>
+      <SketchRect seedKey="p41/id" x={320} y={58} w={116} h={34} rounded stroke={server} strokeWidth={1.6} />
+      <Label x={378} y={75} size={16}>socket.id</Label>
+      <Label x={378} y={114} size={16} fill={MUTED}>handshake.auth</Label>
+      <SketchRect
+        seedKey="p41/slot"
+        x={320}
+        y={132}
+        w={116}
+        h={40}
+        rounded
+        stroke={settled ? accent : stringWrong ? danger : MUTED}
+        strokeWidth={settled ? 2 : 1.4}
+        dashed={!settled}
+      />
+      <Label x={378} y={152} size={16} fill={settled ? INK : stringWrong ? danger : MUTED}>
+        {settled ? "{ name: 'x' }" : 'ยังว่าง'}
+      </Label>
+
+      {showAsk ? (
+        <g>
+          <SketchArrow seedKey="p41/ask" x1={156} y1={210} x2={310} y2={210} stroke={accent} strokeWidth={1.8} />
+          <Label x={228} y={190} size={16}>whoami</Label>
+          <SketchArrow seedKey="p41/answer" x1={310} y1={244} x2={156} y2={244} stroke={stringWrong ? danger : accent} strokeWidth={1.8} />
+          <Label x={228} y={258} size={16} weight={700} fill={stringWrong ? danger : accent}>{stringWrong ? '(ไม่มีชื่อ)' : 'x'}</Label>
+        </g>
+      ) : null}
+
+      {step === 'numbered' ? (
+        <g>
+          <Dot x={168} y={104} n={1} />
+          <Dot x={168} y={132} n={2} />
+          <Dot x={168} y={177} n={3} />
+          <Dot x={300} y={152} n={4} />
+        </g>
+      ) : null}
     </svg>
   );
 }

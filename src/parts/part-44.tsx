@@ -1,171 +1,162 @@
-import { A, Anatomy, B, C, Cover, Deck, Error, Example, Explain, Objectives, Output, Sources, Steps, Summary, Topic } from '../components';
-import { JoinRoom } from '../visuals/part-44';
+import { A, Anatomy, B, C, Code, Cover, Deck, Error, Example, Explain, Flow, Sources, Summary } from '../components';
+import { RoomJoin } from '../visuals/part-44';
 import { listings, meta, outputs } from './part-44.data';
 
-const topic = 'room:join พร้อม ack';
+const TOPIC = 'room:join พร้อม ack';
 
 export default function Part44() {
   return (
-    <>
-      <style>{`
-        .rs-phone [data-slide="43-008"] .rs-row {
-          display: flex;
-        }
-        .rs-phone [data-slide="43-008"] .rs-ln {
-          flex: none;
-        }
-        .rs-phone [data-slide="43-008"] .rs-src {
-          min-width: 0;
-          white-space: pre-wrap;
-          overflow-wrap: anywhere;
-        }
-      `}</style>
-      <Deck meta={meta} diagrams={{}} listings={listings} outputs={outputs}>
-        <Cover id="44-001" section="Opening" title={<>{meta.title}</>} body={<>ให้แท็บรู้ว่าเข้าห้องสำเร็จแล้ว</>} />
+    <Deck meta={meta} diagrams={{}} listings={listings} outputs={outputs}>
+      <Cover
+        id="44-001"
+        section="Opening"
+        title={<>เข้าห้องแชทพร้อม ack</>}
+        body={<>จบบทนี้: ให้แท็บขอเข้าห้องแชทด้วย <C>room:join</C> แล้วรู้จาก <C>ack</C> ว่าเข้าห้องไหนสำเร็จ</>}
+      />
 
-        <Objectives
-          id="44-002"
-          section="Opening"
-          title={<>จบบทนี้คุณจะ…</>}
-          items={[
-            <>ชี้ได้ว่า handler ของ <C>room:join</C> รับชื่อห้องกับ socket จากไหน</>,
-            <>พา socket เข้าห้อง แล้วตอบ <B>ack ว่าเข้าแล้ว</B></>,
-          ]}
-        />
+      <Explain
+        id="44-002"
+        section="Opening"
+        title={<>สิ่งที่คุณมีอยู่แล้ว</>}
+        body={<>บท 43 ให้ทุกสายมีชื่อใน <C>socket.data</C> · บท 36 ให้ server พา socket เข้าห้องได้ · แต่ browser ไม่เห็นห้อง จึงไม่รู้ว่าเข้าหรือยัง</>}
+        visual={<RoomJoin step="known" />}
+      />
 
-        <Topic id="44-003" section={topic} title={<>{topic}</>} visual={<JoinRoom />} />
+      <Explain
+        id="44-003"
+        section={TOPIC}
+        phase="know"
+        title={<>room:join: ขอเข้าห้อง แล้วได้คำตอบกลับมา</>}
+        body={<>แท็บส่งชื่อห้องไปกับ <C>room:join</C> · server พา socket เข้าห้องนั้น แล้ว <C>return</C> คำตอบกลับมา เรียกว่า <B>ack</B> ของห้อง</>}
+        visual={<RoomJoin step="full" highlight="ask" />}
+      />
 
-        <Explain
-          id="44-004"
-          section={topic}
-          phase="know"
-          title={<>เข้าห้องให้เสร็จก่อนตอบ</>}
-          body={<>แท็บขอเข้า <C>general</C> ผ่าน <C>room:join</C> พอ server เพิ่ม socket เข้าห้องแล้วจึงตอบ <B>ack</B> ว่าเข้าแล้ว</>}
-          visual={<JoinRoom mode="trace" />}
-        />
+      <Explain
+        id="44-004"
+        section={TOPIC}
+        phase="parts"
+        title={<>ต่อไป: 4 ส่วนของ room:join</>}
+        body={<>4 สไลด์ต่อไปดูทีละส่วน: ชื่อ event · ข้อมูลที่ไปด้วย · การเข้าห้อง · คำตอบที่กลับมา</>}
+        visual={<RoomJoin step="numbered" />}
+      />
 
-        <Anatomy
-          id="44-005"
-          section={topic}
-          phase="parts"
-          title={<>event นี้เข้า handler ไหน</>}
-          pieces={[
-            { text: '@SubscribeMessage(', n: 1 },
-            { text: "'eventName')", n: 2 },
-          ]}
-          items={[
-            <>วาง decorator เหนือ handler ที่จะรับ event</>,
-            <>ใส่ชื่อ event ที่ client ส่งมา เช่น <C>room:join</C></>,
-          ]}
-        />
+      <Explain
+        id="44-005"
+        section={TOPIC}
+        phase="parts"
+        title={<>ส่วนที่ 1 ชื่อ event: สองฝั่งต้องตรงกัน</>}
+        body={<><C>emitWithAck('room:join', …)</C> ที่ browser = <C>@SubscribeMessage('room:join')</C> ที่ server; ชื่อไม่ตรง = ไม่มีใครรับ event</>}
+        visual={<RoomJoin step="full" highlight="name" />}
+      />
 
-        <Anatomy
-          id="44-006"
-          section={topic}
-          phase="parts"
-          title={<>handler รับอะไรบ้าง</>}
-          pieces={[
-            { text: '@MessageBody() room', n: 1 },
-            { text: ', ' },
-            { text: '@ConnectedSocket() client', n: 2 },
-          ]}
-          items={[
-            <>ชื่อห้องที่ส่งมากับ event เข้า <C>room</C></>,
-            <>socket ของคนที่ส่ง event เข้า <C>client</C></>,
-          ]}
-        />
+      <Anatomy
+        id="44-006"
+        section={TOPIC}
+        phase="parts"
+        title={<>ส่วนที่ 2 ข้อมูลที่ไปด้วย: ชื่อห้อง</>}
+        pieces={[
+          { text: '@MessageBody()', n: 1 },
+          { text: ' room', n: 2 },
+          { text: ': string', n: 3 },
+        ]}
+        items={[
+          <>ข้อมูลที่มากับ event มาถึงพารามิเตอร์นี้</>,
+          <>handler เอาไปใช้ต่อตอนเข้าห้อง</>,
+          <>ชื่อห้องเป็น string ตัวเดียว ไม่ใช่ object</>,
+        ]}
+      />
 
-        <Anatomy
-          id="44-007"
-          section={topic}
-          phase="parts"
-          title={<>ทำงานใน handler แล้วตอบ ack</>}
-          pieces={[
-            { text: '{ ' },
-            { text: '<งานของ handler>', n: 1 },
-            { text: '; ' },
-            { text: 'return <คำตอบ>', n: 2 },
-            { text: '; }' },
-          ]}
-          items={[
-            <>ข้างใน handler ใช้ชื่อห้องกับ socket เพื่อเข้าห้อง (บท 36)</>,
-            <>ค่าที่ <C>return</C> กลับไปคือ ack ที่ client รอ (บท 27)</>,
-          ]}
-        />
+      <Anatomy
+        id="44-007"
+        section={TOPIC}
+        phase="parts"
+        title={<>ส่วนที่ 3 client.join: พา socket เข้าห้อง</>}
+        pieces={[
+          { text: 'client', n: 1 },
+          { text: '.join(', n: 2 },
+          { text: '<ชื่อห้อง>)', n: 3 },
+        ]}
+        items={[
+          <>socket ของคนที่ส่ง event ไม่ใช่ browser (บท 36)</>,
+          <>พาเข้าห้อง ไม่ได้ย้ายออกจากห้องเดิม</>,
+          <>ชื่อห้องที่รับมาจาก <C>@MessageBody()</C></>,
+        ]}
+      />
 
-        <Example
-          id="44-008"
-          section={topic}
-          phase="example"
-          title={<>room:list ตอบรายการห้อง</>}
-          body={<>handler ตอบด้วยรายชื่อห้องของผู้ส่ง ไม่นับห้องชื่อ socket id พอเพิ่งต่อจึงได้ <C>[]</C></>}
-          snippet="example"
-          lines={[[22, 25]]}
-          highlight={[[24, 24]]}
-        />
+      <Code
+        id="44-008"
+        section={TOPIC}
+        phase="parts"
+        title={<>ส่วนที่ 4 return: คำตอบกลับไปหาคนถาม</>}
+        body={<>room:join ตอบ 2 อย่าง: สำเร็จไหม และห้องไหน · browser ไม่เห็นห้อง จึงรู้ได้เท่าที่ <C>ack</C> บอก · ตรงกับ <C>JoinAck</C> ใน client.ts</>}
+        snippet="client"
+        lines={[[6, 6]]}
+      />
 
-        <Error
-          id="44-009"
-          section={topic}
-          phase="watchout"
-          title={<>ตอบว่าเข้าแล้วเร็วไป</>}
-          symptom={<>แท็บอาจส่งข้อความแชททันทีที่ได้ ack</>}
-          cause={<>server ตอบก่อนที่ socket จะเข้าห้องเสร็จ</>}
-          fix={<>ให้ socket เข้าห้องเสร็จก่อนตอบ ack</>}
-          visual={<JoinRoom mode="earlyAck" />}
-        />
+      <Example
+        id="44-009"
+        section={TOPIC}
+        phase="example"
+        title={<>ตัวอย่างที่ให้มา: room:list ตอบรายชื่อห้อง</>}
+        body={<>event อีกตัวในไฟล์เดียวกัน: handler ตอบรายชื่อห้อง และตัดห้องชื่อ socket id ออก (บท 36) · เพิ่งต่อจึงได้ <C>[]</C></>}
+        snippet="server"
+        lines={[[21, 25]]}
+      />
 
-        <Steps
-          id="44-010"
-          section="Closing"
-          title={<>ลงมือทำบท 44</>}
-          items={[
-            <>เปิด <C>lessons/44-room-join/server.ts</C></>,
-            <>ข้อ 1 บรรทัด 32 ลบ <C>todo(1)</C> ใต้ 👉 แล้วเขียนคำตอบ</>,
-            <>รัน <C>pnpm chapter 44</C></>,
-            <>ตัวรับ event กับโค้ดฝั่ง client ให้มาแล้ว</>,
-          ]}
-        />
+      <Explain
+        id="44-010"
+        section={TOPIC}
+        phase="watchout"
+        title={<>ต่อไป: 2 ข้อผิดพลาดที่ ack กับห้องไม่ตรงกัน</>}
+        body={<>สองสไลด์ต่อไปอ่านตามลำดับ: อาการ → สาเหตุ → วิธีแก้</>}
+        visual={<Flow steps={['อาการ', 'สาเหตุ', 'วิธีแก้']} />}
+      />
 
-        <Output
-          id="44-011"
-          section="Closing"
-          title={<>ก่อนทำ ข้อ 1 ยังไม่ทำ</>}
-          body={<>บน main ตัวอย่างผ่าน ส่วนข้อ 1 ถูกข้าม</>}
-          snippet="runMain"
-        />
+      <Error
+        id="44-011"
+        section={TOPIC}
+        phase="watchout"
+        title={<>ตอบว่าเข้าแล้ว แต่ไม่ได้เข้าห้อง</>}
+        symptom={<><C>room:list</C> ยังว่างทั้งที่ ack ตอบ ok</>}
+        cause={<>return ก่อน join หรือลืม join</>}
+        fix={<>join ให้เสร็จก่อน แล้วจึง return</>}
+        visual={<RoomJoin step="full" wrong="lie" />}
+      />
 
-        <Output
-          id="44-012"
-          section="Closing"
-          title={<>ทำเสร็จ ข้อ 1 ผ่าน</>}
-          body={<>บน solutions ผ่านทั้งตัวอย่างและข้อ 1</>}
-          snippet="runSolutions"
-        />
+      <Error
+        id="44-012"
+        section={TOPIC}
+        phase="watchout"
+        title={<>ไม่ return: browser รอจนหมดเวลา</>}
+        symptom={<>แท็บขึ้น “หมดเวลารอคำตอบ” เมื่อครบ 4 วินาทีที่ client ตั้งไว้</>}
+        cause={<>handler ไม่ return จึงไม่มี ack</>}
+        fix={<>ต้อง return ค่าที่จะตอบเสมอ</>}
+        visual={<RoomJoin step="full" wrong="silent" />}
+      />
 
-        <Summary
-          id="44-013"
-          section="Closing"
-          title={<>จากเข้าห้องไปส่งข้อความ</>}
-          items={[
-            <><C>room:join</C> ส่งชื่อห้องที่แท็บอยากเข้า</>,
-            <>server เพิ่ม socket เข้าห้อง แล้วตอบ ack</>,
-            <>บท 45 ใช้ <C>chat:send</C> ส่งข้อความเข้าห้อง</>,
-          ]}
-          visual={<JoinRoom />}
-        />
+      <Summary
+        id="44-013"
+        section="Closing"
+        title={<>ทำได้แล้ว และบทถัดไป</>}
+        items={[
+          <><C>room:join</C> พาแท็บเข้าห้องและได้ ack ของห้อง</>,
+          <>ack ต้องมาหลัง join เสร็จแล้ว</>,
+          <>บท 45: ส่งข้อความเข้าห้อง</>,
+          <>แบบฝึก: <C>lessons/44-room-join</C></>,
+        ]}
+        visual={<RoomJoin step="full" />}
+      />
 
-        <Sources
-          id="44-014"
-          section="Closing"
-          title={<>แหล่งอ้างอิง</>}
-          items={[
-            <A href="https://docs.nestjs.com/websockets/gateways">NestJS · Gateways</A>,
-            <A href="https://socket.io/docs/v4/rooms/">Socket.IO · Rooms</A>,
-            <A href="https://socket.io/docs/v4/emitting-events/#acknowledgements">Socket.IO · Acknowledgements</A>,
-          ]}
-        />
-      </Deck>
-    </>
+      <Sources
+        id="44-014"
+        section="Closing"
+        title={<>แหล่งอ้างอิง</>}
+        items={[
+          <A href="https://socket.io/docs/v4/rooms/">Socket.IO Documentation: Rooms</A>,
+          <A href="https://socket.io/docs/v4/emitting-events/#acknowledgements">Socket.IO Documentation: Emitting events — Acknowledgements</A>,
+          <A href="https://docs.nestjs.com/websockets/gateways">NestJS Documentation: Gateways</A>,
+        ]}
+      />
+    </Deck>
   );
 }

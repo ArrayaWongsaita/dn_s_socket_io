@@ -7,7 +7,7 @@ export const meta: PartMeta = {
   "slug": "emit-to-socket",
   "title": "ส่งหาคนเดียวด้วย socket id",
   "language": "th",
-  "slideCount": 13
+  "slideCount": 16
 };
 
 // Code the slides show, with its real output: name -> listing, name -> output.

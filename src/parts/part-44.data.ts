@@ -10,5 +10,8 @@ export const meta: PartMeta = {
   "slideCount": 14
 };
 
-export const listings: Record<string, Listing> = { ...playgroundListings };
+// Code the slides show, with its real output: name -> listing, name -> output.
+export const listings: Record<string, Listing> = {
+  ...playgroundListings,
+};
 export const outputs: Record<string, Block> = { ...playgroundOutputs };

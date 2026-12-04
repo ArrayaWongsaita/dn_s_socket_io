@@ -5,19 +5,5 @@
     "lang": "ts",
     "output": "runs/40-main.txt",
     "outputLines": "has:who ที่ news ได้:"
-  },
-  "runMain": {
-    "branch": "main",
-    "path": "lessons/40-multi-namespace/check.test.ts",
-    "lang": "ts",
-    "output": "runs/40-main.txt",
-    "outputLines": "has:↓ ข้อ 1,has:Tests "
-  },
-  "runSolutions": {
-    "branch": "solutions",
-    "path": "lessons/40-multi-namespace/check.test.ts",
-    "lang": "ts",
-    "output": "runs/40-solutions.txt",
-    "outputLines": "has:✓ ข้อ 1,has:Tests "
   }
 }

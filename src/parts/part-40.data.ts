@@ -7,9 +7,11 @@ export const meta: PartMeta = {
   "slug": "multi-namespace",
   "title": "ต่อหลายช่องในสายเดียว",
   "language": "th",
-  "slideCount": 13
+  "slideCount": 14
 };
 
 // Code the slides show, with its real output: name -> listing, name -> output.
-export const listings: Record<string, Listing> = { ...playgroundListings };
+export const listings: Record<string, Listing> = {
+  ...playgroundListings,
+};
 export const outputs: Record<string, Block> = { ...playgroundOutputs };

@@ -7,7 +7,7 @@ export const meta: PartMeta = {
   "slug": "chat-send",
   "title": "ส่งข้อความเข้าห้อง",
   "language": "th",
-  "slideCount": 14
+  "slideCount": 15
 };
 
 // Code the slides show, with its real output: name -> listing, name -> output.

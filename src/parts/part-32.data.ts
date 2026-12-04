@@ -7,7 +7,7 @@ export const meta: PartMeta = {
   "slug": "ws-exception",
   "title": "WsException: กฎที่ schema กลางตรวจไม่ได้",
   "language": "th",
-  "slideCount": 13
+  "slideCount": 14
 };
 
 // Code the slides show, with its real output: name -> listing, name -> output.

@@ -7,7 +7,7 @@ export const meta: PartMeta = {
   "slug": "socket-data",
   "title": "socket.data และ connect_error",
   "language": "th",
-  "slideCount": 15
+  "slideCount": 24
 };
 
 export const listings: Record<string, Listing> = { ...playgroundListings };

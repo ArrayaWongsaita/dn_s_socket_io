@@ -7,7 +7,7 @@ export const meta: PartMeta = {
   "slug": "auth-option",
   "title": "ส่งชื่อไปกับ handshake",
   "language": "th",
-  "slideCount": 13
+  "slideCount": 15
 };
 
 // Code the slides show, with its real output: name -> listing, name -> output.

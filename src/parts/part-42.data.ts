@@ -7,7 +7,7 @@ export const meta: PartMeta = {
   "slug": "server-use",
   "title": "ด่านตรวจตอนต่อ: server.use",
   "language": "th",
-  "slideCount": 14
+  "slideCount": 15
 };
 
 // Code the slides show, with its real output: name -> listing, name -> output.

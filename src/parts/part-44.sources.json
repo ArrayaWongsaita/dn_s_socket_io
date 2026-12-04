@@ -1,23 +1,14 @@
 {
-  "example": {
+  "server": {
     "branch": "main",
     "path": "lessons/44-room-join/server.ts",
     "lang": "ts",
     "output": "runs/44-main.txt",
     "outputLines": "has:room:list ตอนแรก:"
   },
-  "runMain": {
+  "client": {
     "branch": "main",
-    "path": "lessons/44-room-join/check.test.ts",
-    "lang": "ts",
-    "output": "runs/44-main.txt",
-    "outputLines": "has:↓ ข้อ 1,has:Tests "
-  },
-  "runSolutions": {
-    "branch": "solutions",
-    "path": "lessons/44-room-join/check.test.ts",
-    "lang": "ts",
-    "output": "runs/44-solutions.txt",
-    "outputLines": "has:✓ ข้อ 1,has:Tests "
+    "path": "lessons/44-room-join/client.ts",
+    "lang": "ts"
   }
 }

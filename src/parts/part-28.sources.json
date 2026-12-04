@@ -1,5 +1,3 @@
 {
-  "example": {"branch": "main", "path": "lessons/28-emit-with-ack/client.ts", "lang": "ts", "output": "runs/28-main.txt", "outputLines": "has:ping ได้:"},
-  "runMain": {"branch": "main", "path": "lessons/28-emit-with-ack/check.test.ts", "lang": "ts", "output": "runs/28-main.txt", "outputLines": "has:✓,has:↓,has:Tests "},
-  "runSolutions": {"branch": "solutions", "path": "lessons/28-emit-with-ack/check.test.ts", "lang": "ts", "output": "runs/28-solutions.txt", "outputLines": "has:✓,has:Tests "}
+  "example": {"branch": "main", "path": "lessons/28-emit-with-ack/client.ts", "lang": "ts", "output": "runs/28-main.txt", "outputLines": "has:ping ได้:"}
 }

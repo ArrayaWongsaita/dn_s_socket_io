@@ -1,138 +1,162 @@
-import { A, Anatomy, B, C, Cover, Deck, Error, Example, Explain, Objectives, Output, Sources, Steps, Summary, Topic } from '../components';
-import { ChatHistoryMerge } from '../visuals/part-48';
+import { A, C, Cover, Deck, Error, Example, Explain, Flow, Sources, Summary } from '../components';
+import { MergeList } from '../visuals/part-48';
 import { listings, meta, outputs } from './part-48.data';
 
-const TOPIC = 'ประวัติ + ข้อความสด';
+const T1 = 'ประวัติ + ข้อความสด';
 
 export default function Part48() {
   return (
     <>
       <style>{`
-        [data-slide="47-007"] .rs-code .rs-row {
-          display: grid;
-          grid-template-columns: 3.2em minmax(0, 1fr);
+        .rs-phone [data-slide="48-009"] .rs-row {
+          display: flex;
         }
-        [data-slide="47-007"] .rs-code .rs-src {
+        .rs-phone [data-slide="48-009"] .rs-ln {
+          flex: none;
+        }
+        .rs-phone [data-slide="48-009"] .rs-src {
+          min-width: 0;
           white-space: pre-wrap;
           overflow-wrap: anywhere;
-          text-wrap: balance;
-        }
-        [data-slide="47-007"] .rs-code .rs-hl {
-          background: #fff2a8;
         }
       `}</style>
       <Deck meta={meta} diagrams={{}} listings={listings} outputs={outputs}>
-        <Cover id="48-001" section="Opening" title={<>{meta.title}</>} body={<>เปิดห้องแชทแล้วเห็นทั้งข้อความเก่าและข้อความที่เพิ่งเข้ามา</>} />
+      <Cover
+        id="48-001"
+        section="Opening"
+        title={<>ประวัติรวมกับข้อความสด</>}
+        body={<>จบบทนี้: เปิดห้องแชทแล้วเห็นทั้งประวัติเก่าและข้อความที่เพิ่งเข้ามาในรายการเดียว</>}
+      />
 
-        <Objectives
-          id="48-002"
-          section="Opening"
-          title={<>จบบทนี้คุณจะ…</>}
-          items={[
-            <>ขอประวัติของห้องด้วย <C>fetch</C> แล้วรวมกับข้อความสดในรายการเดียว</>,
-            <>เก็บข้อความสดที่เข้ามาระหว่างรอประวัติไว้ได้</>,
-          ]}
-        />
+      <Explain
+        id="48-002"
+        section="Opening"
+        title={<>เปิดหน้าแชทแล้วเห็นแต่ข้อความใหม่</>}
+        body={<>ข้อความเก่าที่อยู่ในฐานข้อมูลยังไม่ถูกขอมา เห็นเฉพาะข้อความที่เข้ามาระหว่างเปิดหน้า</>}
+        visual={<MergeList step="live" />}
+      />
 
-        <Topic id="48-003" section={TOPIC} title={<>{TOPIC}</>} body={<>ข้อความมาสองทาง แสดงในรายการเดียว</>} visual={<ChatHistoryMerge />} />
+      <Explain
+        id="48-003"
+        section={T1}
+        phase="know"
+        title={<>หนึ่งรายการ สองทางเข้า</>}
+        body={<>ขอประวัติทาง REST ไปพร้อมกับฟัง <C>chat:message</C> ระหว่างรอ ข้อความใหม่อาจเข้ามาต่อท้ายก่อน</>}
+        visual={<MergeList step="race" />}
+      />
 
-        <Explain
-          id="48-004"
-          section={TOPIC}
-          phase="know"
-          title={<>ข้อความสองทางในรายการเดียว</>}
-          body={<>browser ขอประวัติทาง REST และฟัง <C>chat:message</C> ทาง socket พอประวัติมาถึง ข้อความ <B>“สด”</B> ยังอยู่ท้ายรายการ</>}
-          visual={<ChatHistoryMerge mode="trace" />}
-        />
+      <Explain
+        id="48-004"
+        section={T1}
+        phase="know"
+        title={<>ประวัติมาถึงก็ต่อไว้ข้างหน้า</>}
+        body={<>ประวัติเป็นข้อความเก่า จึงอยู่ข้างหน้าข้อความสดที่มาก่อน</>}
+        visual={<MergeList step="result" />}
+      />
 
-        <Anatomy
-          id="48-005"
-          section={TOPIC}
-          phase="parts"
-          title={<>วางประวัติไว้ข้างหน้า</>}
-          body={<>REST ส่งประวัติจากใหม่ไปเก่า หน้าแชทแสดงจากเก่าไปใหม่</>}
-          pieces={[
-            { text: '[' }, { text: '...', n: 1 }, { text: 'history', n: 2 }, { text: ', ...live]' },
-          ]}
-          items={[
-            <>กระจายข้อความประวัติทีละรายการลงใน array ใหม่</>,
-            <>ประวัติที่จัดลำดับจากเก่าไปใหม่แล้ว</>,
-          ]}
-        />
+      <Explain
+        id="48-005"
+        section={T1}
+        phase="parts"
+        title={<>ต่อไป: 3 ส่วนของการรวม</>}
+        body={<>3 สไลด์ต่อไป: ขอประวัติ กลับลำดับ แล้วรวมกับข้อความสดที่มีอยู่ตอนนั้น</>}
+        visual={<MergeList step="numbered" />}
+      />
 
-        <Anatomy
-          id="48-006"
-          section={TOPIC}
-          phase="parts"
-          title={<>ต่อข้อความสดไว้ข้างหลัง</>}
-          pieces={[
-            { text: '[...history, ' }, { text: '...', n: 1 }, { text: 'live', n: 2 }, { text: ']' },
-          ]}
-          items={[
-            <>กระจายข้อความสดทีละรายการต่อจากประวัติ</>,
-            <>ข้อความสดทั้งหมดที่มีอยู่ตอนรวม</>,
-          ]}
-        />
+      <Explain
+        id="48-006"
+        section={T1}
+        phase="parts"
+        title={<>ส่วนที่ 1 ขอประวัติของห้อง</>}
+        body={<>route นี้ให้มาแล้วใน <C>server.ts</C> ของบท (แบบบท 47): <C>{'/lesson48/rooms/<room>/messages'}</C> ตอบเป็น array ของ <C>{'{ from, text }'}</C></>}
+        visual={<MergeList step="result" highlight="rest" />}
+      />
 
-        <Example
-          id="48-007"
-          section={TOPIC}
-          phase="example"
-          title={<>ข้อความสดเข้ามาก่อน</>}
-          body={<>ตัวฟัง <C>chat:message</C> ต่อข้อความ “สด” ท้าย <C>messages</C> ทันที จึงเห็นข้อความนี้ได้ก่อนประวัติจะมาถึง</>}
-          snippet="example"
-          lines={[[29, 30]]}
-          highlight={[[30, 30]]}
-        />
+      <Explain
+        id="48-007"
+        section={T1}
+        phase="parts"
+        title={<>ส่วนที่ 2 กลับลำดับประวัติ</>}
+        body={<>route นี้ตอบใหม่ไปเก่า แต่รายการแชทอ่านเก่าไปใหม่ ต้องกลับลำดับก่อนวางไว้หน้า</>}
+        visual={<MergeList step="reverse" />}
+      />
 
-        <Error
-          id="48-008"
-          section={TOPIC}
-          phase="watchout"
-          title={<>ประวัติทับข้อความสด</>}
-          symptom={<>ข้อความ “สด” หายจากรายการ</>}
-          cause={<>มีข้อความสดเข้ามาระหว่างรอ แล้วใช้ประวัติแทนทั้งรายการ</>}
-          fix={<>เมื่อประวัติมาถึง ให้รวมกับข้อความสดที่มีอยู่ตอนนั้น</>}
-          visual={<ChatHistoryMerge mode="watchout" />}
-        />
+      <Explain
+        id="48-008"
+        section={T1}
+        phase="parts"
+        title={<>ส่วนที่ 3 รวมกับข้อความสดที่มีอยู่</>}
+        body={<>ตอนประวัติมาถึง อ่าน <C>messages</C> จาก store ตอนนั้น ไม่ใช่ค่าก่อน <C>await</C> แล้ววางประวัติไว้หน้า ข้อความสดอยู่ต่อท้าย</>}
+        visual={<MergeList step="merge" />}
+      />
 
-        <Steps
-          id="48-009"
-          section="Closing"
-          title={<>ลงมือทำบท 48</>}
-          items={[
-            <>เปิด <C>lessons/48-chat-history-page/client.ts</C></>,
-            <>ทำข้อ 1 ใต้ 👉 ใน <C>loadHistory</C> แทน <C>todo(1)</C></>,
-            <>รัน <C>pnpm chapter 48</C></>,
-          ]}
-        />
+      <Example
+        id="48-009"
+        section={T1}
+        phase="example"
+        title={<>ตัวอย่างที่ให้มา: ต่อข้อความสด</>}
+        body={<>ตัวฟัง <C>chat:message</C> ใน <C>connect</C> ต่อข้อความลง <C>messages</C> โดยอ่าน state ตอนนั้น; รูปแบบนี้จะใช้ตอนรวมประวัติ</>}
+        snippet="example"
+        lines={[[29, 30]]}
+        highlight={[[30, 30]]}
+      />
 
-        <Output id="48-010" section="Closing" title={<>ก่อนทำ ข้อ 1 ยังไม่ทำ</>} body={<>ผลรันจริงบน branch main</>} snippet="runMain" />
+      <Explain
+        id="48-010"
+        section={T1}
+        phase="watchout"
+        title={<>ต่อไป: 2 ข้อผิดพลาดตอนรวม</>}
+        body={<>2 สไลด์ต่อไปอ่านตามลำดับ: อาการ → สาเหตุ → วิธีแก้</>}
+        visual={<Flow steps={['อาการ', 'สาเหตุ', 'วิธีแก้']} />}
+      />
 
-        <Output id="48-011" section="Closing" title={<>ทำเสร็จ ข้อ 1 ผ่าน</>} body={<>ผลรันจริงบน branch solutions</>} snippet="runSolutions" />
+      <Error
+        id="48-011"
+        section={T1}
+        phase="watchout"
+        title={<>ประวัติทับข้อความสด</>}
+        symptom={<>ข้อความสดที่มาก่อนหายจากรายการ</>}
+        cause={<>ใช้ประวัติแทน <C>messages</C> ทั้งก้อน</>}
+        fix={<>รวมกับข้อความสดที่อยู่ใน store ตอนนั้น</>}
+        visual={<MergeList step="result" wrong="replace" />}
+      />
 
-        <Summary
-          id="48-012"
-          section="Closing"
-          title={<>สรุป และบทถัดไป</>}
-          items={[
-            <>ขอประวัติทาง REST แล้วต่อไว้หน้าข้อความสดที่มีอยู่</>,
-            <>บท 49 จะดูว่าใครอยู่ในห้องแชท</>,
-          ]}
-          visual={<ChatHistoryMerge />}
-        />
+      <Error
+        id="48-012"
+        section={T1}
+        phase="watchout"
+        title={<>ประวัติขึ้นกลับด้าน</>}
+        symptom={<>ข้อความใหม่ในประวัติขึ้นก่อนข้อความเก่า</>}
+        cause={<>route นี้เรียงใหม่→เก่า แต่รายการอ่านเก่า→ใหม่</>}
+        fix={<>กลับลำดับประวัติก่อนวางไว้หน้า</>}
+        visual={<MergeList step="result" wrong="noReverse" />}
+      />
 
-        <Sources
-          id="48-013"
-          section="Closing"
-          title={<>แหล่งอ้างอิง</>}
-          items={[
-            <A href="https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch">MDN · Using the Fetch API</A>,
-            <A href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Spread_syntax">MDN · Spread syntax</A>,
-            <A href="https://socket.io/docs/v4/listening-to-events/#socketoneventname-listener">Socket.IO · Listening to events</A>,
-          ]}
-        />
-      </Deck>
+      <Summary
+        id="48-013"
+        section="Closing"
+        title={<>ทำได้แล้ว และบทถัดไป</>}
+        items={[
+          <>ขอประวัติทาง REST ไว้หน้าข้อความสด</>,
+          <>กลับลำดับประวัติ ไม่ทับข้อความที่เข้ามา</>,
+          <>บท 49: ใครอยู่ในห้อง</>,
+          <>แบบฝึก: <C>lessons/48-chat-history-page</C></>,
+        ]}
+        visual={<MergeList step="result" />}
+      />
+
+      <Sources
+        id="48-014"
+        section="Closing"
+        title={<>แหล่งอ้างอิง</>}
+        items={[
+          <A href="https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch">MDN Web Docs: Using the Fetch API</A>,
+          <A href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Spread_syntax">MDN Web Docs: Spread syntax (...)</A>,
+          <A href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reverse">MDN Web Docs: Array.prototype.reverse()</A>,
+          <A href="https://socket.io/docs/v4/listening-to-events/">Socket.IO Documentation: Listening to events</A>,
+        ]}
+      />
+    </Deck>
     </>
   );
 }

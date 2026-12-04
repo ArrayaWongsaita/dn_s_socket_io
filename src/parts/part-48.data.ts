@@ -7,7 +7,7 @@ export const meta: PartMeta = {
   "slug": "chat-history-page",
   "title": "ประวัติรวมกับข้อความสด",
   "language": "th",
-  "slideCount": 13
+  "slideCount": 14
 };
 
 // Code the slides show, with its real output: name -> listing, name -> output.

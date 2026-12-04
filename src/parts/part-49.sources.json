@@ -1,5 +1,3 @@
 {
-  "example": {"branch": "main", "path": "lessons/49-chat-members/server.ts", "lang": "ts", "output": "runs/49-main.txt", "outputLines": "has:room:count ได้:"},
-  "runMain": {"branch": "main", "path": "lessons/49-chat-members/check.test.ts", "lang": "ts", "output": "runs/49-main.txt", "outputLines": "has:↓ ข้อ 1,has:Tests "},
-  "runSolutions": {"branch": "solutions", "path": "lessons/49-chat-members/check.test.ts", "lang": "ts", "output": "runs/49-solutions.txt", "outputLines": "has:members(\"general\") ได้:,has:✓ ข้อ 1,has:Tests "}
+  "example": {"branch": "main", "path": "lessons/49-chat-members/server.ts", "lang": "ts", "output": "runs/49-main.txt", "outputLines": "has:room:count ได้:"}
 }

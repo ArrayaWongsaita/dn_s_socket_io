@@ -1,8 +1,8 @@
-import { A, Anatomy, C, Code, Cover, Deck, Error, Example, Explain, Objectives, Output, Sources, Steps, Summary, Topic } from '../components';
+import { A, Anatomy, C, Cover, Deck, Error, Example, Explain, Flow, Sources, Summary } from '../components';
 import { Checkpoint } from '../visuals/part-31';
 import { listings, meta, outputs } from './part-31.data';
 
-const T1 = 'StandardSchemaValidationPipe: ด่านตรวจของ gateway';
+const T1 = 'ด่านตรวจของ gateway';
 
 export default function Part31() {
   return (
@@ -10,133 +10,131 @@ export default function Part31() {
       <Cover
         id="31-001"
         section="Opening"
-        title={<>{T1}</>}
-        body={<>กฎอยู่ใน schema แล้ว — บทนี้ให้ Nest ตรวจก่อนถึง handler</>}
+        title={<>StandardSchemaValidationPipe: ด่านตรวจของ gateway</>}
+        body={<>จบบทนี้: ติดด่านตรวจให้ gateway และบอกได้ว่าข้อมูลผิดถูกกันที่ไหน</>}
       />
 
-      <Objectives
+      <Explain
         id="31-002"
         section="Opening"
-        title={<>จบบทนี้คุณจะ…</>}
-        items={[
-          <>บอกได้ว่าข้อมูลต้องผ่านด่านก่อนถึง handler</>,
-          <>ติด <C>@UsePipes</C> พร้อม pipe ตรวจข้อมูลให้ gateway</>,
-          <>รู้ว่าข้อมูลผิดไม่ถึง handler และไม่ได้คำตอบ</>,
-        ]}
+        title={<>schema มีแล้ว แต่ Nest ยังไม่ตรวจ</>}
+        body={<>client ส่ง <C>{"{ a: '2', b: 1 }"}</C> มา <C>AddSchema</C> บอกว่าต้องเป็นตัวเลข แต่ handler ยังบวกเป็น <C>'21'</C></>}
+        visual={<Checkpoint step="off" />}
       />
 
-      <Topic
+      <Explain
         id="31-003"
         section={T1}
-        title={<>{T1}</>}
-        body={<>ข้อมูลต้องผ่านด่านก่อน — ผิดกฎคือไม่ถึง handler</>}
-        visual={<Checkpoint />}
+        phase="know"
+        title={<>ข้อมูลต้องผ่านด่านก่อนถึง handler</>}
+        body={<>pipe คือขั้นที่ Nest เรียกก่อน handler: เทียบ body กับ schema ที่แนบไว้ ถ้าไม่ตรงกฎ ข้อมูลไม่ถึง handler</>}
+        visual={<Checkpoint step="gate" />}
       />
 
       <Explain
         id="31-004"
         section={T1}
         phase="know"
-        title={<>ข้อมูลผิดถูกกันไว้ที่ด่าน</>}
-        body={<>client ส่ง <C>{"{ a: 'x' }"}</C> ผิดกฎ — <C>StandardSchemaValidationPipe</C> ตรวจก่อนที่ <C>add()</C> จะถูกเรียก ข้อมูลจึงไม่ถึง handler</>}
-        visual={<Checkpoint mode="trace" />}
+        title={<>ผ่านได้ไปต่อ ไม่ผ่านถูกกันที่ด่าน</>}
+        body={<>body ที่ถูกกฎถึง handler และได้ผลลัพธ์; body ที่ผิดถูกกันที่ด่าน handler ไม่ถูกเรียก และ client ไม่ได้ <C>ack</C> จน timeout</>}
+        visual={<Checkpoint step="two" />}
       />
 
-      <Anatomy
+      <Explain
         id="31-005"
         section={T1}
         phase="parts"
-        title={<>@UsePipes: ติดด่านที่ gateway</>}
-        pieces={[
-          { text: '@UsePipes(', n: 1 },
-          { text: 'pipe', n: 2 },
-          { text: ')' },
-        ]}
-        items={[
-          <>วางบน class ของ gateway — ทุก handler ผ่านด่านนี้</>,
-          <>ตัว pipe ที่จะใช้ตรวจ: ตัวที่ Nest มีให้อ่านกฎจาก schema ได้ (ชื่ออยู่ใน แนวทาง)</>,
-        ]}
+        title={<>ต่อไป: 3 ส่วนของด่านตรวจ</>}
+        body={<>3 สไลด์ต่อไปดูทีละส่วนตามเลขในภาพ: ที่ติดด่าน, ตัวด่าน, และกฎที่ด่านอ่าน</>}
+        visual={<Checkpoint step="numbered" />}
       />
 
       <Anatomy
         id="31-006"
         section={T1}
         phase="parts"
-        title={<>@MessageBody: ฝาก schema ให้ pipe</>}
-        body={<>ให้มาแล้วใน <C>server.ts</C></>}
+        title={<>ส่วนที่ 1 <C>@UsePipes</C>: ติดด่านให้ gateway</>}
         pieces={[
-          { text: '@MessageBody(', n: 1 },
-          { text: '{ schema: ', n: 2 },
-          { text: 'AddSchema', n: 3 },
-          { text: ' }' },
-          { text: ')', n: 1 },
+          { text: '@UsePipes(', n: 1 },
+          { text: 'pipe', n: 2 },
+          { text: ')' },
         ]}
         items={[
-          <>ดึง body (บท 24)</>,
-          <>เก็บ schema ไว้ให้ pipe อ่าน</>,
-          <>schema ที่ใช้ตรวจ body นี้</>,
+          <>วางบน class ของ gateway</>,
+          <>ตัว pipe ที่จะใช้ตรวจ: ทุก handler ผ่าน pipe นี้ แต่ตรวจเฉพาะ parameter ที่มี schema</>,
         ]}
       />
 
-      <Code
+      <Explain
         id="31-007"
         section={T1}
         phase="parts"
-        title={<>handler ฝาก schema ไว้ที่ parameter ที่ต้องตรวจ</>}
-        body={<><C>@MessageBody({'{ schema: AddSchema }'})</C> อยู่ที่ parameter <C>body</C> — pipe ตรวจเฉพาะ parameter ที่มี schema</>}
-        snippet="server"
-        lines={[[22, 25]]}
-        highlight={[[23, 23]]}
+        title={<>ส่วนที่ 2 ตัวด่าน: pipe ที่ Nest มีให้</>}
+        body={<><C>StandardSchemaValidationPipe</C> อ่าน schema ที่ parameter แล้วตรวจ body ผ่านส่งต่อ ไม่ผ่านหยุดก่อนถึง handler</>}
+        visual={<Checkpoint step="gate" highlight="pipe" />}
+      />
+
+      <Explain
+        id="31-008"
+        section={T1}
+        phase="parts"
+        title={<>ส่วนที่ 3 กฎที่ด่านอ่าน</>}
+        body={<><C>{"@MessageBody({ schema })"}</C> ติด schema ไว้ที่ parameter (schema จากบท 30; option นี้ให้มาแล้ว) pipe ตรวจเฉพาะ parameter ที่มี schema</>}
+        visual={<Checkpoint step="gate" highlight="rule" />}
       />
 
       <Example
-        id="31-008"
+        id="31-009"
         section={T1}
         phase="example"
-        title={<>ตัวอย่างที่ให้มา: บวก 1 กับ 2 ได้ 3</>}
-        body={<><C>AddSchema</C> (บท 30) บอกว่า <C>a</C> กับ <C>b</C> ต้องเป็นตัวเลข — check ส่ง 1 กับ 2 แล้วได้ผลจริง</>}
+        title={<>ตัวอย่างที่ให้มา: <C>math:add</C> บวก 1 กับ 2</>}
+        body={<><C>AddSchema</C> บอกว่า <C>a</C> กับ <C>b</C> เป็นตัวเลข handler บวกแล้วคืน 3 ผลรันจริงพิมพ์ <C>add ได้: 3</C></>}
         snippet="server"
-        lines={[[12, 14]]}
+        lines={[[13, 14], [22, 24]]}
+      />
+
+      <Explain
+        id="31-010"
+        section={T1}
+        phase="watchout"
+        title={<>ต่อไป: 2 ความเข้าใจผิด</>}
+        body={<>สองข้อนี้โค้ดไม่พัง แค่ด่านไม่ได้ทำงาน อ่านทีละข้อ: อาการ → สาเหตุ → วิธีแก้</>}
+        visual={<Flow steps={['อาการ', 'สาเหตุ', 'วิธีแก้']} />}
       />
 
       <Error
-        id="31-009"
+        id="31-011"
         section={T1}
         phase="watchout"
-        title={<>ลืมฝาก schema ที่ @MessageBody: ด่านไม่ตรวจ</>}
-        symptom={<>ข้อมูลผิดผ่านถึง handler — ได้ <C>'x1'</C></>}
-        cause={<><C>@MessageBody()</C> เปล่า ๆ ไม่มี schema ให้ pipe อ่าน</>}
-        fix={<>ใส่ <C>{'{ schema: AddSchema }'}</C></>}
-        visual={<Checkpoint mode="untyped" />}
+        title={<>มี schema แต่ไม่มี pipe</>}
+        symptom={<>body ผิดผ่านถึง handler ได้ <C>'21'</C></>}
+        cause={<>schema ถูกเก็บไว้เฉยๆ ไม่มีใครอ่าน</>}
+        fix={<>ติด pipe ที่อ่าน schema ให้ gateway</>}
+        visual={<Checkpoint step="off" wrong="nopipe" />}
       />
 
-      <Steps
-        id="31-010"
-        section="Closing"
-        title={<>ลงมือทำบท 31</>}
-        items={[
-          <>เปิด <C>lessons/31-validation-pipe/server.ts</C></>,
-          <>ใต้ 👉 ลบ <C>todo(1)</C> แล้วใส่ decorator ตามข้อ 1</>,
-          <><C>AddSchema</C> กับ handler ให้มาแล้ว</>,
-          <>รัน <C>pnpm chapter 31</C></>,
-        ]}
+      <Error
+        id="31-012"
+        section={T1}
+        phase="watchout"
+        title={<>มี pipe แต่ parameter ไม่มี schema</>}
+        symptom={<>body ผิดก็ยังผ่านถึง handler</>}
+        cause={<>pipe ตรวจเฉพาะ parameter ที่ประกาศ schema</>}
+        fix={<>ให้ parameter มี schema ของตัวเอง</>}
+        visual={<Checkpoint step="gate" wrong="noschema" />}
       />
-
-      <Output id="31-011" section="Closing" title={<>ก่อนทำ: ข้อ 1 ยังไม่ทำ</>} body={<>ผลรันจริงบน branch main</>} snippet="runMain" />
-
-      <Output id="31-012" section="Closing" title={<>ทำเสร็จ: ผ่านทุกข้อ</>} body={<>ผลรันจริงบน branch solutions</>} snippet="runSolutions" />
 
       <Summary
         id="31-013"
         section="Closing"
         title={<>สรุป และบทถัดไป</>}
         items={[
-          <>pipe ตรวจ body ก่อนถึง handler</>,
+          <>ตรวจ body ก่อนถึง handler</>,
           <><C>@UsePipes</C> ติดด่านให้ gateway</>,
-          <>ด่านอ่าน schema จาก <C>@MessageBody({'{ schema }'})</C></>,
-          <>บท 32: กฎที่ schema กลางตรวจไม่ได้</>,
+          <>บท 32: WsException: กฎที่ schema กลางตรวจไม่ได้</>,
+          <>แบบฝึก: <C>lessons/31-validation-pipe</C></>,
         ]}
-        visual={<Checkpoint />}
+        visual={<Checkpoint step="gate" />}
       />
 
       <Sources
@@ -144,10 +142,10 @@ export default function Part31() {
         section="Closing"
         title={<>แหล่งอ้างอิง</>}
         items={[
-          <A href="https://docs.nestjs.com/websockets/pipes">NestJS: Pipes (WebSockets)</A>,
-          <A href="https://docs.nestjs.com/techniques/validation">NestJS: Validation</A>,
-          <A href="https://standardschema.dev">Standard Schema</A>,
-          <A href="https://zod.dev/api">Zod: API</A>,
+          <A href="https://docs.nestjs.com/websockets/pipes">NestJS Documentation: Pipes — Gateways</A>,
+          <A href="https://docs.nestjs.com/application/validation">NestJS Documentation: Validation</A>,
+          <A href="https://docs.nestjs.com/pipes">NestJS Documentation: Pipes</A>,
+          <A href="https://standardschema.dev">Standard Schema: A family of specs for interoperable TypeScript</A>,
         ]}
       />
     </Deck>

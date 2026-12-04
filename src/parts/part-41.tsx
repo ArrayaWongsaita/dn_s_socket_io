@@ -1,8 +1,8 @@
-import { A, Anatomy, C, Code, Cover, Deck, Error, Example, Explain, Objectives, Output, Sources, Steps, Summary, Topic } from '../components';
-import { AuthWhen, HandshakeAuth } from '../visuals/part-41';
+import { A, Anatomy, C, Code, Cover, Deck, Error, Example, Explain, Flow, Sources, Summary } from '../components';
+import { HandshakeAuth } from '../visuals/part-41';
 import { listings, meta, outputs } from './part-41.data';
 
-const TOPIC = 'auth: ส่งชื่อไปกับ handshake';
+const T1 = 'auth: ส่งชื่อไปกับ handshake';
 
 export default function Part41() {
   return (
@@ -11,121 +11,157 @@ export default function Part41() {
         id="41-001"
         section="Opening"
         title={<>ส่งชื่อไปกับ handshake</>}
-        body={<>บอก server ว่าเราเป็นใคร ตั้งแต่ก่อน event แรก</>}
+        body={<>จบบทนี้: แนบชื่อของเราไปกับตอนต่อ ให้ server รู้ตั้งแต่ก่อน event แรก</>}
       />
 
-      <Objectives
+      <Explain
         id="41-002"
         section="Opening"
-        title={<>จบบทนี้คุณจะ…</>}
-        items={[
-          <>บอกได้ว่า <C>auth</C> ไปกับ handshake ตอนต่อครั้งเดียว</>,
-          <>ใส่ <C>auth</C> เป็น option ตัวที่สองของ <C>io()</C></>,
-          <>รู้ว่าชื่อเปลี่ยนแล้วต้องต่อใหม่</>,
-        ]}
+        title={<>สิ่งที่การต่อยังไม่ได้บอก</>}
+        body={<>ต่อเข้าช่องบอกได้แค่ว่ามาต่อช่องไหน server มี <C>socket.id</C> ให้ทุกสาย แต่ id เปลี่ยนทุกครั้งที่ต่อใหม่ และไม่บอกว่าใครเป็นใคร</>}
+        visual={<HandshakeAuth step="known" />}
       />
 
-      <Topic id="41-003" section={TOPIC} title={<>{TOPIC}</>} body={<>แนบชื่อไปกับตอนต่อ ครั้งเดียว</>} visual={<HandshakeAuth />} />
+      <Explain
+        id="41-003"
+        section={T1}
+        phase="know"
+        title={<>แนบชื่อไปกับตอนต่อ</>}
+        body={<>เหมือนยื่นบัตรชื่อที่ประตู: client แนบกล่องข้อมูลไปกับตอนต่อ (handshake) กล่องนั้นชื่อ <C>auth</C> — ไม่ต้องส่งเป็น event ทีหลัง</>}
+        visual={<HandshakeAuth step="carry" />}
+      />
 
       <Explain
         id="41-004"
-        section={TOPIC}
+        section={T1}
         phase="know"
-        title={<>handshake พา auth ไปด้วย</>}
-        body={<>บท 09 เห็น handshake ที่ขอเปิด session · บทนี้แนบข้อมูลของเราไปกับ handshake ตอนต่อ server เก็บไว้คู่กับ socket</>}
-        visual={<HandshakeAuth mode="trace" />}
+        title={<>server จดชื่อไว้คู่กับสาย</>}
+        body={<>server เก็บ <C>auth</C> ไว้กับ socket นั้น <C>whoami</C> ถามเมื่อไรก็ตอบ <C>x</C> โดยไม่ต้องถามเราอีก</>}
+        visual={<HandshakeAuth step="ask" />}
+      />
+
+      <Explain
+        id="41-005"
+        section={T1}
+        phase="parts"
+        title={<>ต่อไป: 4 ส่วนของ auth</>}
+        body={<>4 สไลด์ต่อไปดูทีละส่วน: ที่วาง option, ชื่อ <C>auth</C>, object ที่ส่ง, ที่ server อ่าน</>}
+        visual={<HandshakeAuth step="numbered" />}
+      />
+
+      <Explain
+        id="41-006"
+        section={T1}
+        phase="parts"
+        title={<>ส่วนที่ 1 ที่วาง: option ตัวที่สองของ io()</>}
+        body={<><C>io(url, option)</C> — ตัวที่สองคือกล่องใส่ options ของ socket; <C>reconnection: false</C> ที่ให้มาก็อยู่ในกล่องนี้</>}
+        visual={<HandshakeAuth step="numbered" highlight={1} />}
       />
 
       <Anatomy
-        id="41-005"
-        section={TOPIC}
+        id="41-007"
+        section={T1}
         phase="parts"
-        title={<>io: แนบ auth ไปกับ handshake</>}
+        title={<>ส่วนที่ 2 รูปของ io() ที่แนบ auth</>}
         pieces={[
           { text: 'io(' },
-          { text: 'url', n: 1 },
+          { text: '`${url}/lesson41`', n: 1 },
           { text: ', { ' },
           { text: 'auth', n: 2 },
           { text: ': ' },
-          { text: '{ name }', n: 3 },
+          { text: "{ name: 'x' }", n: 3 },
           { text: ' })' },
         ]}
         items={[
           <>ที่อยู่ server รวมชื่อ namespace</>,
-          <>ชื่อ option ที่แนบข้อมูลไปกับ handshake</>,
-          <>ข้อมูลที่จะส่ง server อ่านที่ <C>handshake.auth</C></>,
+          <>ชื่อ option ที่ไปกับตอนต่อ</>,
+          <>ข้อมูลที่แนบไป server อ่านที่ <C>handshake.auth</C></>,
         ]}
       />
 
-      <Code
-        id="41-006"
-        section={TOPIC}
+      <Explain
+        id="41-008"
+        section={T1}
         phase="parts"
-        title={<>อีกฝั่ง: server อ่านที่ handshake.auth</>}
-        body={<>server อ่านค่าที่แนบมาที่ <C>handleConnection</C> — ชื่อถูกเก็บคู่กับ socket บรรทัดนี้ให้มาแล้ว</>}
+        title={<>ส่วนที่ 3 ข้อมูล: object ที่อ่านตามชื่อ</>}
+        body={<><C>auth</C> รับ object ฟิลด์ข้างในคือสิ่งที่ server อ่าน เช่น <C>name</C> ต้องสะกดตรงกับที่ server ขอ</>}
+        visual={<HandshakeAuth step="numbered" highlight={3} />}
+      />
+
+      <Code
+        id="41-009"
+        section={T1}
+        phase="parts"
+        title={<>ส่วนที่ 4 ฝั่ง server: อ่านที่ handshake.auth</>}
+        body={<>server อ่านตอนสายเข้าที่ <C>client.handshake.auth.name</C> — บทนี้ให้มาแล้ว ยังไม่ได้ตรวจ</>}
         snippet="server"
-        lines={[[12, 21]]}
+        lines={[[14, 21]]}
         highlight={[[15, 15]]}
       />
 
       <Example
-        id="41-007"
-        section={TOPIC}
+        id="41-010"
+        section={T1}
         phase="example"
         title={<>ตัวอย่างที่ให้มา: openExample</>}
-        body={<>แนบ <C>name: 'x'</C> ไปกับ handshake — ผลรันจริง: whoami ตอบ x</>}
+        body={<>แนบ <C>name: 'x'</C> ไปกับ handshake ผลรันจริง <C>whoami</C> ตอบ <C>x</C></>}
         snippet="example"
-        lines={[[18, 22]]}
+        lines={[[21, 22]]}
         highlight={[[22, 22]]}
       />
 
-      <Error
-        id="41-008"
-        section={TOPIC}
+      <Explain
+        id="41-011"
+        section={T1}
         phase="watchout"
-        title={<>แก้ auth หลังต่อ ไม่มีผล</>}
-        symptom={<>whoami ยังตอบชื่อเก่า</>}
-        cause={<>auth ไปกับ handshake ครั้งเดียวตอนต่อ</>}
-        fix={<>ต่อใหม่: <C>disconnect()</C> แล้วต่อ auth ใหม่</>}
-        visual={<AuthWhen />}
+        title={<>ต่อไป: 2 ข้อผิดพลาดที่เงียบ</>}
+        body={<>2 สไลด์ต่อไปไม่มี error ขึ้น server แค่ตอบ <C>(ไม่มีชื่อ)</C> หรือตอบชื่อเก่า อ่านตามลำดับนี้</>}
+        visual={<Flow steps={['อาการ', 'สาเหตุ', 'วิธีแก้']} />}
       />
 
-      <Steps
-        id="41-009"
-        section="Closing"
-        title={<>ลงมือทำบท 41</>}
-        items={[
-          <>เปิด <C>lessons/41-auth-option/client.ts</C></>,
-          <>ใต้ 👉 ลบ <C>todo(1)</C> กับ <C>set</C> ที่ให้มา แล้วเขียนการต่อที่แนบ name</>,
-          <>รัน <C>pnpm chapter 41</C></>,
-        ]}
+      <Error
+        id="41-012"
+        section={T1}
+        phase="watchout"
+        title={<>ส่ง auth เป็น string แทน object</>}
+        symptom={<><C>whoami</C> ตอบ <C>(ไม่มีชื่อ)</C></>}
+        cause={<>ไม่มี <C>handshake.auth.name</C> เพราะ <C>auth</C> เป็น string</>}
+        fix={<>ส่งเป็น object ที่มีชื่อฟิลด์</>}
+        visual={<HandshakeAuth step="carry" wrong="string" />}
       />
 
-      <Output id="41-010" section="Closing" title={<>ข้อ 1 ยังไม่ทำ</>} body={<>ผลรันจริงบน branch main</>} snippet="runMain" />
-
-      <Output id="41-011" section="Closing" title={<>ตัวอย่างและข้อ 1 ผ่านแล้ว</>} body={<>ผลรันจริงบน branch solutions</>} snippet="runSolutions" />
+      <Error
+        id="41-013"
+        section={T1}
+        phase="watchout"
+        title={<>แก้ auth หลังต่อแล้วไม่มีผล</>}
+        symptom={<>สมุดยังเป็นชื่อเดิม <C>whoami</C> ตอบชื่อเก่า</>}
+        cause={<><C>auth</C> ไปกับตอนต่อครั้งเดียว</>}
+        fix={<>ตัดสายเดิม แล้วต่อใหม่ด้วย <C>io()</C> ที่แนบชื่อใหม่</>}
+        visual={<HandshakeAuth step="later" wrong="changed" />}
+      />
 
       <Summary
-        id="41-012"
+        id="41-014"
         section="Closing"
-        title={<>สรุปและบทถัดไป</>}
+        title={<>ทำได้แล้ว และบทถัดไป</>}
         items={[
-          <><C>auth</C> ไปกับ handshake ตอนต่อครั้งเดียว</>,
-          <>แก้ชื่อแล้วต้องต่อใหม่</>,
+          <>แนบชื่อไปกับตอนต่อด้วย <C>auth</C></>,
           <>server อ่านที่ <C>handshake.auth</C></>,
-          <>บท 42: <C>server.use</C> — ด่านตรวจตอนต่อ</>,
+          <>บท 42: <C>server.use</C> ด่านตรวจตอนต่อ</>,
+          <>แบบฝึก: <C>lessons/41-auth-option</C></>,
         ]}
-        visual={<HandshakeAuth />}
+        visual={<HandshakeAuth step="ask" />}
       />
 
       <Sources
-        id="41-013"
+        id="41-015"
         section="Closing"
         title={<>แหล่งอ้างอิง</>}
         items={[
-          <A href="https://socket.io/docs/v4/client-options/#auth">Socket.IO: Client options (auth)</A>,
-          <A href="https://socket.io/docs/v4/middlewares/#sending-credentials">Socket.IO: Middlewares (sending credentials)</A>,
-          <A href="https://socket.io/docs/v4/server-socket-instance/#sockethandshake">Socket.IO: The Socket instance (handshake)</A>,
+          <A href="https://socket.io/docs/v4/client-options/#auth">Socket.IO docs: Client options (auth)</A>,
+          <A href="https://socket.io/docs/v4/server-socket-instance/#sockethandshake">Socket.IO docs: The Socket instance (handshake)</A>,
+          <A href="https://socket.io/docs/v4/middlewares/#sending-credentials">Socket.IO docs: Middlewares (sending credentials)</A>,
         ]}
       />
     </Deck>

@@ -7,7 +7,7 @@ export const meta: PartMeta = {
   "slug": "ack-or-error",
   "title": "client รอทั้ง ack และ error",
   "language": "th",
-  "slideCount": 13
+  "slideCount": 12
 };
 
 // Code the slides show, with its real output: name -> listing, name -> output.

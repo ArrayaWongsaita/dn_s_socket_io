@@ -1,108 +1,174 @@
-import { roleColour, SketchArrow, SketchLine, SketchRect } from '../components';
+import { roleColour, SketchArrow, SketchEllipse, SketchLine, SketchRect } from '../components';
 
 const INK = '#2b2b2b';
 const MUTED = '#646464';
 
-function Label(props: { x: number; y: number; children: string; size?: number; fill?: string; anchor?: 'start' | 'middle' | 'end'; weight?: number }) {
-  const { x, y, children, size = 16, fill = INK, anchor = 'middle', weight } = props;
+function Label(props: { x: number; y: number; children: string; size?: number; fill?: string; weight?: number }) {
+  const { x, y, children, size = 16, fill = INK, weight } = props;
   return (
-    <text x={x} y={y} fontSize={size} fill={fill} textAnchor={anchor} dominantBaseline="middle" fontWeight={weight}>
+    <text x={x} y={y} fontSize={size} fill={fill} textAnchor="middle" dominantBaseline="middle" fontWeight={weight}>
       {children}
     </text>
   );
 }
 
+function Dot(props: { x: number; y: number; n: number }) {
+  const accent = roleColour('accent');
+  return (
+    <g>
+      <SketchEllipse seedKey={`p33/dot/${props.n}`} cx={props.x} cy={props.y} w={26} h={26} stroke={accent} strokeWidth={2} fill={accent} />
+      <Label x={props.x} y={props.y + 1} weight={700} fill={accent}>{String(props.n)}</Label>
+    </g>
+  );
+}
+
+export type AckOrErrorStep = 'known' | 'throw' | 'full' | 'numbered';
+
 /**
- * handler เดียว ตอบได้สองแบบ: return → ack กลับมาที่ await · throw → ไม่มี ack แต่ Nest ส่ง event exception มาแทน
- *   ไม่ส่ง mode      = ภาพเต็ม: ทั้งสองทางที่เป็นไปได้ (สไลด์แบ่งหัวข้อและสรุป)
- *   mode="throw"    = ตามทาง throw: ไม่มี ack, exception มาถึงตัวฟัง on('exception')
- *   mode="nolisten" = ระวัง: ไม่มีตัวฟัง exception — error หาย, ฝั่ง await ได้แค่ timeout
+ * One drawing for the whole Part: browser on the left with the line that waits for the ack and the listener that waits for the
+ * exception; server on the right with the div() handler and its two exits.
+ * - known: what the learner has today — the ack path works, the throw arm ends at a "?" (no listener yet)
+ * - throw: div(1, 0) throws; there is no ack, the await runs into its timeout, and the exception event reaches on('exception')
+ * - full: both exits wired, for the summary
+ * - numbered: throw with dots 1 (the listener) and 2 (the message it carries)
+ * `highlight` lights the ack line, the exception listener or the message; `wrong` draws the mistake in the danger colour:
+ * "nolisten" leaves the listener out, "once" keeps it for one error only.
  */
-export function AckOrError(props: { mode?: 'throw' | 'nolisten' }) {
-  const { mode } = props;
-  const thrown = mode === 'throw';
-  const lost = mode === 'nolisten';
+export function AckOrError(props: { step?: AckOrErrorStep; highlight?: 'ack' | 'exception' | 'message'; wrong?: 'nolisten' | 'once' }) {
+  const { step = 'full', highlight, wrong } = props;
   const browser = roleColour('secondary');
   const server = roleColour('primary');
   const accent = roleColour('accent');
   const success = roleColour('success');
   const danger = roleColour('danger');
 
-  const ackOk = !thrown && !lost;
-  const ackColour = ackOk ? success : danger;
-  const resultLine = ackOk ? 'ได้ 2' : lost ? 'timeout' : 'รอ…';
-  const trace = thrown || lost;
+  const known = step === 'known';
+  const ackOk = step === 'known' || step === 'full';
+  const throwPath = !known;
+  const listener = throwPath && wrong !== 'nolisten';
+  const once = wrong === 'once';
+  const ackStroke = ackOk ? success : danger;
+  const throwStroke = throwPath ? danger : MUTED;
 
   return (
     <svg
       viewBox="0 0 460 330"
       className="rs-figure"
       role="img"
-      aria-label="handler div() ตอบได้สองแบบ: return แล้วได้ ack กลับมา หรือ throw แล้วไม่มี ack แต่ได้ event exception"
+      aria-label="browser รอ ack ทางหนึ่ง และฟัง event exception อีกทาง; server มี handler div() ที่ return หรือ throw"
     >
-      <SketchRect seedKey="p33/ae/browser" x={12} y={24} w={156} h={282} rounded stroke={browser} strokeWidth={1.8} />
-      <Label x={90} y={48} weight={600} fill={browser}>browser</Label>
+      <SketchRect seedKey="p33/panel/browser" x={12} y={24} w={178} h={282} rounded stroke={browser} strokeWidth={1.8} />
+      <Label x={104} y={48} size={18} weight={600} fill={browser}>browser</Label>
+      <SketchRect seedKey="p33/panel/server" x={286} y={24} w={162} h={282} rounded stroke={server} strokeWidth={1.8} />
+      <Label x={367} y={48} size={18} weight={600} fill={server}>server</Label>
 
       <SketchRect
-        seedKey="p33/ae/result"
+        seedKey="p33/await"
         x={24}
-        y={122}
-        w={132}
-        h={56}
+        y={90}
+        w={160}
+        h={60}
         rounded
-        stroke={ackOk ? success : danger}
-        strokeWidth={ackOk ? 2 : 2.2}
+        stroke={ackOk ? browser : danger}
+        strokeWidth={ackOk ? 1.8 : 2.2}
         dashed={!ackOk}
       />
-      <Label x={90} y={140}>await</Label>
-      <Label x={90} y={166} fill={ackOk ? success : danger} weight={ackOk ? 600 : undefined}>{resultLine}</Label>
+      <Label x={104} y={110}>await</Label>
+      <Label x={104} y={136}>emitWithAck(…)</Label>
+      <Label x={104} y={172} fill={ackOk ? success : danger} weight={600}>{ackOk ? 'ได้ 2' : 'timeout'}</Label>
 
-      <SketchRect
-        seedKey="p33/ae/exception"
-        x={24}
-        y={212}
-        w={132}
-        h={64}
-        rounded
-        stroke={lost ? danger : danger}
-        strokeWidth={lost ? 2.2 : 2.4}
-        dashed={lost}
-        fill={thrown ? danger : undefined}
-      />
-      <Label x={90} y={240} fill={lost ? danger : INK} weight={lost || thrown ? 600 : undefined}>
-        {lost ? 'ไม่มีคนฟัง' : "on('exception')"}
-      </Label>
+      {listener ? (
+        <g>
+          <SketchRect
+            seedKey="p33/exception"
+            x={24}
+            y={206}
+            w={160}
+            h={60}
+            rounded
+            stroke={danger}
+            strokeWidth={once || highlight === 'exception' ? 3 : 2.2}
+            dashed={once}
+            fill={once ? danger : undefined}
+          />
+          <Label x={104} y={226} fill={once ? danger : INK} weight={600}>
+            {once ? "once('exception')" : "on('exception')"}
+          </Label>
+          <Label x={104} y={252} fill={highlight === 'message' ? accent : INK} weight={highlight === 'message' ? 600 : undefined}>
+            data.message
+          </Label>
+        </g>
+      ) : wrong === 'nolisten' ? (
+        <g>
+          <SketchRect seedKey="p33/no-listener" x={24} y={206} w={160} h={60} rounded stroke={danger} strokeWidth={2.2} dashed />
+          <Label x={104} y={236} fill={danger} weight={600}>ไม่มีตัวฟัง</Label>
+        </g>
+      ) : null}
 
-      <SketchRect seedKey="p33/ae/server" x={300} y={24} w={148} h={282} rounded stroke={server} strokeWidth={1.8} />
-      <Label x={374} y={44} weight={600} fill={server}>server</Label>
-
-      <SketchRect seedKey="p33/ae/handler" x={316} y={64} w={116} h={56} rounded stroke={server} strokeWidth={1.8} />
-      <Label x={374} y={92} weight={600}>div()</Label>
-
-      <SketchArrow seedKey="p33/ae/ask" x1={172} y1={92} x2={312} y2={92} stroke={accent} strokeWidth={2.4} />
-      <Label x={238} y={70} fill={accent} weight={600}>math:div</Label>
-
-      <SketchLine seedKey="p33/ae/spine" x1={374} y1={120} x2={374} y2={240} stroke={MUTED} strokeWidth={1.6} />
-      <SketchLine seedKey="p33/ae/return" x1={374} y1={150} x2={300} y2={150} stroke={MUTED} strokeWidth={1.6} dashed={!ackOk} />
-      <SketchLine seedKey="p33/ae/throw" x1={374} y1={240} x2={300} y2={240} stroke={trace ? danger : MUTED} strokeWidth={1.6} />
-      <Label x={337} y={134} fill={MUTED}>return</Label>
-      <Label x={330} y={224} fill={trace ? danger : MUTED} weight={trace ? 600 : undefined}>throw</Label>
+      <SketchRect seedKey="p33/handler" x={292} y={90} w={144} h={60} rounded stroke={server} strokeWidth={1.8} />
+      <Label x={364} y={110} weight={600}>div()</Label>
+      <Label x={364} y={136}>return / throw</Label>
 
       <SketchArrow
-        seedKey="p33/ae/ack"
-        x1={300}
-        y1={150}
-        x2={172}
-        y2={150}
-        stroke={ackColour}
+        seedKey="p33/request"
+        x1={196}
+        y1={104}
+        x2={280}
+        y2={104}
+        stroke={accent}
+        strokeWidth={highlight === 'ack' ? 3 : 2.2}
+      />
+      <Label x={238} y={86} fill={accent} weight={600}>math:div</Label>
+
+      <SketchArrow
+        seedKey="p33/ack"
+        x1={280}
+        y1={136}
+        x2={196}
+        y2={136}
+        stroke={ackStroke}
         strokeWidth={ackOk ? 2.4 : 2}
         dashed={!ackOk}
       />
-      <Label x={238} y={128} fill={ackColour} weight={ackOk ? 600 : undefined}>{ackOk ? 'ack' : 'ไม่มี ack'}</Label>
+      <Label x={238} y={158} fill={ackStroke} weight={ackOk ? 600 : undefined}>{ackOk ? 'ack' : 'ไม่มี ack'}</Label>
 
-      <SketchArrow seedKey="p33/ae/exc" x1={300} y1={240} x2={172} y2={240} stroke={danger} strokeWidth={trace ? 3.3 : 2.4} />
-      <Label x={238} y={218} fill={danger} weight={trace ? 600 : undefined}>exception</Label>
-      <Label x={238} y={262} fill={MUTED}>{"{ message }"}</Label>
+      <SketchLine seedKey="p33/spine" x1={364} y1={150} x2={364} y2={236} stroke={throwStroke} strokeWidth={1.6} dashed={!throwPath} />
+      <SketchLine seedKey="p33/throw-arm" x1={364} y1={236} x2={286} y2={236} stroke={throwStroke} strokeWidth={1.6} dashed={!throwPath} />
+
+      {throwPath ? (
+        <SketchArrow
+          seedKey="p33/exception-arrow"
+          x1={280}
+          y1={236}
+          x2={196}
+          y2={236}
+          stroke={danger}
+          strokeWidth={2.4}
+          dashed={once}
+        />
+      ) : (
+        <g>
+          <SketchArrow seedKey="p33/unknown" x1={280} y1={236} x2={240} y2={236} stroke={danger} strokeWidth={2} dashed />
+          <Label x={222} y={236} size={20} weight={700} fill={danger}>?</Label>
+        </g>
+      )}
+
+      {throwPath ? (
+        <Label x={240} y={216} fill={danger} weight={wrong ? undefined : 600}>exception</Label>
+      ) : null}
+      {listener && !wrong ? (
+        <Label x={240} y={258} fill={highlight === 'message' ? accent : MUTED} weight={highlight === 'message' ? 600 : undefined}>
+          message
+        </Label>
+      ) : null}
+      {wrong ? <Label x={240} y={258} fill={danger} weight={600}>หาย</Label> : null}
+
+      {step === 'numbered' ? (
+        <g>
+          <Dot x={170} y={196} n={1} />
+          <Dot x={240} y={284} n={2} />
+        </g>
+      ) : null}
     </svg>
   );
 }

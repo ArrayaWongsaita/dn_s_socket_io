@@ -1,122 +1,261 @@
-import { roleColour, SketchArrow, SketchRect } from '../components';
+import { roleColour, SketchArrow, SketchEllipse, SketchLine, SketchRect } from '../components';
 
 const INK = '#2b2b2b';
 const MUTED = '#646464';
 
-type Tone = 'success' | 'danger' | 'accent' | 'muted';
-
 function Label(props: { x: number; y: number; children: string; size?: number; fill?: string; anchor?: 'start' | 'middle' | 'end'; weight?: number }) {
-  const { x, y, children, size = 18, fill = INK, anchor = 'middle', weight } = props;
+  const { x, y, children, size = 17, fill = INK, anchor = 'middle', weight } = props;
   return (
-    <text x={x} y={y} fontSize={size} fill={fill} textAnchor={anchor} dominantBaseline="middle" fontWeight={weight}>
+    <text x={x} y={y} fontSize={size} fill={fill} textAnchor={anchor} dominantBaseline="central" fontWeight={weight}>
       {children}
     </text>
   );
 }
 
-const colour = (tone: Tone) => (tone === 'muted' ? MUTED : roleColour(tone));
+function Dot(props: { x: number; y: number; n: number }) {
+  const accent = roleColour('accent');
+  return (
+    <g>
+      <SketchEllipse seedKey={`p46/dot/${props.n}`} cx={props.x} cy={props.y} w={24} h={24} stroke={accent} strokeWidth={2} fill={accent} />
+      <Label x={props.x} y={props.y + 1} size={16} weight={700}>{String(props.n)}</Label>
+    </g>
+  );
+}
 
-export type LedgerMode = 'overview' | 'save' | 'lost' | 'early';
+export type LedgerStep = 'lost' | 'save' | 'kept' | 'numbered' | 'waiting';
+export type LedgerHighlight = 'table' | 'create';
+export type LedgerWrong = 'early' | 'partial';
 
-type Note = [text: string, tone: Tone];
+const TABS = [
+  { name: 'A', x: 30 },
+  { name: 'B', x: 180 },
+];
 
-const SCENES: Record<LedgerMode, { serverNote?: Note; tableNote?: Note; create?: 'accent' | 'danger' | 'muted' }> = {
-  overview: { create: 'muted' },
-  save: { serverNote: ['บันทึกก่อนส่ง', 'success'], tableNote: ['1 แถว', 'success'], create: 'accent' },
-  lost: { serverNote: ['ไม่เก็บ', 'danger'], tableNote: ['ว่าง', 'danger'] },
-  early: { serverNote: ['create ไม่ await', 'danger'], tableNote: ['ยังไม่มีแถว', 'danger'], create: 'danger' },
-};
-
-const LABELS: Record<LedgerMode, string> = {
-  overview: 'แท็บ dao ส่งข้อความขึ้น server แล้ว server เขียนลงตาราง Message และส่งเข้าห้อง',
-  save: 'dao ส่งข้อความขึ้น server server เขียนหนึ่งแถวลงตาราง Message ก่อน แล้วส่งเข้าห้อง ทั้ง dao และ bob ได้รับ',
-  lost: 'ข้อความไปถึงห้องแต่ไม่ได้ลงตาราง Message ตารางจึงว่าง',
-  early: 'server ส่งเข้าห้องทั้งที่ create ยังไม่เสร็จ ตารางจึงยังไม่มีแถว',
-};
-
-// ข้อความหนึ่งอัน: แท็บ dao ส่งขึ้น server แล้ว server ทำสองทาง — เขียนแถวลงตาราง Message (ขวาบน) และส่ง chat:message เข้าห้อง (ล่าง)
-//   save = เขียนเสร็จก่อนแล้วจึงส่ง, lost = ยังไม่เขียนลงตารางเลย, early = ส่งก่อนที่ create จะเสร็จ
-export function MessageLedger({ mode = 'overview' }: { mode?: LedgerMode }) {
+/**
+ * One drawing for the whole Part: tab A sends chat:send up to the server, the server writes a row into the Message
+ * table (top right) and sends chat:message down into the room (bottom). Every element sits in the same place on every
+ * slide. `step` grows the picture: lost (no table, refresh), save (table + row), kept (row stays after refresh),
+ * numbered (dots 1–5), waiting (row in progress, emit not yet). `highlight` lights the table or the create arrow.
+ * `wrong="early"` draws the emit before the row exists; `wrong="partial"` draws a row with only text.
+ */
+export function MessageLedger({
+  step = 'save',
+  highlight,
+  wrong,
+}: {
+  step?: LedgerStep;
+  highlight?: LedgerHighlight;
+  wrong?: LedgerWrong;
+}) {
   const server = roleColour('primary');
   const browser = roleColour('secondary');
   const message = roleColour('accent');
   const success = roleColour('success');
   const danger = roleColour('danger');
-  const scene = SCENES[mode];
-  const flow = mode === 'overview' ? MUTED : message;
-  const tableTone: Tone = scene.tableNote?.[1] ?? 'success';
-  const tableStroke = colour(tableTone);
-  const tabs = [
-    { name: 'dao', x: 30 },
-    { name: 'bob', x: 190 },
-  ];
-  const delivered = mode !== 'overview';
+  const neutral = roleColour('neutral');
+
+  const lost = step === 'lost' && !wrong;
+  const kept = step === 'kept' && !wrong;
+  const waiting = step === 'waiting' && !wrong;
+  const numbered = step === 'numbered' && !wrong;
+  const early = wrong === 'early';
+  const partial = wrong === 'partial';
+
+  const tableShown = !lost;
+  const saved = !lost && !waiting && !early && !partial;
+  const tableTone = early || partial ? danger : saved ? success : message;
+  const tableFill = early || partial ? danger : saved ? success : waiting ? message : undefined;
+  const roomEmpty = lost || kept || partial;
+  const roomTone = roomEmpty ? danger : server;
+  const delivered = !roomEmpty && !waiting;
+  const requestTone = lost || kept ? neutral : message;
+  const messageTone = partial || waiting ? danger : lost || kept ? neutral : message;
+  const createTone = early || partial ? danger : message;
+  const serverNote = early
+    ? 'create ไม่ await'
+    : partial
+      ? 'data ไม่ครบ'
+      : lost
+        ? 'ไม่เก็บ'
+        : kept
+          ? 'บันทึกแล้ว'
+          : waiting
+            ? 'กำลังเขียน'
+            : 'บันทึกก่อนส่ง';
+  const serverTone = early || partial || lost ? danger : waiting ? message : success;
+  const createNote = early ? 'ค้าง' : partial ? 'ขาด' : '';
+  const messageLine = partial ? 'ไม่ถึงห้อง' : waiting ? 'ยังไม่ส่ง' : 'A: สวัสดี';
+  const messageLineTone = partial || waiting ? danger : lost || kept ? MUTED : INK;
+  const roomNote = delivered ? 'สวัสดี' : waiting ? 'รอ…' : 'ว่าง';
+  const roomNoteTone = delivered ? message : danger;
+
   return (
-    <svg viewBox="0 0 460 330" className="rs-figure" role="img" aria-label={LABELS[mode]} fontSize={18} fill={INK} textAnchor="middle" dominantBaseline="middle">
-      <SketchRect seedKey="p45/server" x={70} y={18} w={170} h={70} rounded stroke={server} strokeWidth={2} />
-      <Label x={155} y={scene.serverNote ? 39 : 53} weight={600}>server</Label>
-      {scene.serverNote ? (
-        <Label x={155} y={69} size={16} fill={colour(scene.serverNote[1])} weight={600}>{scene.serverNote[0]}</Label>
-      ) : null}
+    <svg
+      viewBox="0 0 460 330"
+      className="rs-figure"
+      role="img"
+      aria-label={
+        early
+          ? 'แท็บได้ chat:message ก่อน create จะเสร็จ ตาราง Message ยังว่าง'
+          : partial
+            ? 'แถวในตารางขาด user กับ room create error และข้อความไม่ถึงห้อง'
+            : lost
+              ? 'ข้อความไปถึงห้องแล้วรีเฟรช ห้องว่าง และยังไม่มีตาราง Message'
+              : kept
+                ? 'หลังรีเฟรชห้องว่าง แต่แถวในตาราง Message ยังอยู่'
+                : waiting
+                  ? 'เซิร์ฟเวอร์กำลังเขียนแถวลงตารางและยังไม่ส่ง chat:message'
+                  : 'เซิร์ฟเวอร์เขียนหนึ่งแถวลงตาราง Message ก่อนส่ง chat:message ให้แท็บ A และ B'
+      }
+      textAnchor="middle"
+      dominantBaseline="central"
+      fontSize={17}
+    >
+      <SketchRect seedKey="p46/server" x={56} y={14} w={164} h={64} rounded stroke={server} strokeWidth={2} />
+      <Label x={138} y={34} size={18} weight={600}>server</Label>
+      <Label x={138} y={60} size={16} fill={serverTone} weight={600}>{serverNote}</Label>
 
-      <SketchRect
-        seedKey="p45/table"
-        x={312}
-        y={18}
-        w={134}
-        h={70}
-        rounded
-        stroke={tableStroke}
-        strokeWidth={2}
-        fill={tableTone === 'success' && mode === 'save' ? success : mode === 'overview' ? undefined : danger}
-      />
-      <Label x={379} y={39} size={16} weight={600}>ตาราง Message</Label>
-      {scene.tableNote ? (
-        <Label x={379} y={69} size={16} fill={colour(scene.tableNote[1])} weight={600}>{scene.tableNote[0]}</Label>
-      ) : null}
-
-      {scene.create ? (
-        <>
-          <SketchArrow
-            seedKey="p45/create"
-            x1={244}
-            y1={40}
-            x2={308}
-            y2={40}
-            stroke={colour(scene.create)}
-            strokeWidth={2.4}
-            dashed={scene.create === 'danger'}
+      {tableShown ? (
+        <g>
+          <SketchRect
+            seedKey="p46/table"
+            x={300}
+            y={14}
+            w={146}
+            h={116}
+            rounded
+            stroke={tableTone}
+            strokeWidth={highlight === 'table' ? 2.8 : 2}
+            fill={tableFill}
           />
-          <Label x={276} y={24} size={16} fill={colour(scene.create)}>create</Label>
-        </>
+          <Label x={373} y={32} size={16} weight={600} fill={early || partial ? danger : INK}>ตาราง Message</Label>
+          {early ? (
+            <Label x={373} y={74} size={16} fill={danger}>ยังไม่มีแถว</Label>
+          ) : (
+            <g>
+              <Label x={318} y={58} size={16} anchor="start" fill={INK}>text</Label>
+              <Label x={370} y={58} size={16} anchor="start" fill={INK}>สวัสดี</Label>
+              <Label x={318} y={82} size={16} anchor="start" fill={partial ? danger : INK}>user</Label>
+              <Label x={370} y={82} size={16} anchor="start" fill={partial ? danger : INK}>{partial ? '—' : 'A'}</Label>
+              <Label x={318} y={106} size={16} anchor="start" fill={partial ? danger : INK}>room</Label>
+              <Label x={370} y={106} size={16} anchor="start" fill={partial ? danger : INK}>{partial ? '—' : 'general'}</Label>
+            </g>
+          )}
+          {kept ? <Label x={373} y={146} size={16} fill={success} weight={600}>ยังอยู่</Label> : null}
+        </g>
       ) : null}
 
-      <SketchRect seedKey="p45/room" x={14} y={196} w={336} h={92} rounded dashed stroke={server} strokeWidth={2} />
-      <Label x={24} y={308} size={16} anchor="start" fill={server} weight={600}>ห้อง general</Label>
+      {!lost ? (
+        <g>
+          <SketchArrow
+            seedKey="p46/create"
+            x1={224}
+            y1={46}
+            x2={296}
+            y2={46}
+            stroke={createTone}
+            strokeWidth={highlight === 'create' || early || partial || waiting ? 2.8 : 2}
+            dashed={early}
+          />
+          <Label x={264} y={30} size={16} fill={createTone} weight={600}>create</Label>
+          {createNote ? <Label x={260} y={64} size={16} fill={danger} weight={600}>{createNote}</Label> : null}
+        </g>
+      ) : null}
 
-      {tabs.map((tab, index) => (
+      {numbered || waiting ? (
+        <g>
+          <SketchLine seedKey="p46/await" x1={248} y1={58} x2={272} y2={58} stroke={message} strokeWidth={2.4} />
+          <Label x={260} y={92} size={16} fill={message} weight={600}>await</Label>
+        </g>
+      ) : null}
+
+      <SketchLine seedKey="p46/send-up-low" x1={100} y1={232} x2={100} y2={194} stroke={requestTone} strokeWidth={2.2} />
+      <SketchArrow seedKey="p46/send-up" x1={100} y1={140} x2={100} y2={82} stroke={requestTone} strokeWidth={2.2} />
+      <SketchRect
+        seedKey="p46/send"
+        x={40}
+        y={140}
+        w={120}
+        h={54}
+        rounded
+        stroke={requestTone}
+        strokeWidth={2}
+        fill={requestTone === message ? message : undefined}
+      />
+      <Label x={100} y={154} size={16} weight={600}>chat:send</Label>
+      <Label x={100} y={180} size={16}>A · general</Label>
+
+      <SketchArrow
+        seedKey="p46/emit-in"
+        x1={226}
+        y1={82}
+        x2={226}
+        y2={108}
+        stroke={messageTone}
+        strokeWidth={2.2}
+        dashed={waiting || partial}
+      />
+      <SketchRect
+        seedKey="p46/message"
+        x={164}
+        y={110}
+        w={124}
+        h={52}
+        rounded
+        stroke={messageTone}
+        strokeWidth={2}
+        fill={delivered ? message : undefined}
+      />
+      <Label x={226} y={124} size={16} weight={600}>chat:message</Label>
+      <Label x={226} y={150} size={16} fill={messageLineTone}>{messageLine}</Label>
+      <SketchArrow
+        seedKey="p46/emit-down"
+        x1={226}
+        y1={162}
+        x2={226}
+        y2={210}
+        stroke={messageTone}
+        strokeWidth={2.2}
+        dashed={waiting || partial}
+      />
+
+      <SketchRect seedKey="p46/room" x={14} y={214} w={336} h={100} rounded dashed stroke={roomTone} strokeWidth={2} />
+      <Label x={403} y={306} size={16} fill={roomTone} weight={600}>ห้อง general</Label>
+      {TABS.map((tab) => (
         <g key={tab.name}>
           <SketchRect
-            seedKey={`p45/tab/${tab.name}`}
+            seedKey={`p46/tab/${tab.name}`}
             x={tab.x}
-            y={210}
-            w={140}
-            h={68}
+            y={232}
+            w={130}
+            h={60}
             rounded
             stroke={browser}
-            strokeWidth={delivered && index === 0 ? 2.6 : 1.8}
-            fill={delivered && index === 0 ? browser : undefined}
+            strokeWidth={2}
+            fill={delivered ? browser : undefined}
           />
-          <Label x={tab.x + 70} y={delivered ? 228 : 244} weight={600}>{tab.name}</Label>
-          {delivered ? (
-            <Label x={tab.x + 70} y={258} size={16} fill={message} weight={600}>สวัสดี</Label>
-          ) : null}
+          <Label x={tab.x + 65} y={248} size={17} weight={600}>{`แท็บ ${tab.name}`}</Label>
+          <Label x={tab.x + 65} y={274} size={16} fill={roomNoteTone}>{roomNote}</Label>
         </g>
       ))}
 
-      <SketchArrow seedKey="p45/up" x1={80} y1={206} x2={140} y2={92} stroke={flow} strokeWidth={mode === 'overview' ? 1.8 : 2.2} />
-      <SketchArrow seedKey="p45/down/a" x1={176} y1={92} x2={130} y2={204} stroke={flow} strokeWidth={mode === 'overview' ? 1.8 : 2.2} />
-      <SketchArrow seedKey="p45/down/b" x1={216} y1={92} x2={260} y2={204} stroke={flow} strokeWidth={mode === 'overview' ? 1.8 : 2.2} />
+      {lost || kept ? (
+        <g>
+          <Label x={403} y={234} size={16} fill={danger} weight={600}>รีเฟรช</Label>
+          <SketchArrow seedKey="p46/refresh" x1={403} y1={248} x2={356} y2={274} stroke={danger} strokeWidth={2} />
+        </g>
+      ) : null}
+
+      {numbered ? (
+        <g>
+          <Dot x={446} y={16} n={1} />
+          <Dot x={232} y={24} n={2} />
+          <Dot x={432} y={58} n={3} />
+          <Dot x={300} y={82} n={4} />
+          <Dot x={300} y={108} n={5} />
+          <Dot x={232} y={58} n={6} />
+        </g>
+      ) : null}
     </svg>
   );
 }

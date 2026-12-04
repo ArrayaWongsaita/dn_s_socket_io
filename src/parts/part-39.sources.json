@@ -5,19 +5,5 @@
     "lang": "ts",
     "output": "runs/39-main.txt",
     "outputLines": "has:who ที่ /lesson39 ได้:"
-  },
-  "runMain": {
-    "branch": "main",
-    "path": "lessons/39-namespace-option/check.test.ts",
-    "lang": "ts",
-    "output": "runs/39-main.txt",
-    "outputLines": "has:   ✓,has:   ↓,has:Tests "
-  },
-  "runSolutions": {
-    "branch": "solutions",
-    "path": "lessons/39-namespace-option/check.test.ts",
-    "lang": "ts",
-    "output": "runs/39-solutions.txt",
-    "outputLines": "has:   ✓,has:Tests "
   }
 }

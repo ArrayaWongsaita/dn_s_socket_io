@@ -1,8 +1,9 @@
-import { A, Anatomy, B, C, Cover, Deck, Error, Example, Explain, Objectives, Output, Sources, Steps, Summary, Topic } from '../components';
-import { ConnectionOutcome } from '../visuals/part-43';
+import { A, Anatomy, C, Cover, Deck, Error, Example, Explain, Flow, Sources, Summary, Topic } from '../components';
+import { GateLine } from '../visuals/part-43';
 import { listings, meta, outputs } from './part-43.data';
 
-const TOPIC = 'ผลการต่อสาย';
+const T1 = 'socket.data: ความจำของสาย';
+const T2 = 'connect_error: เมื่อต่อไม่ผ่าน';
 
 export default function Part43() {
   return (
@@ -11,143 +12,248 @@ export default function Part43() {
         id="43-001"
         section="Opening"
         title={<>socket.data และ connect_error</>}
-        body={<>เมื่อต่อเข้า server ได้ จะจำชื่อไว้ที่ไหน ถ้าต่อไม่ได้ จะอ่านข้อความจากไหน</>}
+        body={<>จบบทนี้: เก็บข้อมูลของแต่ละสายไว้ที่ server และอ่านเหตุผลที่ต่อไม่ผ่านได้</>}
       />
 
-      <Objectives
+      <Explain
         id="43-002"
         section="Opening"
-        title={<>จบบทนี้คุณจะ…</>}
-        items={[
-          <>บอกได้ว่า server เก็บและอ่านข้อมูลแต่ละสายด้วย <C>socket.data</C> อย่างไร</>,
-          <>ฟัง <C>connect_error</C> แล้วอ่านข้อความเมื่อต่อไม่สำเร็จ</>,
-        ]}
+        title={<>บทที่แล้ว: ด่านตรวจก่อนสายต่อ</>}
+        body={<>บท 42: middleware ตรวจ token, <C>next()</C> ให้ผ่าน, <C>next(new Error(...))</C> ไม่ให้ผ่าน; บทนี้ดูว่าด่านเก็บอะไรไว้กับสาย และตอบอะไรกลับไป</>}
+        visual={<GateLine step="gate" />}
       />
 
-      <Topic id="43-003" section={TOPIC} title={<>{TOPIC}</>} visual={<ConnectionOutcome />} />
+      <Topic
+        id="43-003"
+        section={T1}
+        title={<>{T1}</>}
+        body={<>ด่านเก็บชื่อไว้กับสาย</>}
+        visual={<GateLine step="store" />}
+      />
 
       <Explain
         id="43-004"
-        section={TOPIC}
+        section={T1}
         phase="know"
-        title={<>token ผิด แล้ว browser รู้ได้อย่างไร</>}
-        body={<>บทก่อน middleware ตรวจ token พอปฏิเสธสายนี้ browser จะได้ event <C>connect_error</C> พร้อมข้อความ <B>ไม่มีสิทธิ์</B></>}
-        visual={<ConnectionOutcome highlight="rejection" />}
+        title={<>ด่านเก็บชื่อไว้ที่ไหน</>}
+        body={<><C>socket.data</C> คือที่เก็บข้อมูลของ socket สายนี้; หลังตรวจ token ด่านเก็บชื่อจาก <C>auth</C> ไว้ในนั้น handler อ่านได้โดยไม่ต้องอ่าน <C>auth</C> ซ้ำ</>}
+        visual={<GateLine step="store" highlight="write" />}
       />
 
       <Explain
         id="43-005"
-        section={TOPIC}
-        phase="know"
-        title={<>ต่อผ่านแล้ว server จำชื่อของสายนี้ได้</>}
-        body={<>middleware เก็บชื่อ dao ใน <C>socket.data</C> ของสายนี้ พอ browser ถาม <C>whoami</C> server ก็อ่านชื่อเดิมมาตอบ</>}
-        visual={<ConnectionOutcome highlight="data" />}
+        section={T1}
+        phase="parts"
+        title={<>ต่อไป: 4 ส่วนของ socket.data</>}
+        body={<>4 สไลด์ต่อไปดูทีละส่วนตามเลขในภาพ: socket, <C>socket.data</C>, การเขียน และการอ่าน</>}
+        visual={<GateLine step="dotsData" />}
+      />
+
+      <Explain
+        id="43-006"
+        section={T1}
+        phase="parts"
+        title={<>ส่วนที่ 1 socket: object ของสายนี้</>}
+        body={<>middleware กับ handler ได้ socket ตัวเดียวกันของสายนั้น ใน handler ตัวนี้คือ <C>client</C> จาก <C>@ConnectedSocket</C></>}
+        visual={<GateLine step="store" highlight="socket" />}
+      />
+
+      <Explain
+        id="43-007"
+        section={T1}
+        phase="parts"
+        title={<>ส่วนที่ 2 socket.data: กล่องของสายนี้</>}
+        body={<>หนึ่งสายมีหนึ่งกล่อง แท็บอื่นมีของตัวเอง ปิดสายกล่องหาย ถ้าต่อใหม่ middleware เก็บให้ใหม่</>}
+        visual={<GateLine step="store" highlight="data" />}
       />
 
       <Anatomy
-        id="43-006"
-        section={TOPIC}
+        id="43-008"
+        section={T1}
         phase="parts"
-        title={<>เขียนข้อมูลลง socket.data ฝั่ง server</>}
+        title={<>ส่วนที่ 3 เขียน: socket.data.name = …</>}
         pieces={[
           { text: 'socket.data', n: 1 },
           { text: '.' },
-          { text: 'key', n: 2 },
+          { text: 'name', n: 2 },
           { text: ' = ' },
           { text: 'value', n: 3 },
         ]}
         items={[
-          <>object ของ socket สายนี้ แต่ละสายมีของตัวเอง</>,
-          <>ชื่อช่องที่ตั้งเอง ใช้ชื่อเดิมตอนอ่าน</>,
-          <>ค่าที่อยากเก็บ เช่น ชื่อเล่น</>,
+          <>object ของ socket สายนี้</>,
+          <>ชื่อ key ที่เราตั้งเอง ใช้ชื่อเดิมตอนอ่าน</>,
+          <>ค่าที่เก็บ เช่น ชื่อเล่น</>,
         ]}
       />
 
-      <Anatomy
-        id="43-007"
-        section={TOPIC}
+      <Explain
+        id="43-009"
+        section={T1}
         phase="parts"
-        title={<>ฟัง connect_error ฝั่ง browser</>}
-        pieces={[
-          { text: 'socket.on(' },
-          { text: "'connect_error'", n: 1 },
-          { text: ', ' },
-          { text: '(error) => …', n: 2 },
-          { text: ')' },
-        ]}
-        items={[
-          <>ชื่อ event ที่เกิดเมื่อต่อไม่สำเร็จ</>,
-          <>ฟังก์ชันที่รับ <C>error</C> อ่านข้อความได้จาก <C>error.message</C></>,
-        ]}
+        title={<>ส่วนที่ 4 อ่าน: client.data.name</>}
+        body={<>handler ใช้ <C>client</C> ตัวเดิมของสาย อ่านช่องชื่อเดียวกัน ถ้าชื่อ key ไม่ตรงจะได้ <C>undefined</C> เงียบๆ</>}
+        visual={<GateLine step="read" highlight="read" />}
       />
 
       <Example
-        id="43-008"
-        section={TOPIC}
+        id="43-010"
+        section={T1}
         phase="example"
-        title={<>whoami ตอบชื่อที่ middleware เก็บไว้</>}
-        body={<>ชื่อ dao มาจาก <C>handshake.auth.name</C> ตอนตอบ <C>whoami</C> ตัวแปร <C>client</C> คือ socket สายเดิมฝั่ง server</>}
+        title={<>ตัวอย่างที่ให้มา: whoami</>}
+        body={<>middleware เก็บ <C>name</C> จาก auth ไว้ก่อน <C>next()</C> พอ <C>whoami</C> ถูกเรียก handler อ่าน <C>client.data.name</C> มาตอบ</>}
         snippet="whoami"
         lines={[[16, 17], [21, 23]]}
         highlight={[[16, 16], [23, 23]]}
       />
 
-      <Example
-        id="43-009"
-        section={TOPIC}
-        phase="example"
-        title={<>ตัวอย่างเมื่อส่ง token ผิด</>}
-        body={<>ตัวอย่างลองต่อด้วย token ผิด แล้วคืนข้อความที่ได้รับใน <C>error.message</C></>}
-        snippet="rejected"
-        lines={[[29, 32]]}
-        highlight={[[31, 31]]}
+      <Explain
+        id="43-011"
+        section={T1}
+        phase="watchout"
+        title={<>ต่อไป: 1 ข้อผิดพลาดเรื่องที่เก็บ</>}
+        body={<>สไลด์ถัดไปอ่านตามลำดับนี้: อาการ → สาเหตุ → วิธีแก้</>}
+        visual={<Flow steps={['อาการ', 'สาเหตุ', 'วิธีแก้']} />}
       />
 
       <Error
-        id="43-010"
-        section={TOPIC}
+        id="43-012"
+        section={T1}
         phase="watchout"
-        title={<>ขึ้น connect_error แล้วคิดว่า token ผิดเสมอ</>}
-        cause={<>ถ้า server ปิดอยู่ browser ก็ต่อไม่สำเร็จ และได้ข้อความคนละแบบ</>}
-        fix={<>แสดง <C>error.message</C> ที่ได้รับจริง</>}
-        visual={<ConnectionOutcome mode="offline" />}
+        title={<>เก็บชื่อไว้ในตัวแปรนอกฟังก์ชัน</>}
+        symptom={<>เปิดสองแท็บ <C>whoami</C> ตอบชื่ออีกแท็บ</>}
+        cause={<>ตัวแปรใน middleware หายเมื่อจบ; ตัวแปรนอกฟังก์ชันร่วมทุกสาย</>}
+        fix={<>เก็บที่ <C>socket.data</C> ของสาย</>}
+        visual={<GateLine step="store" wrong="shared" />}
       />
 
-      <Steps
-        id="43-011"
-        section="Closing"
-        title={<>ลงมือทำบท 43</>}
+      <Topic
+        id="43-013"
+        section={T2}
+        title={<>{T2}</>}
+        body={<>ด่านไม่ให้ผ่าน browser รู้ได้อย่างไร</>}
+        visual={<GateLine step="slip" />}
+      />
+
+      <Explain
+        id="43-014"
+        section={T2}
+        phase="know"
+        title={<>ด่านไม่ให้ผ่าน browser ได้อะไร</>}
+        body={<>สายไม่ได้ <C>connect</C>; ด่านเรียก <C>next(new Error('...'))</C> เพื่อไม่ให้ผ่าน browser จึงได้ <C>connect_error</C> พร้อม <C>error.message</C></>}
+        visual={<GateLine step="slip" highlight="message" />}
+      />
+
+      <Explain
+        id="43-015"
+        section={T2}
+        phase="parts"
+        title={<>ต่อไป: 3 ส่วนของ connect_error</>}
+        body={<>3 สไลด์ต่อไปดูทีละส่วนตามเลขในภาพ: รูปของ call, ชื่อ event และ error</>}
+        visual={<GateLine step="dotsError" />}
+      />
+
+      <Anatomy
+        id="43-016"
+        section={T2}
+        phase="parts"
+        title={<>ส่วนที่ 1 รูปของ connect_error</>}
+        body={<>on ฟังทุกครั้ง; เปิด reconnect ไว้จะขึ้นซ้ำ บทนี้ปิดไว้</>}
+        pieces={[
+          { text: 'socket.on(', n: 1 },
+          { text: "'connect_error'", n: 2 },
+          { text: ', ' },
+          { text: '(error) => …', n: 3 },
+          { text: ')' },
+        ]}
         items={[
-          <>เปิด <C>lessons/43-socket-data/client.ts</C></>,
-          <>ทำข้อ 1 ใต้ 👉 แทน <C>todo(1)</C></>,
-          <>รัน <C>pnpm chapter 43</C></>,
-          <>middleware ใน <C>server.ts</C> ให้มาแล้ว</>,
+          <>socket ของ browser</>,
+          <>ชื่อ event ที่ Socket.IO ตั้ง</>,
+          <>ฟังก์ชันรับ Error</>,
         ]}
       />
 
-      <Output id="43-012" section="Closing" title={<>ก่อนทำ ข้อ 1 ยังไม่ทำ</>} body={<>ผลรันจริงบน branch main</>} snippet="runMain" />
-      <Output id="43-013" section="Closing" title={<>ทำเสร็จ ข้อ 1 ผ่าน</>} body={<>ผลรันจริงบน branch solutions</>} snippet="runSolutions" />
+      <Explain
+        id="43-017"
+        section={T2}
+        phase="parts"
+        title={<>ส่วนที่ 2 'connect_error': ชื่อที่ Socket.IO ตั้งไว้</>}
+        body={<>ชื่อ event ที่ Socket.IO ตั้งไว้ เราไม่ได้ตั้ง (เหมือน <C>connect</C> บท 13) เกิดเมื่อต่อไม่สำเร็จ</>}
+        visual={<GateLine step="slip" highlight="event" />}
+      />
+
+      <Explain
+        id="43-018"
+        section={T2}
+        phase="parts"
+        title={<>ส่วนที่ 3 error: ข้อความจาก server</>}
+        body={<>handler ได้ Error หนึ่งก้อน ข้อความที่ server ส่งมาอยู่ที่ <C>error.message</C> เอาไปแสดงตามจริงได้เลย</>}
+        visual={<GateLine step="slip" highlight="message" />}
+      />
+
+      <Example
+        id="43-019"
+        section={T2}
+        phase="example"
+        title={<>ตัวอย่างที่ให้มา: openExample</>}
+        body={<>ต่อด้วย token ผิด ฟัง <C>connect_error</C> แล้วคืน <C>error.message</C> ผลรันจริงได้ข้อความที่ด่านส่งมา</>}
+        snippet="rejected"
+        lines={[[27, 27], [29, 32]]}
+        highlight={[[29, 29], [31, 31]]}
+        notice={<>บทนี้ตั้ง <C>reconnection: false</C></>}
+      />
+
+      <Explain
+        id="43-020"
+        section={T2}
+        phase="watchout"
+        title={<>ต่อไป: 2 ความเข้าใจผิดตอนต่อไม่ผ่าน</>}
+        body={<>2 สไลด์ต่อไปอ่านตามลำดับนี้: อาการ → สาเหตุ → วิธีแก้</>}
+        visual={<Flow steps={['อาการ', 'สาเหตุ', 'วิธีแก้']} />}
+      />
+
+      <Error
+        id="43-021"
+        section={T2}
+        phase="watchout"
+        title={<>ไม่ฟัง connect_error หน้าเว็บเงียบ</>}
+        symptom={<>กดต่อแล้วยังไม่ต่อ ไม่มีข้อความบอกเหตุผล</>}
+        cause={<>ไม่มีใครฟัง event นี้</>}
+        fix={<>ติด listener แล้วแสดง <C>error.message</C></>}
+        visual={<GateLine step="silent" />}
+      />
+
+      <Error
+        id="43-022"
+        section={T2}
+        phase="watchout"
+        title={<>connect_error ไม่ได้แปลว่า token ผิด</>}
+        symptom={<>server ปิดก็ได้ event นี้ (<C>xhr poll error</C> ของ polling)</>}
+        cause={<>ทุกการต่อที่ล้มเหลวใช้ event นี้</>}
+        fix={<>แสดง <C>error.message</C> ตามจริง</>}
+        visual={<GateLine step="slip" wrong="blame" />}
+      />
 
       <Summary
-        id="43-014"
+        id="43-023"
         section="Closing"
-        title={<>สรุป และบทถัดไป</>}
+        title={<>ทำได้แล้ว และบทถัดไป</>}
         items={[
-          <><C>socket.data</C> เก็บข้อมูลแยกตามสายฝั่ง server</>,
-          <>ต่อไม่สำเร็จ ฟัง <C>connect_error</C> แล้วอ่าน <C>error.message</C></>,
-          <>บท 44 ต่อผ่านแล้วขอเข้าห้องแชทและรอ ack</>,
+          <><C>socket.data</C> เก็บข้อมูลแยกสาย</>,
+          <>ฟัง <C>connect_error</C> อ่าน <C>error.message</C></>,
+          <>บท 44: เข้าห้องแชทพร้อม ack</>,
+          <>แบบฝึก: <C>lessons/43-socket-data</C></>,
         ]}
-        visual={<ConnectionOutcome />}
+        visual={<GateLine step="read" />}
       />
 
       <Sources
-        id="43-015"
+        id="43-024"
         section="Closing"
         title={<>แหล่งอ้างอิง</>}
         items={[
-          <A href="https://socket.io/docs/v4/server-socket-instance/#socketdata">Socket.IO · socket.data ฝั่ง server</A>,
-          <A href="https://socket.io/docs/v4/middlewares/#handling-middleware-error">Socket.IO · การปฏิเสธจาก middleware</A>,
-          <A href="https://socket.io/docs/v4/client-socket-instance/#connect_error">Socket.IO · event connect_error</A>,
+          <A href="https://socket.io/docs/v4/server-socket-instance/#socketdata">Socket.IO Documentation: The Socket instance (server-side) — Socket#data</A>,
+          <A href="https://socket.io/docs/v4/middlewares/#handling-middleware-error">Socket.IO Documentation: Middlewares — Handling middleware error</A>,
+          <A href="https://socket.io/docs/v4/client-socket-instance/#connect_error">Socket.IO Documentation: The Socket instance (client-side) — connect_error</A>,
         ]}
       />
     </Deck>

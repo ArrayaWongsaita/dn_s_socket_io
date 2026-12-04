@@ -7,7 +7,7 @@ export const meta: PartMeta = {
   "slug": "broadcast",
   "title": "ทุกคนยกเว้นฉัน",
   "language": "th",
-  "slideCount": 13
+  "slideCount": 15
 };
 
 // Code the slides show, with its real output: name -> listing, name -> output.

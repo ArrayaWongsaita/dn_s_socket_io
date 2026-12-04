@@ -7,7 +7,7 @@ export const meta: PartMeta = {
   "slug": "dto",
   "title": "DTO: กฎของข้อมูลเขียนด้วย zod schema",
   "language": "th",
-  "slideCount": 15
+  "slideCount": 16
 };
 
 // Code the slides show, with its real output: name -> listing, name -> output.

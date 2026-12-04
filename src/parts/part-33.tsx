@@ -1,8 +1,8 @@
-import { A, Anatomy, C, Code, Cover, Deck, Error, Example, Explain, Objectives, Output, Sources, Steps, Summary, Topic } from '../components';
+import { A, Anatomy, B, C, Cover, Deck, Error, Example, Explain, Flow, Sources, Summary } from '../components';
 import { AckOrError } from '../visuals/part-33';
 import { listings, meta, outputs } from './part-33.data';
 
-const T1 = 'exception: รับ error จาก server';
+const T1 = 'ack หรือ exception';
 
 export default function Part33() {
   return (
@@ -11,54 +11,41 @@ export default function Part33() {
         id="33-001"
         section="Opening"
         title={<>client รอทั้ง ack และ error</>}
-        body={<>ถามด้วย <C>emitWithAck</C> แล้วรับให้ครบทั้งคำตอบและข้อความผิดพลาด</>}
+        body={<>จบบทนี้: รับทั้งคำตอบและข้อความ <C>error</C> จาก handler เดียวกัน โดยไม่ปล่อยให้รอค้าง</>}
       />
 
-      <Objectives
+      <Explain
         id="33-002"
         section="Opening"
-        title={<>จบบทนี้คุณจะ…</>}
-        items={[
-          <>บอกได้ว่าทำไม handler ที่ throw จึงไม่มี ack</>,
-          <>ฟัง event <C>exception</C> ด้วย <C>socket.on</C></>,
-          <>อ่านข้อความผิดพลาดจาก <C>data.message</C></>,
-        ]}
+        title={<>สิ่งที่คุณมีอยู่แล้ว</>}
+        body={<><C>div()</C> ที่ให้มาใน client ถาม <C>math:div</C> แล้วรอ <B>ack</B> ทางเดียว — handler ของบท 32 โยน error ได้แล้ว แต่ error ไปไหนยังไม่รู้</>}
+        visual={<AckOrError step="known" />}
       />
 
-      <Topic
+      <Explain
         id="33-003"
         section={T1}
-        title={<>{T1}</>}
-        body={<>handler เดียวตอบได้สองแบบ — คำตอบมาทาง ack, error มาอีกทาง</>}
-        visual={<AckOrError />}
+        phase="know"
+        title={<>handler ที่ throw ไม่มี ack</>}
+        body={<>เหมือนคุยสายที่เปิดค้างไว้: handler โยน error จึงไม่มี ack — ack รอจน <B>timeout</B>; Nest ส่ง event <B>exception</B> มาแทน</>}
+        visual={<AckOrError step="throw" />}
       />
 
       <Explain
         id="33-004"
         section={T1}
-        phase="know"
-        title={<>handler เดียว ตอบได้สองแบบ</>}
-        body={<>return → ack กลับมาเป็นค่า · throw → ไม่มี ack แต่ Nest ส่ง event <C>exception</C> มาแทน</>}
-        visual={<AckOrError mode="throw" />}
-      />
-
-      <Code
-        id="33-005"
-        section={T1}
         phase="parts"
-        title={<>ฝั่ง server ให้มาแล้ว: ตอบหรือโยน</>}
-        body={<>handler ของบท 32: <C>b</C> เป็น 0 โยน <C>WsException</C> — ปกติ return คำตอบ</>}
-        snippet="server"
-        lines={[[15, 19]]}
-        highlight={[[17, 17]]}
+        title={<>ต่อไป: 2 ส่วนของ event exception</>}
+        body={<>2 สไลด์ต่อไปดูทีละส่วนตามเลขในภาพ: ชื่อ event กับตัวฟัง และข้อความที่มากับมัน</>}
+        visual={<AckOrError step="numbered" />}
       />
 
       <Anatomy
-        id="33-006"
+        id="33-005"
         section={T1}
         phase="parts"
-        title={<>socket.on('exception'): ฟัง error</>}
-        body={<>วางใน <C>connect()</C> ตัวฟังค้างอยู่</>}
+        title={<>ส่วนที่ 1 exception: event ที่ Nest ส่ง</>}
+        body={<>วางใน <C>connect()</C> ตอนสร้าง socket ก่อนถาม</>}
         pieces={[
           { text: 'socket.on(' },
           { text: "'exception'", n: 1 },
@@ -67,69 +54,84 @@ export default function Part33() {
           { text: ')' },
         ]}
         items={[
-          <>ชื่อ event ที่ Nest ส่งมาแทน ack</>,
-          <>function รับข้อมูล — ข้อความอยู่ใน <C>data.message</C></>,
+          <>ชื่อ event ที่ต้องฟัง: <C>'exception'</C></>,
+          <>ตัวรับข้อมูลของ event ทำงานทุกครั้งที่มา</>,
         ]}
+      />
+
+      <Explain
+        id="33-006"
+        section={T1}
+        phase="parts"
+        title={<>ส่วนที่ 2 ข้อความ: อยู่ใน data.message</>}
+        body={<>event exception พา object มา — ข้อความอยู่ใน <C>data.message</C></>}
+        visual={<AckOrError step="throw" highlight="message" />}
       />
 
       <Example
         id="33-007"
         section={T1}
         phase="example"
-        title={<>ตัวอย่างที่ให้มา: หาร 6 ด้วย 3 ได้ 2</>}
-        body={<>ใน <C>client.ts</C>: <C>div()</C> รอ ack ไม่เกิน 500 ms — 6 ÷ 3 = 2 คำตอบกลับมาทาง ack</>}
+        title={<>ตัวอย่างที่ให้มา: div(6, 3) ได้ 2</>}
+        body={<>ถาม <C>math:div</C> ด้วย 6 กับ 3 — <C>emitWithAck</C> รอคำตอบที่ handler return ผลรันจริงพิมพ์ 2</>}
         snippet="example"
-        lines={[[35, 39]]}
+        lines={[[37, 40]]}
         highlight={[[38, 38]]}
       />
 
-      <Error
+      <Explain
         id="33-008"
         section={T1}
         phase="watchout"
-        title={<>catch ได้ timeout ไม่ใช่ข้อความ</>}
-        symptom={<>div(1, 0): <C>error</C> ยังเป็น <C>'-'</C></>}
-        cause={<>handler throw ไม่มี ack — ข้อความมาเป็น event <C>exception</C></>}
-        fix={<>ฟัง <C>exception</C> แล้วอ่าน <C>data.message</C></>}
-        visual={<AckOrError mode="nolisten" />}
+        title={<>ต่อไป: 2 ทางที่ error หาย</>}
+        body={<>2 สไลด์ต่อไปอ่านตามลำดับ อาการ → สาเหตุ → วิธีแก้: รอแต่ ack และฟังครั้งเดียว</>}
+        visual={<Flow steps={['อาการ', 'สาเหตุ', 'วิธีแก้']} />}
       />
 
-      <Steps
+      <Error
         id="33-009"
-        section="Closing"
-        title={<>ลงมือทำบท 33</>}
-        items={[
-          <>เปิด <C>lessons/33-ack-or-error/client.ts</C></>,
-          <>ใต้ 👉 ใน <C>connect()</C> ลบ <C>todo(1)</C> แล้วทำข้อ 1</>,
-          <><C>div()</C> กับ <C>server.ts</C> ให้มาแล้ว</>,
-          <>รัน <C>pnpm chapter 33</C></>,
-        ]}
+        section={T1}
+        phase="watchout"
+        title={<>ฟังแต่ ack: error ไม่มา</>}
+        symptom={<>div(1, 0) แล้ว error ยังเป็น <C>'-'</C> (ค่าเริ่มต้น)</>}
+        cause={<>handler โยน error จึงไม่มี ack — ข้อความมาเป็น event exception</>}
+        fix={<>ฟัง exception ควบคู่กับ ack</>}
+        visual={<AckOrError step="throw" wrong="nolisten" />}
       />
 
-      <Output id="33-010" section="Closing" title={<>ก่อนทำ: ข้อ 1 ยังไม่ทำ</>} body={<>ผลรันจริงบน branch main</>} snippet="runMain" />
-
-      <Output id="33-011" section="Closing" title={<>ทำเสร็จ: ผ่านทุกข้อ</>} body={<>ผลรันจริงบน branch solutions</>} snippet="runSolutions" />
+      <Error
+        id="33-010"
+        section={T1}
+        phase="watchout"
+        title={<>once: ฟังได้ครั้งเดียว</>}
+        symptom={<>error ครั้งแรกมา ครั้งที่สองหาย</>}
+        cause={<><C>once</C> ถอดตัวฟังทิ้งหลังครั้งแรก</>}
+        fix={<>ใช้ <C>on</C> และวางไว้ใน <C>connect()</C></>}
+        visual={<AckOrError step="throw" wrong="once" />}
+      />
 
       <Summary
-        id="33-012"
+        id="33-011"
         section="Closing"
-        title={<>สรุป และบทถัดไป</>}
+        title={<>ทำได้แล้ว และบทถัดไป</>}
         items={[
-          <>return → ack · throw → <C>exception</C></>,
-          <>throw ไม่มี ack — ฟัง <C>exception</C> ไว้</>,
-          <>ข้อความอยู่ใน <C>data.message</C></>,
+          <>return → ack · throw → exception</>,
+          <>ฟัง exception ด้วย <C>on</C> ไว้ใน <C>connect()</C></>,
           <>บท 34: server ส่งหาทุกคน</>,
+          <>แบบฝึก: <C>lessons/33-ack-or-error</C></>,
         ]}
-        visual={<AckOrError />}
+        visual={<AckOrError step="full" />}
       />
 
       <Sources
-        id="33-013"
+        id="33-012"
         section="Closing"
         title={<>แหล่งอ้างอิง</>}
         items={[
-          <A href="https://docs.nestjs.com/websockets/exception-filters">NestJS: WebSockets exception filters</A>,
-          <A href="https://socket.io/docs/v4/listening-to-events/">Socket.IO: Listening to events</A>,
+          <A href="https://docs.nestjs.com/websockets/exception-filters">NestJS Documentation: WebSockets exception filters</A>,
+          <A href="https://socket.io/docs/v4/client-api/#socketemitwithackeventname-args">Socket.IO Documentation: Client API</A>,
+          <A href="https://socket.io/docs/v4/emitting-events/#acknowledgements">Socket.IO Documentation: Emitting events</A>,
+          <A href="https://socket.io/docs/v4/listening-to-events/#socketoneventname-listener">Socket.IO Documentation: Listening to events</A>,
         ]}
       />
     </Deck>

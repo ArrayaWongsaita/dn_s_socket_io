@@ -1,8 +1,8 @@
-import { A, Anatomy, B, C, Cover, Deck, Error, Example, Explain, Objectives, Output, Sources, Steps, Summary, Topic } from '../components';
+import { A, Anatomy, B, C, Cover, Deck, Error, Example, Explain, Flow, Sources, Summary } from '../components';
 import { RoomRejoin } from '../visuals/part-51';
 import { listings, meta, outputs } from './part-51.data';
 
-const TOPIC = 'rejoin หลัง reconnect';
+const T = 'rejoin หลัง reconnect';
 
 export default function Part51() {
   return (
@@ -11,125 +11,123 @@ export default function Part51() {
         id="51-001"
         section="Opening"
         title={<>{meta.title}</>}
-        body={<>สายกลับมาแล้ว ทำยังไงให้ได้ข้อความในห้องอีก?</>}
+        body={<>จบบทนี้: ให้ client กลับเข้าห้องเดิมเองหลังสายหลุดและต่อใหม่ — เรียกงานนี้ว่า <B>rejoin</B></>}
       />
 
-      <Objectives
+      <Explain
         id="51-002"
         section="Opening"
-        title={<>จบบทนี้คุณจะ…</>}
-        items={[
-          <>อธิบายได้ว่าทำไมต่อใหม่แล้วยังอยู่นอกห้อง</>,
-          <>ให้ client กลับเข้าห้องเดิมเมื่อต่อใหม่สำเร็จ</>,
-        ]}
+        title={<>บทที่แล้วจบตรงไหน</>}
+        body={<>ตอน <C>disconnecting</C> ห้อง <C>general</C> ยังอยู่ พอ <C>disconnect</C> socket ออกจากทุกห้อง; บทนี้เริ่มจากห้องที่ว่าง</>}
+        visual={<RoomRejoin step="bridge" />}
       />
 
-      <Topic
+      <Explain
         id="51-003"
-        section={TOPIC}
-        title={<>{TOPIC}</>}
-        body={<>ต่อสายกลับมาแล้ว ขอเข้าห้องเดิมอีกครั้ง</>}
-        visual={<RoomRejoin />}
+        section={T}
+        phase="know"
+        title={<>ต่อใหม่ได้ id ใหม่ ยังอยู่นอกห้อง</>}
+        body={<>Socket.IO ต่อใหม่เอง แต่ server ได้ connection ใหม่: id ใหม่ ไม่อยู่ใน <C>general</C>; เหมือนโทรกลับแล้วห้องเดิมจำเราไม่ได้</>}
+        visual={<RoomRejoin step="newid" />}
       />
 
       <Explain
         id="51-004"
-        section={TOPIC}
+        section={T}
         phase="know"
-        title={<>สายใหม่ได้ id ใหม่</>}
-        body={<>พอสายหลุด socket เดิมออกจากห้อง <C>general</C> พอต่อใหม่ในบทนี้ socket ได้ <B>id ใหม่</B> และยังอยู่นอกห้อง</>}
-        visual={<RoomRejoin mode="connected" />}
+        title={<>connect มาอีกครั้ง คือจังหวะกลับเข้าห้อง</>}
+        body={<>client ได้ event <C>connect</C> ทุกครั้งที่ต่อติด ทั้งครั้งแรกและหลังต่อใหม่; ใช้จังหวะนี้เป็นสัญญาณกลับเข้าห้อง</>}
+        visual={<RoomRejoin step="connect" />}
       />
 
       <Explain
         id="51-005"
-        section={TOPIC}
-        phase="know"
-        title={<>ใช้ชื่อห้องที่หน้าเว็บจำไว้</>}
-        body={<>เมื่อ <C>connect</C> มาอีกครั้ง client ขอเข้า <C>general</C> ซ้ำ พอ server เพิ่ม id ใหม่เข้าห้อง ก็รับข้อความสดได้อีก</>}
-        visual={<RoomRejoin mode="rejoined" />}
+        section={T}
+        phase="parts"
+        title={<>ต่อไป: 3 ส่วนของ rejoin</>}
+        body={<>3 สไลด์ต่อไปดูทีละส่วนตามเลขในภาพ: event <C>connect</C>, ห้องที่จำไว้ และส่ง <C>room:join</C> อีกครั้ง</>}
+        visual={<RoomRejoin step="full" dots />}
       />
 
       <Anatomy
         id="51-006"
-        section={TOPIC}
+        section={T}
         phase="parts"
-        title={<>ฟังทุกครั้งที่ต่อติด</>}
+        title={<>ส่วนที่ 1 event connect: มาทุกครั้งที่ต่อติด</>}
         pieces={[
-          { text: 'socket.on(' },
-          { text: "'connect'", n: 1 },
-          { text: ', ' },
-          { text: 'handler', n: 2 },
-          { text: ')' },
+          { text: 'socket', n: 1 },
+          { text: '.on(', n: 2 },
+          { text: "'connect'", n: 3 },
+          { text: ', listener)', n: 4 },
         ]}
         items={[
-          <>event ที่มาทั้งตอนต่อติดครั้งแรกและตอนต่อใหม่สำเร็จ</>,
-          <>ฟังก์ชันที่เรียกทุกครั้งที่ได้ event นี้</>,
+          <><C>socket</C>: สายที่เก็บใน store</>,
+          <><C>.on</C>: ฟังทุกครั้ง</>,
+          <><C>'connect'</C>: ครั้งแรกและหลังต่อใหม่</>,
+          <><C>listener</C>: ทำอะไรตอนต่อติด</>,
         ]}
       />
 
-      <Example
+      <Explain
         id="51-007"
-        section={TOPIC}
+        section={T}
+        phase="parts"
+        title={<>ส่วนที่ 2 ห้องที่จำไว้ใน store</>}
+        body={<>ตอน <C>join</C> สำเร็จ โค้ดที่ให้มาเก็บชื่อห้องไว้ใน <C>room</C>; ถ้า <C>room</C> ว่าง แปลว่ายังไม่มีห้องที่จำไว้; พอต่อใหม่ store ยังอยู่</>}
+        visual={<RoomRejoin step="full" highlight="room" />}
+      />
+
+      <Explain
+        id="51-008"
+        section={T}
+        phase="parts"
+        title={<>ส่วนที่ 3 ส่ง room:join อีกครั้ง</>}
+        body={<><C>connect</C> มาอีกครั้ง: ถ้า <C>room</C> มีค่า ก็ส่ง <C>room:join</C> ด้วยห้องนั้น; server ไม่ต้องแก้ เพราะ <C>client.join</C> รับ socket ใหม่</>}
+        visual={<RoomRejoin step="full" highlight="join" />}
+      />
+
+      <Example
+        id="51-009"
+        section={T}
         phase="example"
-        title={<>เข้าห้อง general แล้วจำชื่อไว้</>}
-        body={<>ส่ง <C>room:join</C> แล้วได้ <C>ack</C> ว่าเข้า <C>general</C> จากนั้นเก็บชื่อห้องไว้ใน <C>room</C></>}
+        title={<>ตัวอย่างที่ให้มา: join แล้วจำห้อง</>}
+        body={<>ส่ง <C>room:join</C> แล้วเก็บห้องที่ได้ลง <C>room</C>; ผลรันจริงพิมพ์ ack กับชื่อห้อง</>}
         snippet="joinExample"
         lines={[[37, 41]]}
         highlight={[[39, 39]]}
       />
 
-      <Error
-        id="51-008"
-        section={TOPIC}
-        phase="watchout"
-        title={<>ใช้ once แล้วพลาด connect รอบถัดไป</>}
-        symptom={<>ต่อติดแล้ว แต่ยังอยู่นอกห้อง</>}
-        cause={<><C>once</C> ฟังแค่ตอนต่อติดครั้งแรก</>}
-        fix={<>ใช้ <C>on</C> เพื่อฟังทุกครั้งที่ต่อติด</>}
-        visual={<RoomRejoin mode="once" />}
-      />
-
-      <Steps
-        id="51-009"
-        section="Closing"
-        title={<>ลงมือทำบท 51</>}
-        items={[
-          <>เปิด <C>lessons/51-chat-rejoin/client.ts</C> บรรทัด 33</>,
-          <>ใต้ 👉 ลบ <C>todo(1)</C> แล้วทำข้อ 1</>,
-          <>รัน <C>pnpm chapter 51</C></>,
-          <>คำสั่งเข้าห้องฝั่ง server ให้มาแล้ว</>,
-        ]}
-      />
-
-      <Output
+      <Explain
         id="51-010"
-        section="Closing"
-        title={<>ก่อนทำ ข้อ 1 ยังไม่ทำ</>}
-        body={<>ผลรันจริงบน branch main</>}
-        snippet="runMain"
+        section={T}
+        phase="watchout"
+        title={<>ต่อไป: ข้อผิดพลาดที่ทำให้ไม่ได้กลับเข้าห้อง</>}
+        body={<>สไลด์ถัดไปอ่านตามลำดับ: อาการ → สาเหตุ → วิธีแก้</>}
+        visual={<Flow steps={['อาการ', 'สาเหตุ', 'วิธีแก้']} />}
       />
 
-      <Output
+      <Error
         id="51-011"
-        section="Closing"
-        title={<>ทำเสร็จ ข้อ 1 ผ่าน</>}
-        body={<>หลังต่อใหม่ก็รับข้อความจากห้องเดิมได้</>}
-        snippet="runSolutions"
+        section={T}
+        phase="watchout"
+        title={<>ใช้ <C>once</C> แทน <C>on</C></>}
+        symptom={<>ต่อใหม่แล้ว แต่ข้อความในห้องไม่มา</>}
+        cause={<><C>once</C> ฟังแค่ connect ครั้งแรก รอบต่อใหม่จึงไม่ rejoin</>}
+        fix={<>ใช้ <C>on</C> ฟังทุกครั้งที่ต่อติด</>}
+        visual={<RoomRejoin step="full" wrong="once" />}
       />
 
       <Summary
         id="51-012"
         section="Closing"
-        title={<>จาก HTTP ถึงแชทจริง</>}
+        title={<>ทำได้แล้ว คอร์สจบแล้ว</>}
         items={[
-          <>HTTP, polling, WebSocket</>,
-          <>ต่อสายด้วย Socket.IO</>,
-          <>ส่ง event แล้วรอ ack</>,
-          <>ส่งหาหลายคนด้วยห้อง</>,
-          <>แชทจริง มีตัวตน ประวัติ และ rejoin</>,
-          <>ต่อไปลองทำแชทของคุณเอง</>,
+          <>กลับเข้าห้องเดิมได้เองหลังต่อใหม่</>,
+          <><C>connect</C> มาทุกครั้งที่ต่อติด; ใช้ <C>on</C></>,
+          <>บทถัดไป: ไม่มี — คอร์สจบแล้ว</>,
+          <>แบบฝึก: <C>lessons/51-chat-rejoin</C></>,
         ]}
+        visual={<RoomRejoin step="full" />}
       />
 
       <Sources
@@ -137,9 +135,9 @@ export default function Part51() {
         section="Closing"
         title={<>แหล่งอ้างอิง</>}
         items={[
-          <A href="https://socket.io/docs/v4/client-socket-instance/#connect">Socket.IO · connect และ socket.id</A>,
-          <A href="https://socket.io/docs/v4/rooms/#disconnection">Socket.IO · ห้องเมื่อสายหลุด</A>,
-          <A href="https://socket.io/docs/v4/listening-to-events/#eventemitter-methods">Socket.IO · on และ once</A>,
+          <A href="https://socket.io/docs/v4/client-socket-instance/#connect">Socket.IO Documentation: The Socket instance — connect</A>,
+          <A href="https://socket.io/docs/v4/rooms/#disconnection">Socket.IO Documentation: Rooms — Disconnection</A>,
+          <A href="https://socket.io/docs/v4/listening-to-events/#eventemitter-methods">Socket.IO Documentation: Listening to events — socket.on and socket.once</A>,
         ]}
       />
     </Deck>

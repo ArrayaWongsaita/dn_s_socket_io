@@ -5,19 +5,5 @@
     "lang": "ts",
     "output": "runs/42-main.txt",
     "outputLines": "6"
-  },
-  "runMain": {
-    "branch": "main",
-    "path": "lessons/42-server-use/check.test.ts",
-    "lang": "ts",
-    "output": "runs/42-main.txt",
-    "outputLines": "has:   ✓,has:   ↓,has:Tests "
-  },
-  "runSolutions": {
-    "branch": "solutions",
-    "path": "lessons/42-server-use/check.test.ts",
-    "lang": "ts",
-    "output": "runs/42-solutions.txt",
-    "outputLines": "has:   ✓,has:Tests "
   }
 }

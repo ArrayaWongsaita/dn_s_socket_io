@@ -1,4 +1,4 @@
-import { A, Anatomy, B, C, Cover, Deck, Error, Example, Explain, Objectives, Output, Sources, Steps, Summary, Topic } from '../components';
+import { A, Anatomy, C, Cover, Deck, Error, Example, Explain, Flow, Output, Sources, Summary } from '../components';
 import { Gates } from '../visuals/part-32';
 import { listings, meta, outputs } from './part-32.data';
 
@@ -11,127 +11,145 @@ export default function Part32() {
         id="32-001"
         section="Opening"
         title={<>{T1}</>}
-        body={<>การหารด้วยศูนย์ที่ schema ของ add กับ div ใช้ร่วมกัน ตรวจให้ไม่ได้</>}
+        body={<>จบบทนี้: ให้ handler ตรวจกฎที่ schema กลางตรวจไม่ได้ แล้วบอก client ว่าผิดอะไร</>}
       />
 
-      <Objectives
+      <Explain
         id="32-002"
         section="Opening"
-        title={<>จบบทนี้คุณจะ…</>}
-        items={[
-          <>schema ตรวจรูปร่างของข้อมูล ไม่ใช่กฎของงานแต่ละอย่าง</>,
-          <>ใช้ <C>throw new WsException</C> เมื่อผิดกฎ</>,
-          <>รู้ว่า client ได้ event <C>exception</C> แทน ack (บท 33)</>,
-        ]}
+        title={<>ด่านที่คุณสร้างไว้</>}
+        body={<>บทที่แล้ว pipe กันข้อมูลผิดรูปก่อนถึง handler: <C>{'{ a: \'x\', b: 1 }'}</C> ไม่ผ่าน แต่ข้อมูลที่รูปถูกอาจผิดกฎของงาน</>}
+        visual={<Gates step="known" />}
       />
 
-      <Topic
+      <Explain
         id="32-003"
         section={T1}
-        title={<>{T1}</>}
-        body={<>ข้อมูลผ่าน schema ได้ แต่ผิดกฎของงาน — handler ต้องบอกเอง</>}
-        visual={<Gates />}
+        phase="know"
+        title={<>0 ก็เป็นตัวเลข ด่านแรกจึงปล่อยผ่าน</>}
+        body={<>แท็บส่ง <C>{'{ a: 1, b: 0 }'}</C>: pipe เห็นว่า <C>b</C> เป็นตัวเลขก็ผ่านไป handler — schema ตรวจรูปร่าง ไม่ได้ตรวจกฎของงาน</>}
+        visual={<Gates step="blind" />}
       />
 
       <Explain
         id="32-004"
         section={T1}
         phase="know"
-        title={<>0 ก็เป็นตัวเลข จึงผ่านด่านแรกไปได้</>}
-        body={<>
-          schema กลางบอกแค่ว่า <C>b</C> เป็นตัวเลข: 0 จึงผ่านมาถึง handler (<C>add</C> ก็ใช้ <C>b = 0</C> ได้) — แต่ <C>div</C> หารด้วย 0 ไม่ได้
-        </>}
-        visual={<Gates mode="blind" />}
+        title={<>schema กลางใช้ร่วมกัน</>}
+        body={<><C>AddSchema</C> ใช้ทั้ง <C>add</C> และ <C>div</C>; <C>add</C> บวก 0 ได้ตามปกติ กฎ "b ห้ามเป็น 0" จึงเป็นของ <C>div</C> คนเดียว</>}
+        visual={<Gates step="shared" />}
       />
 
-      <Anatomy
+      <Explain
         id="32-005"
         section={T1}
         phase="parts"
-        title={<>รูปแบบทั่วไปของ WsException</>}
-        body={<>ข้อความที่เขียนเอง = ข้อความที่ client เห็น</>}
-        pieces={[
-          { text: 'throw' },
-          { text: ' ' },
-          { text: 'new WsException', n: 1 },
-          { text: '(' },
-          { text: "'ข้อความ'", n: 2 },
-          { text: ')' },
-        ]}
-        items={[
-          <>exception ที่ Nest รู้จัก จึงส่งถึง client ได้</>,
-          <>ข้อความของเรา — เขียนว่าผิดตรงไหน</>,
-        ]}
+        title={<>ต่อไป: 3 ส่วนของ WsException</>}
+        body={<>3 สไลด์ต่อไป: กฎที่ handler ตรวจเอง, รูปแบบของ throw, และสิ่งที่ client ได้ — <C>WsException</C> = exception ที่ handler โยนเมื่อผิดกฎ</>}
+        visual={<Gates step="numbered" />}
       />
 
       <Explain
         id="32-006"
         section={T1}
         phase="parts"
-        title={<>throw หยุด handler ทันที ไม่มี ack</>}
-        body={<>
-          ไม่ถึง <C>return</C> — client ไม่ได้ ack แต่ได้ event <C>exception</C> พร้อมข้อความ (บท 33 ฝั่ง client)
-        </>}
-        visual={<Gates mode="throw" />}
+        title={<>ส่วนที่ 1 กฎของ div: handler ตรวจเอง</>}
+        body={<>ก่อนหาร handler ดูว่า <C>b</C> เป็น 0 ไหม — เหมือนคนบนสายที่ต้องรู้กฎเอง มีสายแล้วไม่ได้แปลว่าตรวจให้</>}
+        visual={<Gates step="rule" />}
+      />
+
+      <Anatomy
+        id="32-007"
+        section={T1}
+        phase="parts"
+        title={<>ส่วนที่ 2 รูปแบบของ throw</>}
+        pieces={[
+          { text: 'throw', n: 1 },
+          { text: ' ' },
+          { text: 'new WsException', n: 2 },
+          { text: '(' },
+          { text: "'ข้อความ'", n: 3 },
+          { text: ')' },
+        ]}
+        items={[
+          <>หยุด handler ตรงนี้ ไม่มี <C>return</C> จึงไม่มี ack</>,
+          <><C>WsException</C> จาก <C>@nestjs/websockets</C>: exception ที่ Nest รู้จัก</>,
+          <>ข้อความที่ client จะเห็น</>,
+        ]}
+      />
+
+      <Output
+        id="32-008"
+        section={T1}
+        phase="parts"
+        title={<>ส่วนที่ 3 client ได้ event exception</>}
+        body={<>Nest จับ <C>WsException</C> ส่ง event <C>exception</C> แยกจาก ack: status error, message ของเรา, cause บอก event กับ data ที่ผิด</>}
+        snippet="exception"
       />
 
       <Example
-        id="32-007"
+        id="32-009"
         section={T1}
         phase="example"
-        title={<>ตัวอย่าง: หาร 6 ด้วย 3 ได้ 2</>}
-        body={<>ใน <C>server.ts</C>: handler คืน <C>a / b</C> แล้ว Nest ส่งค่านั้นกลับเป็น ack</>}
+        title={<>ตัวอย่างที่ให้มา: หาร 6 ด้วย 3 ได้ 2</>}
+        body={<>ใน <C>server.ts</C>: <C>div</C> คืน 2 ผ่าน ack ตามปกติ — กฎ <C>b ≠ 0</C> ต้องไม่ไปกันเคสที่ถูก</>}
         snippet="example"
-        lines={[[25, 26], [31, 31]]}
+        lines={[[24, 26], [31, 32]]}
         highlight={[[31, 31]]}
       />
 
-      <Error
-        id="32-008"
+      <Explain
+        id="32-010"
         section={T1}
         phase="watchout"
-        title={<>throw new Error: ข้อความของเราหาย</>}
-        symptom={<>client ได้แค่ <B>Internal server error</B></>}
+        title={<>ต่อไป: 2 ข้อผิดพลาด</>}
+        body={<>2 สไลด์ต่อไปอ่านตามลำดับนี้: อาการ → สาเหตุ → วิธีแก้</>}
+        visual={<Flow steps={['อาการ', 'สาเหตุ', 'วิธีแก้']} />}
+      />
+
+      <Error
+        id="32-011"
+        section={T1}
+        phase="watchout"
+        title={<>throw Error ธรรมดา: ข้อความหาย</>}
+        symptom={<>ได้ <C>Internal server error</C></>}
         cause={<>Nest ส่งข้อความให้เฉพาะ <C>WsException</C></>}
-        fix={<>ใช้ <C>throw new WsException('...')</C> แทน</>}
-        visual={<Gates mode="error" />}
+        fix={<>ใช้ <C>throw new WsException('ข้อความ')</C></>}
+        visual={<Gates wrong="error" />}
       />
 
-      <Steps
-        id="32-009"
-        section="Closing"
-        title={<>ลงมือทำบท 32</>}
-        items={[
-          <>เปิด <C>lessons/32-ws-exception/server.ts</C></>,
-          <>ใต้ 👉 ใน <C>div()</C> ลบ <C>todo(1)</C> แล้วเขียนข้อ 1</>,
-          <><C>AddSchema</C> กับ <C>add()</C> ให้มาแล้ว</>,
-          <>รัน <C>pnpm chapter 32</C></>,
-        ]}
+      <Error
+        id="32-012"
+        section={T1}
+        phase="watchout"
+        title={<>ไม่ throw: ได้ ack เป็น null</>}
+        symptom={<>client ได้ <C>null</C> (<C>Infinity</C> ผ่าน JSON ไม่ได้)</>}
+        cause={<>ไม่ได้ตรวจ <C>b = 0</C> จึงหารต่อ</>}
+        fix={<>ตรวจ <C>b</C> ก่อน <C>return</C> แล้ว throw <C>WsException</C></>}
+        visual={<Gates wrong="plain" />}
       />
-
-      <Output id="32-010" section="Closing" title={<>ก่อนทำ: ข้อ 1 ยังไม่ทำ</>} body={<>ผลรันจริงบน branch main</>} snippet="runMain" />
-
-      <Output id="32-011" section="Closing" title={<>ทำเสร็จ: ผ่านทุกข้อ</>} body={<>ผลรันจริงบน branch solutions</>} snippet="runSolutions" />
 
       <Summary
-        id="32-012"
+        id="32-013"
         section="Closing"
         title={<>สรุป และบทถัดไป</>}
         items={[
-          <>schema ตรวจรูปร่างให้ ไม่ได้ตรวจกฎของงานแต่ละอย่าง</>,
-          <>handler ตรวจเองแล้ว <C>throw</C> <C>WsException</C></>,
-          <>client ได้ <C>exception</C> · บท 33 รอทั้ง ack และ exception</>,
+          <>schema ตรวจรูปร่าง; กฎของงาน handler ตรวจ</>,
+          <>throw <C>WsException</C> พร้อมข้อความ</>,
+          <>บท 33: client รอทั้ง ack และ error</>,
+          <>แบบฝึก: <C>lessons/32-ws-exception</C></>,
         ]}
-        visual={<Gates mode="ok" />}
+        visual={<Gates step="event" />}
       />
 
       <Sources
-        id="32-013"
+        id="32-014"
         section="Closing"
         title={<>แหล่งอ้างอิง</>}
         items={[
-          <A href="https://docs.nestjs.com/websockets/exception-filters">NestJS: Exception filters (WebSockets)</A>,
-          <A href="https://docs.nestjs.com/websockets/gateways">NestJS: Gateways</A>,
+          <A href="https://docs.nestjs.com/websockets/exception-filters">NestJS Documentation: WebSockets Exception filters</A>,
+          <A href="https://docs.nestjs.com/websockets/gateways">NestJS Documentation: WebSockets Gateways</A>,
+          <A href="https://docs.nestjs.com/websockets/pipes">NestJS Documentation: WebSockets Pipes</A>,
         ]}
       />
     </Deck>
